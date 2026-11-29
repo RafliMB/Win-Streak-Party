@@ -58,12 +58,17 @@ export interface CommunityRuleFaq {
 export interface CommunityEvent {
   id: string;
   title: string;
+  category: string;
   status: 'Dibuka' | 'Segera Dibuka' | 'Selesai';
+  featured?: boolean;
   dateLabel: string;
   format: string;
   location: string;
+  quota?: string;
   summary: string;
   rules: string[];
+  ctaLabel?: string;
+  ctaHref?: string;
   image: string;
   imageAlt: string;
 }
@@ -341,41 +346,53 @@ export const communityRulesFaq: CommunityRuleFaq[] = [
   },
 ];
 
-export const upcomingEvents: CommunityEvent[] = [
+export const communityEvents: CommunityEvent[] = [
   {
     id: 'wsp-fun-cup',
     title: 'WSP Fun Cup 5v5 — Custom Draft Pick',
+    category: 'Fun Cup 5v5',
     status: 'Dibuka',
-    dateLabel: 'Jadwal contoh (Sabtu akhir bulan, 15.00 WIB)',
+    featured: true,
+    dateLabel: 'Sabtu akhir bulan, 15.00 WIB (contoh jadwal)',
     format: '5v5 Custom Draft Pick (10 Ban), Single Elimination & Bo3 Final',
     location: 'Online via Discord + Kopdar Final',
+    quota: 'Terbuka untuk skuad penuh (5 orang) maupun daftar solo',
     summary:
-      'Turnamen internal bulanan untuk seluruh member aktif Win Streak Party. Bisa daftar satu skuad penuh maupun individu untuk dipasangkan ke tim acak berimbang.',
+      'Event internal bulanan untuk seluruh member aktif Win Streak Party. Bisa daftar satu skuad penuh maupun individu untuk dipasangkan ke tim acak berimbang.',
     rules: [
       'Terbuka untuk seluruh anggota yang sudah terverifikasi di Discord atau WhatsApp.',
       'Batas keterlambatan masuk custom room maksimal 10 menit dari jadwal ronde.',
       'Dilarang menggunakan chat all provokatif, taunting berlebihan, atau akun joki.',
     ],
+    ctaLabel: 'Daftar lewat formulir member',
+    ctaHref: '/#gabung',
     image: '/images/activities/activity-tournament.jpg',
-    imageAlt: 'Suasana turnamen mini Mobile Legends komunitas.',
+    imageAlt: 'Suasana event 5v5 Mobile Legends komunitas Win Streak Party.',
   },
   {
     id: 'nobar-mpl',
     title: 'Nobar Big Match MPL & Mabar Santai',
+    category: 'Nobar & Kopdar',
     status: 'Segera Dibuka',
-    dateLabel: 'Jadwal contoh (Minggu malam, 18.30 WIB)',
+    featured: false,
+    dateLabel: 'Minggu malam, 18.30 WIB (contoh jadwal)',
     format: 'Nonton bareng layar besar dilanjutkan mabar 5-stack di lokasi',
     location: 'Kafe mitra (lokasi diumumkan di grup WhatsApp)',
+    quota: 'Terbuka bagi member baru dan lama — konfirmasi H-1',
     summary:
       'Ajang kenalan santai bagi anggota baru dan lama sambil menonton pertandingan playoff Mobile Legends bersama.',
     rules: [
       'Konfirmasi kehadiran H-1 di grup WhatsApp agar panitia bisa menyiapkan kursi.',
       'Bawa charger atau power bank sendiri untuk sesi mabar setelah nobar.',
     ],
+    ctaLabel: 'Konfirmasi via formulir',
+    ctaHref: '/#gabung',
     image: '/images/activities/activity-nobar.jpg',
     imageAlt: 'Anggota komunitas menonton pertandingan Mobile Legends bersama di kafe.',
   },
 ];
+
+export const upcomingEvents = communityEvents;
 
 export const formRoles = [
   'EXP Laner',

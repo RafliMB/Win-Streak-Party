@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
+import EventAnnouncementBar from '../components/EventAnnouncementBar.astro';
 import Hero from '../components/Hero.astro';
 import AboutSection from '../components/AboutSection.astro';
 import LeadershipSection from '../components/LeadershipSection.astro';
@@ -53,6 +54,7 @@ const homeSchemas = [
 
 <BaseLayout jsonLd={homeSchemas}>
   <Header />
+  <EventAnnouncementBar />
   <main id="konten-utama">
     <Hero />
     <AboutSection />

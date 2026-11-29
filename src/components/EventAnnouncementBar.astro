@@ -1,0 +1,357 @@
+---
+import { communityEvents } from '../data/community';
+
+const activeEvents = communityEvents.filter((ev) => ev.status !== 'Selesai');
+const featuredEvent = activeEvents.find((ev) => ev.featured) ?? activeEvents[0];
+
+// Siapkan daftar item untuk ticker; ulangi agar selalu penuh meski di layar lebar
+const tickerItems = featuredEvent
+  ? activeEvents.length > 1
+    ? activeEvents
+    : [featuredEvent, featuredEvent]
+  : [];
+---
+
+{featuredEvent && (
+  <aside
+    class="event-bar band-dark"
+    aria-label="Pengumuman event aktif"
+    data-event-bar
+    data-event-id={featuredEvent.id}
+  >
+    <div class="wrap event-bar-inner">
+      <div class="event-ticker-viewport">
+        <div class="event-ticker-track">
+          <div class="event-ticker-group">
+            {tickerItems.map((ev) => (
+              <a class="ticker-item" href={`/event#${ev.id}`}>
+                <span class={`event-bar-pill${ev.status === 'Dibuka' ? '' : ' is-soon'}`}>
+                  Event {ev.status}
+                </span>
+                <strong class="ticker-title">{ev.title}</strong>
+                <span class="ticker-sep" aria-hidden="true">•</span>
+                <span class="ticker-date">{ev.dateLabel}</span>
+              </a>
+            ))}
+          </div>
+
+          <div class="event-ticker-group is-clone" aria-hidden="true">
+            {tickerItems.map((ev) => (
+              <a class="ticker-item" href={`/event#${ev.id}`} tabindex="-1">
+                <span class={`event-bar-pill${ev.status === 'Dibuka' ? '' : ' is-soon'}`}>
+                  Event {ev.status}
+                </span>
+                <strong class="ticker-title">{ev.title}</strong>
+                <span class="ticker-sep">•</span>
+                <span class="ticker-date">{ev.dateLabel}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="event-bar-controls">
+        <a class="event-bar-link" href={`/event#${featuredEvent.id}`}>
+          <span class="link-label-full">Lihat pengumuman</span>
+          <span class="link-label-short" aria-hidden="true">Event</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </a>
+
+        <button
+          type="button"
+          class="event-bar-close"
+          aria-label="Tutup pengumuman event"
+          data-event-bar-close
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+)}
+
+<style>
+  .event-bar {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 80;
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    border-bottom: 1px solid var(--color-border-dark);
+  }
+
+  .event-bar[hidden] {
+    display: none;
+  }
+
+  .event-bar-inner {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .event-ticker-viewport {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 28px,
+      #000 calc(100% - 28px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 28px,
+      #000 calc(100% - 28px),
+      transparent 100%
+    );
+  }
+
+  .event-ticker-track {
+    display: flex;
+    width: max-content;
+    animation: eventMarquee 32s linear infinite;
+  }
+
+  @keyframes eventMarquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  .event-bar:hover .event-ticker-track,
+  .event-bar:focus-within .event-ticker-track {
+    animation-play-state: paused;
+  }
+
+  .event-ticker-group {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-right: 2.75rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-on-dark);
+    text-decoration: none;
+    white-space: nowrap;
+    line-height: 1.25;
+  }
+
+  .event-bar-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--brand-gold);
+    color: var(--brand-indigo-deep);
+    font-size: var(--text-xs);
+    font-weight: 800;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  .event-bar-pill.is-soon {
+    background-color: var(--color-surface-dark-hover);
+    color: var(--color-ink-on-dark);
+    border: 1px solid var(--color-border-dark-strong);
+  }
+
+  .ticker-title {
+    font-weight: 700;
+    color: var(--color-ink-on-dark);
+  }
+
+  .ticker-sep {
+    color: var(--brand-gold);
+  }
+
+  .ticker-date {
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  .event-bar-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  .event-bar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 34px;
+    padding: 0.3rem 0.85rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-surface-dark-subtle);
+    color: var(--brand-gold);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .link-label-short {
+    display: none;
+  }
+
+  .event-bar-link:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .event-bar-link:hover {
+      background-color: var(--color-surface-dark-hover);
+      border-color: var(--brand-gold);
+    }
+
+    .ticker-item:hover .ticker-title {
+      color: var(--brand-gold);
+    }
+  }
+
+  .event-bar-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-pill);
+    border: 0;
+    background-color: transparent;
+    color: var(--color-ink-on-dark-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .event-bar-close:hover {
+      background-color: var(--color-surface-dark-hover);
+      color: var(--color-ink-on-dark);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .event-bar-inner {
+      height: 46px;
+      gap: 0.5rem;
+    }
+
+    .event-ticker-viewport {
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000 14px,
+        #000 calc(100% - 14px),
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000 14px,
+        #000 calc(100% - 14px),
+        transparent 100%
+      );
+    }
+
+    .event-ticker-track {
+      animation-duration: 24s;
+    }
+
+    .link-label-full {
+      display: none;
+    }
+
+    .link-label-short {
+      display: inline;
+    }
+
+    .event-bar-link {
+      padding: 0.28rem 0.7rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .event-ticker-viewport {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .event-ticker-track {
+      animation: none;
+      width: auto;
+    }
+
+    .event-ticker-group.is-clone {
+      display: none;
+    }
+
+    .ticker-item:not(:first-child) {
+      display: none;
+    }
+
+    .ticker-item {
+      padding-right: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-event-bar]');
+  const closeBtn = bar?.querySelector<HTMLButtonElement>('[data-event-bar-close]');
+
+  const syncBarOffset = () => {
+    const height = bar && !bar.hidden ? bar.offsetHeight : 0;
+    document.documentElement.style.setProperty('--event-bar-h', `${height}px`);
+  };
+
+  if (bar) {
+    const storageKey = `wsp-dismiss-event-${bar.dataset.eventId || 'default'}`;
+    try {
+      if (sessionStorage.getItem(storageKey) === '1') {
+        bar.hidden = true;
+      }
+    } catch {
+      // Abaikan jika sessionStorage dibatasi
+    }
+
+    syncBarOffset();
+
+    closeBtn?.addEventListener('click', () => {
+      bar.hidden = true;
+      syncBarOffset();
+      try {
+        sessionStorage.setItem(storageKey, '1');
+      } catch {
+        // Abaikan jika sessionStorage dibatasi
+      }
+    });
+  }
+</script>

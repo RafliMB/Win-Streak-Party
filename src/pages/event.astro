@@ -1,0 +1,663 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Picture from '../components/Picture.astro';
+import { communityEvents, communityInfo } from '../data/community';
+
+const siteOrigin = (Astro.site ?? new URL('https://winstreakparty.my.id')).toString().replace(/\/$/, '');
+
+const eventSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Beranda',
+        item: `${siteOrigin}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Event',
+        item: `${siteOrigin}/event`,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Pengumuman Event — Win Streak Party',
+    url: `${siteOrigin}/event`,
+    inLanguage: 'id-ID',
+    description:
+      'Pengumuman event resmi komunitas Mobile Legends Win Streak Party: fun cup 5v5, nobar MPL, kopdar, dan mabar spesial.',
+  },
+];
+
+const statusClassMap: Record<string, string> = {
+  Dibuka: 'open',
+  'Segera Dibuka': 'soon',
+  Selesai: 'done',
+};
+
+const statusLabelMap: Record<string, string> = {
+  Dibuka: 'Pendaftaran Dibuka',
+  'Segera Dibuka': 'Segera Dibuka',
+  Selesai: 'Selesai',
+};
+---
+
+<BaseLayout
+  title="Pengumuman Event — Win Streak Party"
+  description="Pengumuman event terbaru komunitas Mobile Legends Win Streak Party: fun cup 5v5, nobar MPL, kopdar, dan agenda mabar spesial."
+  jsonLd={eventSchemas}
+>
+  <Header />
+  <main id="konten-utama">
+    <section class="page-head">
+      <div class="wrap page-head-inner">
+        <nav class="breadcrumb" aria-label="Jejak halaman">
+          <a href="/">Beranda</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Event</span>
+        </nav>
+        <h1 class="page-title">Pengumuman event komunitas</h1>
+        <p class="page-lead">
+          Info resmi agenda terdekat Win Streak Party mulai dari fun cup 5v5, nobar big match MPL, kopdar akhir pekan, hingga sesi mabar spesial.
+        </p>
+      </div>
+    </section>
+
+    <section class="events-section" aria-labelledby="events-list-title">
+      <div class="wrap events-shell">
+        <div class="events-toolbar">
+          <h2 id="events-list-title" class="section-heading">Daftar event</h2>
+
+          <div class="event-filters" role="group" aria-label="Saring event berdasarkan status">
+            <button type="button" class="filter-btn is-active" data-event-filter="all" aria-pressed="true">
+              Semua event
+            </button>
+            <button type="button" class="filter-btn" data-event-filter="Dibuka" aria-pressed="false">
+              Dibuka
+            </button>
+            <button type="button" class="filter-btn" data-event-filter="Segera Dibuka" aria-pressed="false">
+              Segera dibuka
+            </button>
+            <button type="button" class="filter-btn" data-event-filter="Selesai" aria-pressed="false">
+              Selesai
+            </button>
+          </div>
+        </div>
+
+        <p class="sr-only" aria-live="polite" data-event-live>
+          Menampilkan {communityEvents.length} pengumuman event.
+        </p>
+
+        <div class="events-list" data-events-list>
+          {communityEvents.map((ev, idx) => {
+            const shareText = [
+              `[Event Win Streak Party] ${ev.title}`,
+              `Status: ${statusLabelMap[ev.status] ?? ev.status}`,
+              `Waktu: ${ev.dateLabel}`,
+              `Format: ${ev.format}`,
+              `Lokasi: ${ev.location}`,
+              `Detail lengkap: https://${communityInfo.domain}/event#${ev.id}`,
+            ].join('\n');
+
+            return (
+              <article
+                id={ev.id}
+                class="event-row"
+                data-event-status={ev.status}
+              >
+                <div class="event-media">
+                  <Picture
+                    src={ev.image}
+                    alt={ev.imageAlt}
+                    sizes="(max-width: 900px) 100vw, 44vw"
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                  />
+                </div>
+
+                <div class="event-body">
+                  <div class="event-top">
+                    <span class={`status-pill status-${statusClassMap[ev.status] ?? 'soon'}`}>
+                      {statusLabelMap[ev.status] ?? ev.status}
+                    </span>
+                    <span class="category-chip">{ev.category}</span>
+                    <span class="event-date">{ev.dateLabel}</span>
+                  </div>
+
+                  <h3 class="event-title">{ev.title}</h3>
+                  <p class="event-summary">{ev.summary}</p>
+
+                  <dl class="event-meta">
+                    <div class="meta-pair">
+                      <dt>Format</dt>
+                      <dd>{ev.format}</dd>
+                    </div>
+                    <div class="meta-pair">
+                      <dt>Lokasi</dt>
+                      <dd>{ev.location}</dd>
+                    </div>
+                    {ev.quota && (
+                      <div class="meta-pair">
+                        <dt>Kuota</dt>
+                        <dd>{ev.quota}</dd>
+                      </div>
+                    )}
+                  </dl>
+
+                  <ul class="event-rules">
+                    {ev.rules.map((rule) => (
+                      <li>{rule}</li>
+                    ))}
+                  </ul>
+
+                  <div class="event-actions">
+                    <a class="btn btn-primary" href={ev.ctaHref ?? '/#gabung'}>
+                      {ev.ctaLabel ?? 'Daftar sebagai member'}
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-copy-event={shareText}
+                    >
+                      Salin info event
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div class="events-empty" hidden data-events-empty>
+          <p class="empty-title">Belum ada event dengan status ini</p>
+          <p class="empty-desc">
+            Pantau kanal Discord atau grup WhatsApp Win Streak Party untuk pembaruan agenda terbaru, atau tampilkan semua event di atas.
+          </p>
+          <button type="button" class="btn btn-secondary" data-reset-filter>
+            Tampilkan semua event
+          </button>
+        </div>
+
+        <p class="placeholder-note">
+          Seluruh pengumuman event di atas dikelola terpusat di <code>src/data/community.ts</code> — cukup ubah status atau tambahkan objek event baru untuk memperbarui halaman ini dan pita pengumuman di beranda.
+        </p>
+      </div>
+    </section>
+
+    <section class="notify-band band-dark" aria-labelledby="notify-title">
+      <div class="wrap notify-grid">
+        <div class="notify-copy">
+          <h2 id="notify-title" class="notify-heading">Dapat kabar event paling cepat</h2>
+          <p class="notify-lead">
+            Pengumuman dadakan seperti mabar spesial, buka slot fun cup, dan titik kumpul nobar MPL selalu dibagikan pertama kali di Discord dan grup WhatsApp Win Streak Party.
+          </p>
+        </div>
+
+        <div class="notify-panel">
+          <h3 class="notify-panel-title">Gabung kanal pengumuman resmi</h3>
+          <p class="notify-panel-body">
+            Masuk ke server Discord atau grup WhatsApp supaya tidak ketinggalan slot pendaftaran maupun jadwal kopdar akhir pekan.
+          </p>
+          <div class="notify-actions">
+            <a
+              class="btn btn-gold"
+              href={communityInfo.channels.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Gabung WhatsApp
+            </a>
+            <a
+              class="btn btn-secondary-dark"
+              href={communityInfo.channels.discordUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Masuk Discord
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-head-inner {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+  }
+
+  .breadcrumb a {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .breadcrumb a:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .page-title {
+    font-size: var(--text-h1);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--color-heading);
+    max-width: 18ch;
+  }
+
+  .page-lead {
+    font-size: var(--text-lg);
+    color: var(--color-ink-muted);
+    max-width: 56ch;
+  }
+
+  .events-section {
+    padding-block: var(--section-py);
+  }
+
+  .events-shell {
+    display: grid;
+    gap: 2.25rem;
+  }
+
+  .events-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+  }
+
+  .section-heading {
+    font-size: var(--text-h2);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+    color: var(--color-heading);
+  }
+
+  .event-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filter-btn {
+    min-height: 44px;
+    padding: 0.55rem 1.05rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .filter-btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .filter-btn:hover:not(.is-active) {
+      border-color: var(--color-accent);
+      color: var(--color-heading);
+    }
+  }
+
+  .filter-btn.is-active {
+    background-color: var(--color-btn-primary-bg);
+    border-color: var(--color-btn-primary-bg);
+    color: var(--color-btn-primary-text);
+    font-weight: 700;
+  }
+
+  .events-list {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .event-row {
+    display: grid;
+    grid-template-columns: minmax(0, 5.2fr) minmax(0, 6.8fr);
+    gap: clamp(1.75rem, 4vw, 3.25rem);
+    align-items: start;
+    padding-top: 2.25rem;
+    border-top: 1px solid var(--color-border-strong);
+    scroll-margin-top: calc(var(--header-h) + 20px);
+  }
+
+  .event-row[hidden] {
+    display: none;
+  }
+
+  .event-media {
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface-muted);
+    aspect-ratio: 4 / 3;
+    min-width: 0;
+  }
+
+  .event-body {
+    display: grid;
+    gap: 1.15rem;
+    min-width: 0;
+  }
+
+  .event-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.85rem;
+  }
+
+  .status-pill,
+  .category-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.36rem 0.85rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+
+  .status-open {
+    background-color: var(--brand-gold);
+    color: var(--brand-indigo-deep);
+  }
+
+  .status-soon {
+    background-color: var(--color-tag-online-bg);
+    color: var(--color-tag-online-text);
+  }
+
+  .status-done {
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink-subtle);
+  }
+
+  .category-chip {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-heading);
+  }
+
+  .event-date {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink-muted);
+  }
+
+  .event-title {
+    font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -0.024em;
+    color: var(--color-heading);
+  }
+
+  .event-summary {
+    color: var(--color-ink-muted);
+  }
+
+  .event-meta {
+    margin: 0;
+    border-top: 1px solid var(--color-border);
+    display: grid;
+  }
+
+  .meta-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 100px) minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+  }
+
+  .meta-pair dt {
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .meta-pair dd {
+    margin: 0;
+    color: var(--color-ink);
+  }
+
+  .event-rules {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.45rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+
+  .event-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 0.35rem;
+  }
+
+  .events-empty {
+    padding: clamp(2rem, 4vw, 3rem);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    display: grid;
+    gap: 0.85rem;
+    justify-items: start;
+  }
+
+  .events-empty[hidden] {
+    display: none;
+  }
+
+  .empty-title {
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  .empty-desc {
+    color: var(--color-ink-muted);
+    font-size: var(--text-sm);
+  }
+
+  .placeholder-note {
+    font-size: var(--text-sm);
+    color: var(--color-ink-subtle);
+  }
+
+  .placeholder-note code {
+    padding: 0.12rem 0.4rem;
+    border-radius: 6px;
+    background-color: var(--color-surface-muted);
+    color: var(--color-accent);
+    font-size: 0.92em;
+  }
+
+  /* Kanal pengumuman dark band */
+  .notify-band {
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    border-top: 1px solid var(--color-border-dark);
+    padding-block: var(--section-py);
+  }
+
+  .notify-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5.5fr) minmax(0, 6.5fr);
+    gap: clamp(2rem, 4.5vw, 4rem);
+    align-items: center;
+  }
+
+  .notify-copy {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .notify-heading {
+    font-size: var(--text-h2);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+    color: var(--color-ink-on-dark);
+  }
+
+  .notify-lead {
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  .notify-panel {
+    padding: clamp(1.5rem, 3.2vw, 2.5rem);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-surface-dark-subtle);
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+
+  .notify-panel-title {
+    font-size: var(--text-h3);
+    font-weight: 800;
+    color: var(--brand-gold);
+  }
+
+  .notify-panel-body {
+    color: var(--color-ink-on-dark-muted);
+    font-size: var(--text-base);
+  }
+
+  .notify-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+  }
+
+  @media (max-width: 900px) {
+    .event-row,
+    .notify-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 540px) {
+    .meta-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .event-actions,
+    .notify-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      width: 100%;
+    }
+
+    .event-actions .btn,
+    .notify-actions .btn {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filter-btn:active {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-event-filter]'));
+  const eventRows = Array.from(document.querySelectorAll<HTMLElement>('[data-event-status]'));
+  const emptyBox = document.querySelector<HTMLElement>('[data-events-empty]');
+  const resetBtn = document.querySelector<HTMLButtonElement>('[data-reset-filter]');
+  const liveEl = document.querySelector<HTMLElement>('[data-event-live]');
+
+  const applyFilter = (status: string) => {
+    filterBtns.forEach((btn) => {
+      const active = btn.dataset.eventFilter === status;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    let visibleCount = 0;
+    eventRows.forEach((row) => {
+      const match = status === 'all' || row.dataset.eventStatus === status;
+      row.hidden = !match;
+      if (match) visibleCount += 1;
+    });
+
+    if (emptyBox) {
+      emptyBox.hidden = visibleCount > 0;
+    }
+
+    if (liveEl) {
+      liveEl.textContent =
+        visibleCount > 0
+          ? `Menampilkan ${visibleCount} pengumuman event.`
+          : 'Tidak ada event dengan status yang dipilih.';
+    }
+  };
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyFilter(btn.dataset.eventFilter || 'all');
+    });
+  });
+
+  resetBtn?.addEventListener('click', () => applyFilter('all'));
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-event]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copyEvent || '';
+      const original = btn.textContent || 'Salin info event';
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Info event tersalin';
+        if (liveEl) liveEl.textContent = 'Info event tersalin ke papan klip.';
+      } catch {
+        btn.textContent = 'Gagal menyalin otomatis';
+      }
+      window.setTimeout(() => {
+        btn.textContent = original;
+      }, 2200);
+    });
+  });
+</script>
