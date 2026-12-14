@@ -1,74 +1,99 @@
-/* Win Streak Party — Design Tokens */
-/* Palet utama ditarik langsung dari logo resmi: Indigo #1B1464, Gold #FBB03B, Chalk #F3F2EE */
+/* Win Streak Party — Matchday Fixture Board Design Tokens */
+
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/bebas-neue-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Asta Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/asta-sans-latin.woff2') format('woff2');
+}
 
 :root {
   color-scheme: light;
 
-  /* Primitif merek tetap (tidak dibalik di dark mode — dipakai band gelap & kartu member) */
+  /* Primitif palet Matchday Fixture Board */
+  --pine-deep: #13241e;
+  --pine-ink: #162821;
+  --pine-mid: #1d352b;
+  --pine-muted: #3d5248;
+  --pine-subtle: #51665c;
+  --ivory-ground: #f4efe4;
+  --ivory-paper: #faf7f0;
+  --ivory-tint: #eae3d2;
+  --gold-flood: #fbb03b;
+  --gold-hover: #e59b24;
+  --gold-stub: #f7d89c;
+  --vermilion-live: #d63f2e;
+  --vermilion-hover: #bc3223;
   --brand-indigo: #1b1464;
   --brand-indigo-deep: #110c45;
-  --brand-indigo-soft: #2a227d;
   --brand-gold: #fbb03b;
   --brand-gold-hover: #e59b24;
-  --brand-gold-pale: #fdf2dc;
-  --brand-chalk: #f7f6f2;
+  --brand-chalk: #f5f1e6;
   --brand-surface-white: #ffffff;
 
-  /* Warna permukaan & latar (Light default) */
-  --color-canvas: #f3f2ee;
-  --color-surface: #ffffff;
-  --color-surface-muted: #e8e6df;
-  --color-surface-tint: #eae8f4;
+  /* Permukaan & kanvas (Light default: Matte Match-Sheet Ivory) */
+  --color-canvas: #f4efe4;
+  --color-surface: #faf7f0;
+  --color-surface-muted: #eae3d2;
+  --color-surface-tint: #e2dac6;
+  --color-ticket-center: #f4efe4;
+  --color-ticket-stub-gold: #f7d89c;
+  --color-ticket-stub-gold-ink: #13241e;
 
-  /* Alias merek untuk kompatibilitas */
-  --color-indigo: var(--brand-indigo);
-  --color-indigo-deep: var(--brand-indigo-deep);
-  --color-indigo-soft: var(--brand-indigo-soft);
-  --color-gold: var(--brand-gold);
-  --color-gold-hover: var(--brand-gold-hover);
-  --color-gold-pale: var(--brand-gold-pale);
+  /* Peran semantik teks & heading */
+  --color-heading: #13241e;
+  --color-heading-hover: #1d352b;
+  --color-accent: #13241e;
+  --color-ink: #162821;
+  --color-ink-muted: #3d5248;
+  --color-ink-subtle: #51665c;
+  --color-ink-on-dark: #f5f1e6;
+  --color-ink-on-dark-muted: #b4c2b9;
 
-  /* Peran semantik teks, heading, dan aksen */
-  --color-heading: #1b1464;
-  --color-heading-hover: #2a227d;
-  --color-accent: #1b1464;
-  --color-ink: #151042;
-  --color-ink-muted: #484469;
-  --color-ink-subtle: #5c587c;
-  --color-ink-on-dark: #f7f6f2;
-  --color-ink-on-dark-muted: #c6c3e2;
+  /* Peran tombol & pita enamel gelap */
+  --color-btn-primary-bg: #13241e;
+  --color-btn-primary-hover: #1d352b;
+  --color-btn-primary-text: #f5f1e6;
+  --color-band-bg: #13241e;
+  --color-band-deep: #0c1713;
+  --color-band-elevated: #1b3128;
 
-  /* Peran semantik tombol & pita gelap */
-  --color-btn-primary-bg: #1b1464;
-  --color-btn-primary-hover: #110c45;
-  --color-btn-primary-text: #f7f6f2;
-  --color-band-bg: #1b1464;
-  --color-band-deep: #110c45;
+  /* Header enamel pine */
+  --color-header-bg: #13241e;
+  --color-header-border: rgba(245, 241, 230, 0.14);
+  --color-header-shadow: 0 10px 28px -18px rgba(7, 15, 12, 0.45);
+  --color-header-ink: #f5f1e6;
+  --color-header-ink-muted: #a6b7ad;
 
-  /* Peran semantik label/tag mode jadwal */
-  --color-tag-online-bg: #eae8f4;
-  --color-tag-online-text: #1b1464;
-  --color-tag-offline-bg: #fdf2dc;
-  --color-tag-offline-text: #110c45;
+  /* Label mode jadwal */
+  --color-tag-online-bg: #faf7f0;
+  --color-tag-online-text: #162821;
+  --color-tag-offline-bg: #f7d89c;
+  --color-tag-offline-text: #13241e;
 
-  /* Garis & batas */
-  --color-border: rgba(21, 16, 66, 0.13);
-  --color-border-strong: rgba(21, 16, 66, 0.28);
-  --color-border-dark: rgba(247, 246, 242, 0.18);
-  --color-border-dark-strong: rgba(247, 246, 242, 0.34);
+  /* Garis arsitektural broadsheet */
+  --color-rule: #162821;
+  --color-border: rgba(22, 40, 33, 0.2);
+  --color-border-strong: rgba(22, 40, 33, 0.36);
+  --color-border-dark: rgba(245, 241, 230, 0.18);
+  --color-border-dark-strong: rgba(245, 241, 230, 0.36);
 
-  /* Header putih polos */
-  --color-header-bg: #ffffff;
-  --color-header-border: var(--color-border);
-  --color-header-shadow: 0 8px 24px -16px rgba(21, 16, 66, 0.16);
-  --color-header-ink: #1b1464;
-  --color-header-ink-muted: #484469;
-  --color-focus: #1b1464;
-  --color-scrim: rgba(17, 12, 69, 0.84);
-  --color-surface-dark-subtle: rgba(247, 246, 242, 0.08);
-  --color-surface-dark-hover: rgba(247, 246, 242, 0.14);
+  --color-focus: #13241e;
+  --color-focus-on-dark: #fbb03b;
+  --color-scrim: rgba(10, 20, 16, 0.86);
+  --color-surface-dark-subtle: rgba(245, 241, 230, 0.06);
+  --color-surface-dark-hover: rgba(245, 241, 230, 0.13);
 
-  /* Status formulir */
+  /* Status formulir & lencana semantik */
   --color-error: #b91c1c;
   --color-error-bg: #fef2f2;
   --color-error-border: #fca5a5;
@@ -76,81 +101,107 @@
   --color-success-bg: #eefaf1;
   --color-success-border: #86efac;
 
-  /* Tipografi */
-  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-  --font-body: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --badge-defense-bg: #e4f0ea;
+  --badge-defense-ink: #124834;
+  --badge-attack-bg: #fbe9e2;
+  --badge-attack-ink: #8c261a;
+  --badge-magic-bg: #e8ecf9;
+  --badge-magic-ink: #1e3a78;
 
-  /* Skala ukuran huruf */
+  --badge-active-bg: #e4f0ea;
+  --badge-active-ink: #124834;
+  --badge-active-border: rgba(18, 72, 52, 0.28);
+  --badge-active-dot: #166534;
+  --badge-active-dark-bg: rgba(74, 222, 128, 0.14);
+  --badge-active-dark-ink: #86efac;
+  --badge-active-dark-border: rgba(74, 222, 128, 0.34);
+  --badge-active-dark-dot: #4ade80;
+  --badge-rare-bg: #f3ece0;
+  --badge-rare-ink: #5c492b;
+  --badge-rare-border: rgba(92, 73, 43, 0.34);
+  --meter-fill: #13241e;
+
+  /* Tipografi terukur dari comp */
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'Asta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Skala huruf */
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
-  --text-base: 1.03125rem;
-  --text-lg: 1.1875rem;
-  --text-xl: 1.4375rem;
-  --text-h3: clamp(1.3125rem, 1.8vw, 1.625rem);
-  --text-h2: clamp(2rem, 3.4vw, 3rem);
-  --text-h1: clamp(2.5rem, 4.35vw, 3.85rem);
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-h3: clamp(1.375rem, 2vw, 1.75rem);
+  --text-h2: clamp(2.1rem, 3.6vw, 3.1rem);
+  --text-h1: clamp(2.85rem, 4.8vw, 4.1rem);
 
-  /* Spasi & wadah */
-  --container-max: 1240px;
-  --gutter: clamp(1.25rem, 3.5vw, 2.75rem);
-  --section-py: clamp(4.25rem, 8vw, 6.75rem);
+  /* Wadah & ritme broadsheet (1204px di dalam 1344px = 5.2% margin tepi) */
+  --container-max: 1204px;
+  --gutter: clamp(1rem, 4.5vw, 4.375rem);
+  --section-py: clamp(3.5rem, 6.5vw, 5.5rem);
   --header-h: 76px;
 
   /* Radius & elevasi */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 16px;
+  --radius-xs: 5px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
   --radius-pill: 999px;
-  --shadow-soft: 0 12px 30px -14px rgba(21, 16, 66, 0.16);
-  --shadow-lift: 0 18px 40px -14px rgba(21, 16, 66, 0.24);
-  --shadow-dark: 0 24px 48px -18px rgba(8, 5, 30, 0.55);
+  --shadow-soft: 0 12px 28px -16px rgba(19, 36, 30, 0.24);
+  --shadow-dark: 0 24px 48px -18px rgba(6, 13, 10, 0.6);
 
   /* Kurva gerak */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --dur-fast: 150ms;
   --dur-base: 220ms;
-  --dur-slow: 420ms;
+  --dur-slow: 400ms;
 }
 
-/* Mode Gelap — Obsidian Indigo yang diturunkan dari #1B1464 dengan aksen emas #FBB03B */
+/* Mode Gelap — Matchnight Stadium Pine */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-canvas: #0b0824;
-  --color-surface: #130f36;
-  --color-surface-muted: #1b1647;
-  --color-surface-tint: #231d5c;
+  --color-canvas: #0d1814;
+  --color-surface: #14251f;
+  --color-surface-muted: #1b3129;
+  --color-surface-tint: #223d33;
+  --color-ticket-center: #162922;
+  --color-ticket-stub-gold: #e7c37c;
+  --color-ticket-stub-gold-ink: #13241e;
 
-  --color-heading: #f5f4f8;
+  --color-heading: #f4efe4;
   --color-heading-hover: #fbb03b;
   --color-accent: #fbb03b;
-  --color-ink: #efedf7;
-  --color-ink-muted: #c2bee0;
-  --color-ink-subtle: #a39ec9;
+  --color-ink: #eee9dd;
+  --color-ink-muted: #b5c4ba;
+  --color-ink-subtle: #91a69a;
 
   --color-btn-primary-bg: #fbb03b;
   --color-btn-primary-hover: #e59b24;
-  --color-btn-primary-text: #110c45;
-  --color-band-bg: #16104a;
-  --color-band-deep: #07051a;
+  --color-btn-primary-text: #13241e;
+  --color-band-bg: #11201a;
+  --color-band-deep: #08100d;
+  --color-band-elevated: #192e26;
 
-  --color-tag-online-bg: rgba(154, 146, 232, 0.18);
-  --color-tag-online-text: #dcd8ff;
-  --color-tag-offline-bg: rgba(251, 176, 59, 0.16);
-  --color-tag-offline-text: #ffd07a;
+  --color-header-bg: #0b1511;
+  --color-header-border: rgba(244, 239, 228, 0.16);
+  --color-header-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+  --color-header-ink: #f4efe4;
+  --color-header-ink-muted: #a6b7ad;
 
-  --color-border: rgba(235, 232, 255, 0.12);
-  --color-border-strong: rgba(235, 232, 255, 0.25);
+  --color-tag-online-bg: #1b3129;
+  --color-tag-online-text: #f4efe4;
+  --color-tag-offline-bg: rgba(251, 176, 59, 0.2);
+  --color-tag-offline-text: #fbd080;
 
-  /* Header putih polos di mode gelap agar warna asli logo tampil bersih tanpa kotak */
-  --color-header-bg: #ffffff;
-  --color-header-border: rgba(21, 16, 66, 0.12);
-  --color-header-shadow: 0 10px 28px -14px rgba(3, 1, 14, 0.55);
-  --color-header-ink: #1b1464;
-  --color-header-ink-muted: #484469;
+  --color-rule: rgba(244, 239, 228, 0.28);
+  --color-border: rgba(244, 239, 228, 0.15);
+  --color-border-strong: rgba(244, 239, 228, 0.3);
+
   --color-focus: #fbb03b;
-  --color-scrim: rgba(4, 3, 18, 0.88);
+  --color-focus-on-dark: #fbb03b;
+  --color-scrim: rgba(4, 10, 8, 0.9);
 
   --color-error: #fca5a5;
   --color-error-bg: rgba(220, 38, 38, 0.16);
@@ -159,6 +210,19 @@
   --color-success-bg: rgba(22, 163, 74, 0.16);
   --color-success-border: rgba(134, 239, 172, 0.45);
 
-  --shadow-soft: 0 14px 32px -14px rgba(0, 0, 0, 0.52);
-  --shadow-lift: 0 20px 44px -16px rgba(0, 0, 0, 0.68);
+  --badge-defense-bg: rgba(74, 222, 128, 0.16);
+  --badge-defense-ink: #86efac;
+  --badge-attack-bg: rgba(248, 113, 113, 0.18);
+  --badge-attack-ink: #fca5a5;
+  --badge-magic-bg: rgba(147, 197, 253, 0.16);
+  --badge-magic-ink: #bfdbfe;
+
+  --badge-active-bg: rgba(74, 222, 128, 0.14);
+  --badge-active-ink: #86efac;
+  --badge-active-border: rgba(74, 222, 128, 0.34);
+  --badge-active-dot: #4ade80;
+  --badge-rare-bg: rgba(251, 176, 59, 0.12);
+  --badge-rare-ink: #f7d89c;
+  --badge-rare-border: rgba(247, 216, 156, 0.32);
+  --meter-fill: #4ade80;
 }

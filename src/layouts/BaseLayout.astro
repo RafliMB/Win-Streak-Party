@@ -1,6 +1,4 @@
 ---
-import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
@@ -16,8 +14,8 @@ interface Props {
 }
 
 const {
-  title = 'Win Streak Party — Komunitas Mobile Legends',
-  description = 'Profil resmi komunitas Mobile Legends Win Streak Party. Mabar 5-stack rutin, push rank solid tanpa toxic, internal scrim draft pick, fun tournament, dan nobar MPL bareng.',
+  title = 'Win Streak Party — Portal Komunitas Mobile Legends',
+  description = 'Portal rutin member aktif Win Streak Party: pengumuman event Road to Rank Immortal (S43), jadwal mabar mingguan, struktur pengurus, panduan internal scrim, dan arsip rekap kegiatan.',
   ogImage = '/og-wsp.png',
   ogImageAlt = 'Win Streak Party — Komunitas Mobile Legends Indonesia',
   ogType = 'website',
@@ -54,8 +52,10 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonicalUrl} />
-    <meta name="theme-color" content="#1B1464" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0B0824" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href="/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/asta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#13241E" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0D1814" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="Win Streak Party" />

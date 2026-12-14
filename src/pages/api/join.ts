@@ -169,7 +169,7 @@ export const POST: APIRoute = async ({ request }) => {
         color: 0xfbb03b,
         fields,
         footer: {
-          text: `${communityInfo.domain} • ${communityInfo.slogan}`,
+          text: `${communityInfo.domain} • ${communityInfo.eventTheme}`,
         },
         timestamp: new Date().toISOString(),
       },

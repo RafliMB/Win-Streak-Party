@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DraftSimulatorPanel from '../components/DraftSimulatorPanel.astro';
+import { communityInfo } from '../data/community';
+
+const siteOrigin = `https://${communityInfo.domain}`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${siteOrigin}/` },
+      { '@type': 'ListItem', position: 2, name: 'Simulasi Counter 5v5', item: `${siteOrigin}/simulasi` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `Simulasi Draft & Counter Pick 5v5 — ${communityInfo.name}`,
+    url: `${siteOrigin}/simulasi`,
+    applicationCategory: 'GameApplication',
+    description:
+      'Simulator Draft Pick & Counter 5v5 Mobile Legends lengkap dengan 10 ban, analisis duel per lane, rekomendasi counter pick, cek komposisi TB/CC/Damage, dan prioritas item counter tim.',
+  },
+];
+---
+
+<BaseLayout
+  title={`Simulasi Draft Pick & Counter 5v5 MLBB — ${communityInfo.name}`}
+  description="Simulasi Draft Pick 5v5 Mobile Legends bergantian layaknya in-game: mulai dari fase Ban tim kita & lawan hingga Pick hero (Format MPL & 10 Ban Awal), lengkap dengan rekomendasi counter, cek TB/CC, dan item counter prioritas."
+  jsonLd={jsonLd}
+>
+  <Header />
+
+  <main id="konten-utama" class="simulasi-page">
+    <section class="page-hero">
+      <div class="wrap page-hero-inner">
+        <div class="page-hero-copy">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="/">BERANDA</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">SIMULASI 5V5</span>
+          </nav>
+          <h1 class="page-title">SIMULASI DRAFT PICK 5V5</h1>
+          <p class="page-lead">
+            Latihan Draft Pick Mobile Legends bergantian melawan Bot AI (Standar / Pro) maupun mode Manual dari fase Ban hingga Pick hero — lengkap dengan saran ban/counter otomatis, duel per lane, pengecekan TB &amp; Crowd Control, serta item counter tim.
+          </p>
+        </div>
+
+        <div class="page-hero-aside">
+          <a href="/hero" class="hero-dir-link">
+            Lihat Daftar 133 Hero →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="simulasi-stage" aria-label="Papan Simulasi Draft 5v5">
+      <div class="wrap">
+        <div class="simulasi-surface">
+          <DraftSimulatorPanel />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .simulasi-page {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  .page-hero {
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    padding-block: clamp(2rem, 4vw, 3rem) clamp(1.75rem, 3.5vw, 2.5rem);
+    border-bottom: 2px solid var(--gold-flood);
+  }
+
+  .page-hero-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  .page-hero-copy {
+    display: grid;
+    gap: 0.65rem;
+    max-width: 68ch;
+  }
+
+  .breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: rgba(244, 241, 230, 0.72);
+  }
+
+  .breadcrumb a {
+    color: var(--gold-flood);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .page-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4.4vw, 3.1rem);
+    line-height: 0.98;
+    letter-spacing: 0.025em;
+    color: #f4f1e6;
+  }
+
+  .page-lead {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: rgba(244, 241, 230, 0.84);
+  }
+
+  .hero-dir-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid rgba(247, 179, 43, 0.5);
+    background-color: rgba(247, 179, 43, 0.12);
+    color: var(--gold-flood);
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hero-dir-link:hover {
+      background-color: var(--gold-flood);
+      color: var(--pine-deep);
+    }
+  }
+
+  .simulasi-stage {
+    padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(3rem, 5vw, 4.5rem);
+  }
+
+  .simulasi-surface {
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    overflow: hidden;
+  }
+</style>

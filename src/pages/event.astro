@@ -12,18 +12,8 @@ const eventSchemas = [
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Beranda',
-        item: `${siteOrigin}/`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Event',
-        item: `${siteOrigin}/event`,
-      },
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${siteOrigin}/` },
+      { '@type': 'ListItem', position: 2, name: 'Event', item: `${siteOrigin}/event` },
     ],
   },
   {
@@ -33,7 +23,7 @@ const eventSchemas = [
     url: `${siteOrigin}/event`,
     inLanguage: 'id-ID',
     description:
-      'Pengumuman event resmi komunitas Mobile Legends Win Streak Party: fun cup 5v5, nobar MPL, kopdar, dan mabar spesial.',
+      'Pengumuman event resmi komunitas Mobile Legends Win Streak Party, termasuk Road to Rank Immortal (S43) dan agenda spesial member.',
   },
 ];
 
@@ -44,15 +34,15 @@ const statusClassMap: Record<string, string> = {
 };
 
 const statusLabelMap: Record<string, string> = {
-  Dibuka: 'Pendaftaran Dibuka',
-  'Segera Dibuka': 'Segera Dibuka',
-  Selesai: 'Selesai',
+  Dibuka: 'DIBUKA',
+  'Segera Dibuka': 'SEGERA DIBUKA',
+  Selesai: 'SELESAI',
 };
 ---
 
 <BaseLayout
   title="Pengumuman Event — Win Streak Party"
-  description="Pengumuman event terbaru komunitas Mobile Legends Win Streak Party: fun cup 5v5, nobar MPL, kopdar, dan agenda mabar spesial."
+  description="Pengumuman event resmi terbaru komunitas Mobile Legends Win Streak Party, termasuk Road to Rank Immortal (S43) dan agenda spesial member."
   jsonLd={eventSchemas}
 >
   <Header />
@@ -64,9 +54,9 @@ const statusLabelMap: Record<string, string> = {
           <span aria-hidden="true">/</span>
           <span aria-current="page">Event</span>
         </nav>
-        <h1 class="page-title">Pengumuman event komunitas</h1>
+        <h1 class="page-title">PENGUMUMAN EVENT KOMUNITAS</h1>
         <p class="page-lead">
-          Info resmi agenda terdekat Win Streak Party mulai dari fun cup 5v5, nobar big match MPL, kopdar akhir pekan, hingga sesi mabar spesial.
+          Info resmi agenda event terbaru Win Streak Party untuk anggota divisi Mobile Legends: Bang Bang.
         </p>
       </div>
     </section>
@@ -74,7 +64,7 @@ const statusLabelMap: Record<string, string> = {
     <section class="events-section" aria-labelledby="events-list-title">
       <div class="wrap events-shell">
         <div class="events-toolbar">
-          <h2 id="events-list-title" class="section-heading">Daftar event</h2>
+          <h2 id="events-list-title" class="section-heading">DAFTAR EVENT</h2>
 
           <div class="event-filters" role="group" aria-label="Saring event berdasarkan status">
             <button type="button" class="filter-btn is-active" data-event-filter="all" aria-pressed="true">
@@ -92,7 +82,7 @@ const statusLabelMap: Record<string, string> = {
           </div>
         </div>
 
-        <p class="sr-only" aria-live="polite" data-event-live>
+        <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-event-live>
           Menampilkan {communityEvents.length} pengumuman event.
         </p>
 
@@ -100,7 +90,7 @@ const statusLabelMap: Record<string, string> = {
           {communityEvents.map((ev, idx) => {
             const shareText = [
               `[Event Win Streak Party] ${ev.title}`,
-              `Status: ${statusLabelMap[ev.status] ?? ev.status}`,
+              `Status: ${ev.status}`,
               `Waktu: ${ev.dateLabel}`,
               `Format: ${ev.format}`,
               `Lokasi: ${ev.location}`,
@@ -113,24 +103,41 @@ const statusLabelMap: Record<string, string> = {
                 class="event-row"
                 data-event-status={ev.status}
               >
-                <div class="event-media">
-                  <Picture
-                    src={ev.image}
-                    alt={ev.imageAlt}
-                    sizes="(max-width: 900px) 100vw, 44vw"
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                  />
+                <div class="event-stub">
+                  <div class="event-stub-head">
+                    <div class="event-top">
+                      <span class={`status-pill status-${statusClassMap[ev.status] ?? 'soon'}`}>
+                        {statusLabelMap[ev.status] ?? ev.status}
+                      </span>
+                      <span class="category-chip">{ev.category}</span>
+                    </div>
+                    <p class="event-date">{ev.dateLabel}</p>
+                  </div>
+                  <div class={`event-media${ev.isEmblem ? ' is-emblem' : ''}`}>
+                    {ev.isEmblem ? (
+                      <picture class="event-emblem-picture">
+                        <source type="image/webp" srcset="/images/events/mythical-immortal-rank.webp" />
+                        <img
+                          src={ev.image}
+                          alt={ev.imageAlt}
+                          width="468"
+                          height="468"
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          decoding="async"
+                        />
+                      </picture>
+                    ) : (
+                      <Picture
+                        src={ev.image}
+                        alt={ev.imageAlt}
+                        sizes="(max-width: 900px) 100vw, 42vw"
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                      />
+                    )}
+                  </div>
                 </div>
 
                 <div class="event-body">
-                  <div class="event-top">
-                    <span class={`status-pill status-${statusClassMap[ev.status] ?? 'soon'}`}>
-                      {statusLabelMap[ev.status] ?? ev.status}
-                    </span>
-                    <span class="category-chip">{ev.category}</span>
-                    <span class="event-date">{ev.dateLabel}</span>
-                  </div>
-
                   <h3 class="event-title">{ev.title}</h3>
                   <p class="event-summary">{ev.summary}</p>
 
@@ -184,26 +191,22 @@ const statusLabelMap: Record<string, string> = {
             Tampilkan semua event
           </button>
         </div>
-
-        <p class="placeholder-note">
-          Seluruh pengumuman event di atas dikelola terpusat di <code>src/data/community.ts</code> — cukup ubah status atau tambahkan objek event baru untuk memperbarui halaman ini dan pita pengumuman di beranda.
-        </p>
       </div>
     </section>
 
-    <section class="notify-band band-dark" aria-labelledby="notify-title">
+    <section class="notify-band" aria-labelledby="notify-title">
       <div class="wrap notify-grid">
         <div class="notify-copy">
-          <h2 id="notify-title" class="notify-heading">Dapat kabar event paling cepat</h2>
+          <h2 id="notify-title" class="notify-heading">DAPAT KABAR EVENT PALING CEPAT</h2>
           <p class="notify-lead">
-            Pengumuman dadakan seperti mabar spesial, buka slot fun cup, dan titik kumpul nobar MPL selalu dibagikan pertama kali di Discord dan grup WhatsApp Win Streak Party.
+            Pengumuman pembukaan event internal resmi, klaim reward WDP, dan info lobi mabar spesial selalu dibagikan pertama kali di grup WhatsApp dan Discord Win Streak Party.
           </p>
         </div>
 
         <div class="notify-panel">
-          <h3 class="notify-panel-title">Gabung kanal pengumuman resmi</h3>
+          <h3 class="notify-panel-title">GABUNG KANAL PENGUMUMAN RESMI</h3>
           <p class="notify-panel-body">
-            Masuk ke server Discord atau grup WhatsApp supaya tidak ketinggalan slot pendaftaran maupun jadwal kopdar akhir pekan.
+            Masuk ke grup WhatsApp atau server Discord supaya tidak ketinggalan informasi event internal maupun jadwal mabar rutin.
           </p>
           <div class="notify-actions">
             <a
@@ -232,26 +235,28 @@ const statusLabelMap: Record<string, string> = {
 
 <style>
   .page-head {
-    padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(2rem, 4vw, 3rem);
-    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    padding-block: clamp(2.25rem, 4.5vw, 3.5rem);
+    border-bottom: 2px solid var(--gold-flood);
   }
 
   .page-head-inner {
     display: grid;
-    gap: 1rem;
+    gap: 0.85rem;
   }
 
   .breadcrumb {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--color-ink-subtle);
+    gap: 0.5rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-ink-on-dark-muted);
   }
 
   .breadcrumb a {
-    color: var(--color-accent);
+    color: var(--gold-flood);
     text-decoration: none;
   }
 
@@ -263,17 +268,14 @@ const statusLabelMap: Record<string, string> = {
 
   .page-title {
     font-size: var(--text-h1);
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    color: var(--color-heading);
-    max-width: 18ch;
+    line-height: 0.96;
+    color: var(--color-ink-on-dark);
   }
 
   .page-lead {
-    font-size: var(--text-lg);
-    color: var(--color-ink-muted);
-    max-width: 56ch;
+    font-size: var(--text-base);
+    color: var(--color-ink-on-dark-muted);
+    max-width: 58ch;
   }
 
   .events-section {
@@ -282,185 +284,256 @@ const statusLabelMap: Record<string, string> = {
 
   .events-shell {
     display: grid;
-    gap: 2.25rem;
+    gap: 2rem;
   }
 
   .events-toolbar {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 1.25rem 2rem;
+    gap: 1rem 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1.5px solid var(--color-rule);
   }
 
   .section-heading {
     font-size: var(--text-h2);
-    font-weight: 800;
-    line-height: 1.08;
-    letter-spacing: -0.028em;
+    line-height: 1;
     color: var(--color-heading);
   }
 
   .event-filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.45rem;
   }
 
   .filter-btn {
-    min-height: 44px;
-    padding: 0.55rem 1.05rem;
-    border-radius: var(--radius-pill);
+    min-height: 40px;
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-xs);
     border: 1.5px solid var(--color-border-strong);
     background-color: var(--color-surface);
-    color: var(--color-ink-muted);
+    color: var(--color-ink);
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     transition:
       background-color var(--dur-fast) var(--ease-out),
       border-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
-  }
-
-  .filter-btn:active {
-    transform: scale(0.97);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .filter-btn:hover:not(.is-active) {
-      border-color: var(--color-accent);
-      color: var(--color-heading);
-    }
+      color var(--dur-fast) var(--ease-out);
   }
 
   .filter-btn.is-active {
     background-color: var(--color-btn-primary-bg);
     border-color: var(--color-btn-primary-bg);
     color: var(--color-btn-primary-text);
-    font-weight: 700;
   }
 
   .events-list {
     display: grid;
-    gap: 2.5rem;
+    gap: 1.75rem;
   }
 
   .event-row {
     display: grid;
-    grid-template-columns: minmax(0, 5.2fr) minmax(0, 6.8fr);
-    gap: clamp(1.75rem, 4vw, 3.25rem);
-    align-items: start;
-    padding-top: 2.25rem;
-    border-top: 1px solid var(--color-border-strong);
+    grid-template-columns: minmax(0, 4.8fr) minmax(0, 7.2fr);
+    align-items: stretch;
+    border-radius: var(--radius-lg);
+    border: 1.5px solid var(--color-rule);
+    background-color: var(--color-surface);
     scroll-margin-top: calc(var(--header-h) + 20px);
+    position: relative;
   }
 
   .event-row[hidden] {
     display: none;
   }
 
-  .event-media {
+  .event-stub {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+    border-radius: calc(var(--radius-lg) - 1.5px) 0 0 calc(var(--radius-lg) - 1.5px);
     overflow: hidden;
-    border-radius: var(--radius-md);
-    background-color: var(--color-surface-muted);
-    aspect-ratio: 4 / 3;
     min-width: 0;
   }
 
-  .event-body {
-    display: grid;
-    gap: 1.15rem;
+  .event-media {
+    flex: 1 1 auto;
+    overflow: hidden;
+    background-color: var(--color-band-deep);
+    min-height: 220px;
     min-width: 0;
+  }
+
+  .event-media.is-emblem {
+    background: radial-gradient(
+      circle at 50% 48%,
+      rgba(251, 176, 59, 0.22) 0%,
+      rgba(29, 53, 43, 0.94) 46%,
+      #0c1713 100%
+    );
+    padding: 2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .event-emblem-picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .event-media.is-emblem img {
+    width: auto;
+    height: auto;
+    max-width: 260px;
+    max-height: 260px;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.55));
+  }
+
+  .event-stub-head {
+    display: grid;
+    gap: 0.55rem;
+    padding: 1.05rem 1.25rem;
+    border-bottom: 1px solid var(--color-border-dark);
+    background-color: var(--pine-deep);
+  }
+
+  .event-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1.35rem, 2.8vw, 2rem);
+    border-left: 1.5px dashed var(--color-rule);
+    min-width: 0;
+  }
+
+  .event-body::before,
+  .event-body::after {
+    content: '';
+    position: absolute;
+    left: -13px;
+    width: 24px;
+    height: 12px;
+    background-color: var(--color-canvas);
+    border: 1.5px solid var(--color-rule);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .event-body::before {
+    top: -1.5px;
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+  }
+
+  .event-body::after {
+    bottom: -1.5px;
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
   }
 
   .event-top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.55rem 0.85rem;
+    gap: 0.45rem 0.6rem;
   }
 
   .status-pill,
   .category-chip {
     display: inline-flex;
     align-items: center;
-    padding: 0.36rem 0.85rem;
+    padding: 0.28rem 0.7rem;
     border-radius: var(--radius-pill);
-    font-size: var(--text-xs);
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
   }
 
   .status-open {
-    background-color: var(--brand-gold);
-    color: var(--brand-indigo-deep);
+    background-color: var(--vermilion-live);
+    color: #ffffff;
   }
 
   .status-soon {
-    background-color: var(--color-tag-online-bg);
-    color: var(--color-tag-online-text);
+    background-color: var(--gold-stub);
+    color: var(--pine-deep);
   }
 
   .status-done {
-    background-color: var(--color-surface-muted);
-    color: var(--color-ink-subtle);
+    background-color: var(--color-band-elevated);
+    color: var(--color-ink-on-dark-muted);
+    border: 1px solid var(--color-border-dark-strong);
   }
 
   .category-chip {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border-strong);
-    color: var(--color-heading);
+    border-radius: 4px;
+    background-color: var(--color-band-elevated);
+    border: 1px solid var(--color-border-dark-strong);
+    color: var(--gold-stub);
   }
 
   .event-date {
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--color-ink-muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-on-dark-muted);
   }
 
   .event-title {
-    font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+    font-family: var(--font-body);
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
     font-weight: 800;
-    line-height: 1.14;
-    letter-spacing: -0.024em;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
     color: var(--color-heading);
   }
 
   .event-summary {
     color: var(--color-ink-muted);
+    font-size: var(--text-sm);
   }
 
   .event-meta {
     margin: 0;
-    border-top: 1px solid var(--color-border);
+    border-top: 1.5px solid var(--color-rule);
     display: grid;
   }
 
   .meta-pair {
     display: grid;
-    grid-template-columns: minmax(0, 100px) minmax(0, 1fr);
-    gap: 0.5rem 1rem;
-    padding-block: 0.75rem;
+    grid-template-columns: minmax(0, 96px) minmax(0, 1fr);
+    gap: 0.4rem 1rem;
+    padding-block: 0.65rem;
     border-bottom: 1px solid var(--color-border);
     font-size: var(--text-sm);
   }
 
   .meta-pair dt {
-    font-weight: 700;
-    color: var(--color-accent);
+    font-weight: 800;
+    color: var(--color-heading);
   }
 
   .meta-pair dd {
     margin: 0;
-    color: var(--color-ink);
+    color: var(--color-ink-muted);
   }
 
   .event-rules {
     margin: 0;
-    padding-left: 1.2rem;
+    padding-left: 1.15rem;
     display: grid;
-    gap: 0.45rem;
+    gap: 0.4rem;
     font-size: var(--text-sm);
     color: var(--color-ink-muted);
   }
@@ -468,15 +541,15 @@ const statusLabelMap: Record<string, string> = {
   .event-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    padding-top: 0.35rem;
+    gap: 0.65rem;
+    padding-top: 0.25rem;
   }
 
   .events-empty {
-    padding: clamp(2rem, 4vw, 3rem);
+    padding: 2rem;
     border-radius: var(--radius-md);
     background-color: var(--color-surface);
-    border: 1px solid var(--color-border-strong);
+    border: 1.5px solid var(--color-rule);
     display: grid;
     gap: 0.85rem;
     justify-items: start;
@@ -487,8 +560,8 @@ const statusLabelMap: Record<string, string> = {
   }
 
   .empty-title {
-    font-family: var(--font-display);
-    font-size: var(--text-h3);
+    font-family: var(--font-body);
+    font-size: 1.2rem;
     font-weight: 800;
     color: var(--color-heading);
   }
@@ -498,44 +571,28 @@ const statusLabelMap: Record<string, string> = {
     font-size: var(--text-sm);
   }
 
-  .placeholder-note {
-    font-size: var(--text-sm);
-    color: var(--color-ink-subtle);
-  }
-
-  .placeholder-note code {
-    padding: 0.12rem 0.4rem;
-    border-radius: 6px;
-    background-color: var(--color-surface-muted);
-    color: var(--color-accent);
-    font-size: 0.92em;
-  }
-
-  /* Kanal pengumuman dark band */
   .notify-band {
     background-color: var(--color-band-bg);
     color: var(--color-ink-on-dark);
-    border-top: 1px solid var(--color-border-dark);
+    border-top: 1.5px solid var(--color-rule);
     padding-block: var(--section-py);
   }
 
   .notify-grid {
     display: grid;
     grid-template-columns: minmax(0, 5.5fr) minmax(0, 6.5fr);
-    gap: clamp(2rem, 4.5vw, 4rem);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
     align-items: center;
   }
 
   .notify-copy {
     display: grid;
-    gap: 1rem;
+    gap: 0.9rem;
   }
 
   .notify-heading {
     font-size: var(--text-h2);
-    font-weight: 800;
-    line-height: 1.08;
-    letter-spacing: -0.028em;
+    line-height: 0.98;
     color: var(--color-ink-on-dark);
   }
 
@@ -544,37 +601,87 @@ const statusLabelMap: Record<string, string> = {
   }
 
   .notify-panel {
-    padding: clamp(1.5rem, 3.2vw, 2.5rem);
+    padding: clamp(1.4rem, 3vw, 2.2rem);
     border-radius: var(--radius-md);
-    border: 1px solid var(--color-border-dark-strong);
-    background-color: var(--color-surface-dark-subtle);
+    border: 1.5px solid var(--color-border-dark-strong);
+    background-color: var(--color-band-elevated);
     display: grid;
-    gap: 1rem;
+    gap: 0.9rem;
     justify-items: start;
   }
 
   .notify-panel-title {
-    font-size: var(--text-h3);
-    font-weight: 800;
-    color: var(--brand-gold);
+    font-size: 1.65rem;
+    color: var(--gold-flood);
   }
 
   .notify-panel-body {
     color: var(--color-ink-on-dark-muted);
-    font-size: var(--text-base);
+    font-size: var(--text-sm);
   }
 
   .notify-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    padding-top: 0.25rem;
+    gap: 0.7rem;
   }
 
   @media (max-width: 900px) {
     .event-row,
     .notify-grid {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .event-stub {
+      border-radius: calc(var(--radius-lg) - 1.5px) calc(var(--radius-lg) - 1.5px) 0 0;
+    }
+
+    .event-media {
+      aspect-ratio: 16 / 10;
+      min-height: 0;
+    }
+
+    .event-media.is-emblem {
+      aspect-ratio: 16 / 10;
+      padding: 1.5rem;
+    }
+
+    .event-media.is-emblem img {
+      max-width: 210px;
+      max-height: 210px;
+    }
+
+    .event-body {
+      border-left: 0;
+      border-top: 1.5px dashed var(--color-rule);
+    }
+
+    .event-body::before,
+    .event-body::after {
+      width: 12px;
+      height: 24px;
+      top: -13px;
+      bottom: auto;
+    }
+
+    .event-body::before {
+      left: -1.5px;
+      right: auto;
+      border-top: 1.5px solid var(--color-rule);
+      border-bottom: 1.5px solid var(--color-rule);
+      border-right: 1.5px solid var(--color-rule);
+      border-left: 0;
+      border-radius: 0 12px 12px 0;
+    }
+
+    .event-body::after {
+      right: -1.5px;
+      left: auto;
+      border-top: 1.5px solid var(--color-rule);
+      border-bottom: 1.5px solid var(--color-rule);
+      border-left: 1.5px solid var(--color-rule);
+      border-right: 0;
+      border-radius: 12px 0 0 12px;
     }
   }
 
@@ -595,12 +702,6 @@ const statusLabelMap: Record<string, string> = {
       width: 100%;
     }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .filter-btn:active {
-      transform: none;
-    }
-  }
 </style>
 
 <script>
@@ -610,39 +711,49 @@ const statusLabelMap: Record<string, string> = {
   const resetBtn = document.querySelector<HTMLButtonElement>('[data-reset-filter]');
   const liveEl = document.querySelector<HTMLElement>('[data-event-live]');
 
-  const applyFilter = (status: string) => {
+  const validStatuses = new Set(['all', 'Dibuka', 'Segera Dibuka', 'Selesai']);
+
+  const applyFilter = (status: string, updateUrl = true) => {
+    const safeStatus = validStatuses.has(status) ? status : 'all';
     filterBtns.forEach((btn) => {
-      const active = btn.dataset.eventFilter === status;
+      const active = btn.dataset.eventFilter === safeStatus;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
 
     let visibleCount = 0;
     eventRows.forEach((row) => {
-      const match = status === 'all' || row.dataset.eventStatus === status;
+      const match = safeStatus === 'all' || row.dataset.eventStatus === safeStatus;
       row.hidden = !match;
       if (match) visibleCount += 1;
     });
 
-    if (emptyBox) {
-      emptyBox.hidden = visibleCount > 0;
-    }
-
+    if (emptyBox) emptyBox.hidden = visibleCount > 0;
     if (liveEl) {
       liveEl.textContent =
         visibleCount > 0
           ? `Menampilkan ${visibleCount} pengumuman event.`
           : 'Tidak ada event dengan status yang dipilih.';
     }
+
+    if (updateUrl) {
+      const url = new URL(window.location.href);
+      if (safeStatus === 'all') url.searchParams.delete('status');
+      else url.searchParams.set('status', safeStatus);
+      window.history.replaceState({}, '', url.toString());
+    }
   };
 
   filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyFilter(btn.dataset.eventFilter || 'all');
-    });
+    btn.addEventListener('click', () => applyFilter(btn.dataset.eventFilter || 'all'));
   });
 
   resetBtn?.addEventListener('click', () => applyFilter('all'));
+
+  const initialStatus = new URLSearchParams(window.location.search).get('status');
+  if (initialStatus && validStatuses.has(initialStatus)) {
+    applyFilter(initialStatus, false);
+  }
 
   document.querySelectorAll<HTMLButtonElement>('[data-copy-event]').forEach((btn) => {
     btn.addEventListener('click', async () => {

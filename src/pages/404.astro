@@ -16,9 +16,9 @@ import Footer from '../components/Footer.astro';
         <div class="nf-code" aria-hidden="true">404</div>
 
         <div class="nf-body">
-          <h1 id="nf-title" class="nf-title">Salah masuk lobi — halaman tidak ditemukan</h1>
+          <h1 id="nf-title" class="nf-title">SALAH MASUK LOBI — HALAMAN TIDAK DITEMUKAN</h1>
           <p class="nf-lead">
-            Tautan yang kamu buka mungkin sudah dipindahkan, salah ketik, atau memang belum pernah dibuat. Pilih tujuan di bawah untuk kembali ke jalur utama Win Streak Party.
+            Tautan yang kamu buka mungkin sudah dipindahkan, salah ketik, atau belum dibuat. Pilih jalur di bawah untuk kembali ke papan utama Win Streak Party.
           </p>
 
           <div class="nf-actions">
@@ -44,48 +44,44 @@ import Footer from '../components/Footer.astro';
     min-height: calc(100svh - var(--header-h) - 240px);
     display: flex;
     align-items: center;
-    padding-block: clamp(3.5rem, 8vw, 6.5rem);
+    padding-block: clamp(3rem, 7vw, 5.5rem);
   }
 
   .nf-grid {
     display: grid;
-    grid-template-columns: minmax(0, 4.2fr) minmax(0, 7.8fr);
-    gap: clamp(1.75rem, 5vw, 4.5rem);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(1.75rem, 5vw, 4rem);
     align-items: center;
   }
 
   .nf-code {
     font-family: var(--font-display);
     font-size: clamp(4.75rem, 10vw, 6rem);
-    font-weight: 800;
-    line-height: 0.95;
-    letter-spacing: -0.04em;
+    line-height: 0.9;
     font-variant-numeric: tabular-nums;
-    color: var(--brand-gold);
-    padding: 1.75rem 2.25rem;
-    border-radius: var(--radius-lg);
-    background-color: var(--color-band-bg);
-    border: 1px solid var(--color-border-dark);
+    color: var(--gold-flood);
+    padding: 1.5rem 2.25rem;
+    border-radius: var(--radius-md);
+    background-color: var(--pine-deep);
+    border: 1.5px solid var(--color-rule);
     width: fit-content;
   }
 
   .nf-body {
     display: grid;
-    gap: 1.25rem;
+    gap: 1.15rem;
     min-width: 0;
   }
 
   .nf-title {
     font-size: var(--text-h1);
-    font-weight: 800;
-    line-height: 1.06;
-    letter-spacing: -0.03em;
+    line-height: 0.98;
     color: var(--color-heading);
     max-width: 18ch;
   }
 
   .nf-lead {
-    font-size: var(--text-lg);
+    font-size: var(--text-base);
     color: var(--color-ink-muted);
     max-width: 52ch;
   }
@@ -93,25 +89,25 @@ import Footer from '../components/Footer.astro';
   .nf-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.85rem;
-    padding-top: 0.35rem;
+    gap: 0.75rem;
+    padding-top: 0.25rem;
   }
 
   .nf-links {
     display: flex;
     flex-wrap: wrap;
     gap: 0.65rem 1.4rem;
-    padding-top: 1.25rem;
-    margin-top: 0.5rem;
-    border-top: 1px solid var(--color-border);
+    padding-top: 1.15rem;
+    margin-top: 0.35rem;
+    border-top: 1.5px solid var(--color-rule);
   }
 
   .nf-links a {
     font-size: var(--text-sm);
     font-weight: 700;
-    color: var(--color-accent);
+    color: var(--color-heading);
     text-decoration: none;
-    padding-block: 0.35rem;
+    padding-block: 0.25rem;
   }
 
   @media (hover: hover) and (pointer: fine) {

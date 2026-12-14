@@ -8,8 +8,8 @@ const kegiatan = defineCollection({
     date: z.string(),
     category: z.string(),
     summary: z.string(),
-    cover: z.string(),
-    coverAlt: z.string(),
+    cover: z.string().optional(),
+    coverAlt: z.string().optional(),
     isExample: z.boolean().default(true),
   }),
 });

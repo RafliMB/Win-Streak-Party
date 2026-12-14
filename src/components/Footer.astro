@@ -6,24 +6,40 @@ import { communityInfo } from '../data/community';
   <div class="wrap footer-main">
     <div class="footer-brand">
       <a class="footer-logo" href="/" aria-label="Beranda Win Streak Party">
-        <span class="footer-logo-badge">
-          <img
-            src="/images/brand/wsp-logo-mark.png"
-            alt=""
-            width="36"
-            height="29"
-            loading="lazy"
-            decoding="async"
-          />
-        </span>
+        <img
+          class="footer-logo-mark"
+          src="/images/brand/wsp-logo-white.png"
+          alt="Logo Win Streak Party"
+          width="38"
+          height="33"
+          loading="lazy"
+          decoding="async"
+        />
         <span class="footer-wordmark">{communityInfo.name}</span>
       </a>
-      <p class="footer-slogan">{communityInfo.slogan}</p>
+      <a class="footer-theme" href="/event#road-to-rank-immortal-s43">
+        Event Mendatang · {communityInfo.eventTheme} →
+      </a>
       <p class="footer-tagline">{communityInfo.tagline}</p>
     </div>
 
     <div class="footer-col">
-      <h2 class="footer-col-title">Kanal komunitas</h2>
+      <h2 class="footer-col-title">NAVIGASI PORTAL</h2>
+      <ul class="footer-nav-links">
+        <li><a href="/">Beranda</a></li>
+        <li><a href="/event">Pengumuman Event</a></li>
+        <li><a href="/hero">Daftar 133 Hero</a></li>
+        <li><a href="/simulasi">Simulasi Counter 5v5</a></li>
+        <li><a href="/kegiatan">Rekap Kegiatan</a></li>
+        <li><a href="/#jadwal">Jadwal Mingguan</a></li>
+        <li><a href="/#petinggi">Pengurus &amp; Anggota</a></li>
+        <li><a href="/#aturan">Aturan &amp; FAQ</a></li>
+        <li><a href="/#gabung">Daftar Member</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2 class="footer-col-title">KANAL KOMUNITAS</h2>
       <ul class="footer-links">
         <li>
           <a class="channel-link" href={communityInfo.channels.discordUrl} target="_blank" rel="noopener noreferrer">
@@ -50,8 +66,8 @@ import { communityInfo } from '../data/community';
   </div>
 
   <div class="wrap footer-bottom">
-    <p>© {new Date().getFullYear()} {communityInfo.name}. Profil komunitas Mobile Legends.</p>
-    <p class="footer-note">Foto kegiatan menggunakan aset placeholder dummy dan siap diganti dengan dokumentasi asli.</p>
+    <p>© {new Date().getFullYear()} {communityInfo.name}. Portal komunitas Mobile Legends.</p>
+    <p class="footer-note">Jadwal mabar mingguan dan tautan Discord masih bersifat contoh; daftar anggota dan event Road to Rank Immortal (S43) merupakan data resmi komunitas.</p>
   </div>
 </footer>
 
@@ -59,83 +75,112 @@ import { communityInfo } from '../data/community';
   .site-footer {
     background-color: var(--color-band-deep);
     color: var(--color-ink-on-dark);
-    border-top: 1px solid var(--color-border-dark);
-    padding-top: clamp(3.5rem, 6vw, 5rem);
-    padding-bottom: 2.25rem;
+    border-top: 2px solid var(--gold-flood);
+    padding-top: clamp(3rem, 5.5vw, 4.25rem);
+    padding-bottom: 2rem;
   }
 
   .footer-main {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 2.5rem 3.5rem;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 2.25rem 3rem;
     align-items: start;
-    padding-bottom: 3rem;
+    padding-bottom: 2.5rem;
     border-bottom: 1px solid var(--color-border-dark);
   }
 
   .footer-brand {
     display: grid;
-    gap: 1.1rem;
+    gap: 0.9rem;
     align-content: start;
   }
 
   .footer-logo {
     display: inline-flex;
     align-items: center;
-    gap: 0.8rem;
+    gap: 0.75rem;
     text-decoration: none;
     width: fit-content;
   }
 
-  .footer-logo-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.45rem 0.55rem;
-    border-radius: var(--radius-sm);
-    background-color: var(--brand-surface-white);
+  .footer-logo-mark {
+    width: 38px;
+    height: 33px;
+    object-fit: contain;
     flex-shrink: 0;
-  }
-
-  .footer-logo-badge img {
-    height: 28px;
-    width: auto;
+    display: block;
   }
 
   .footer-wordmark {
     font-family: var(--font-display);
-    font-size: 1.375rem;
-    font-weight: 800;
-    letter-spacing: -0.025em;
+    font-size: 1.85rem;
+    letter-spacing: 0.03em;
     color: var(--color-ink-on-dark);
+    line-height: 1;
   }
 
-  .footer-slogan {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
+  .footer-theme {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
     font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: -0.018em;
-    color: var(--brand-gold);
+    color: var(--gold-flood);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-theme:hover {
+      color: var(--gold-stub);
+      text-decoration: underline;
+    }
   }
 
   .footer-tagline {
     color: var(--color-ink-on-dark-muted);
     font-size: var(--text-sm);
-    max-width: 40ch;
+    max-width: 42ch;
   }
 
   .footer-col {
     display: grid;
-    gap: 1rem;
+    gap: 0.9rem;
     align-content: start;
   }
 
   .footer-col-title {
-    font-family: var(--font-body);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    letter-spacing: 0.04em;
+    color: var(--gold-flood);
+  }
+
+  .footer-nav-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem 1.25rem;
+  }
+
+  .footer-nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
     font-size: var(--text-sm);
-    font-weight: 700;
-    color: var(--brand-gold);
+    font-weight: 600;
+    color: var(--color-ink-on-dark-muted);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-nav-links a:hover {
+      color: var(--gold-flood);
+    }
   }
 
   .footer-links {
@@ -143,7 +188,7 @@ import { communityInfo } from '../data/community';
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.7rem;
+    gap: 0.65rem;
   }
 
   .channel-link {
@@ -152,7 +197,7 @@ import { communityInfo } from '../data/community';
     gap: 0.75rem;
     min-height: 44px;
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: 700;
     color: var(--color-ink-on-dark-muted);
     text-decoration: none;
     transition: color var(--dur-fast) var(--ease-out);
@@ -162,13 +207,13 @@ import { communityInfo } from '../data/community';
     flex-shrink: 0;
     width: 36px;
     height: 36px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--color-surface-dark-subtle);
-    border: 1px solid var(--color-border-dark);
-    color: var(--brand-gold);
+    background-color: var(--color-band-elevated);
+    border: 1px solid var(--color-border-dark-strong);
+    color: var(--gold-flood);
     transition:
       background-color var(--dur-fast) var(--ease-out),
       border-color var(--dur-fast) var(--ease-out),
@@ -181,18 +226,18 @@ import { communityInfo } from '../data/community';
     }
 
     .channel-link:hover .channel-link-icon {
-      background-color: var(--brand-gold);
-      border-color: var(--brand-gold);
-      color: var(--brand-indigo-deep);
+      background-color: var(--gold-flood);
+      border-color: var(--gold-flood);
+      color: var(--pine-deep);
     }
   }
 
   .footer-bottom {
-    padding-top: 1.5rem;
+    padding-top: 1.35rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.65rem 2rem;
+    gap: 0.5rem 2rem;
     font-size: var(--text-xs);
     color: var(--color-ink-on-dark-muted);
   }
@@ -204,7 +249,6 @@ import { communityInfo } from '../data/community';
   @media (max-width: 860px) {
     .footer-main {
       grid-template-columns: minmax(0, 1fr);
-      gap: 2rem;
     }
   }
 </style>

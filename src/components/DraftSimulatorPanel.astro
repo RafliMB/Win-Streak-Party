@@ -1,0 +1,4630 @@
+---
+import { DRAFT_LANES } from '../data/mlbb-draft';
+---
+
+<div class="draft-body" data-draft-sim>
+  <!-- Top Bar Mode & Format Draft Pick 5v5 -->
+  <div class="draft-topbar">
+    <div class="draft-mode-cluster">
+      <div class="draft-seg-group" role="group" aria-label="Mode simulasi draft">
+        <button type="button" class="draft-seg-btn" data-draft-mode="guided" aria-pressed="true">
+          Draft Pick (Giliran)
+        </button>
+        <button type="button" class="draft-seg-btn" data-draft-mode="free" aria-pressed="false">
+          Mode Bebas
+        </button>
+      </div>
+
+      <div class="draft-guided-opts" data-guided-controls>
+        <div class="draft-seg-group is-sm is-triple" role="group" aria-label="Lawan simulasi draft">
+          <button type="button" class="draft-seg-btn" data-draft-bot="manual" aria-pressed="false">
+            Manual
+          </button>
+          <button type="button" class="draft-seg-btn" data-draft-bot="normal" aria-pressed="true">
+            Bot Standar
+          </button>
+          <button type="button" class="draft-seg-btn" data-draft-bot="pro" aria-pressed="false">
+            Bot Pro
+          </button>
+        </div>
+
+        <div class="draft-seg-group is-sm" role="group" aria-label="Format urutan draft">
+          <button type="button" class="draft-seg-btn" data-draft-format="mpl" aria-pressed="true">
+            Turnamen / MPL
+          </button>
+          <button type="button" class="draft-seg-btn" data-draft-format="ranked" aria-pressed="false">
+            10 Ban Awal
+          </button>
+        </div>
+
+        <div class="draft-seg-group is-sm" role="group" aria-label="Tim First Pick">
+          <button type="button" class="draft-seg-btn" data-draft-first="ally" aria-pressed="true">
+            Kita First Pick
+          </button>
+          <button type="button" class="draft-seg-btn" data-draft-first="enemy" aria-pressed="false">
+            Lawan First Pick
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="draft-top-actions">
+      <!-- Tombol khusus Mode Bebas -->
+      <div class="draft-free-actions" data-free-controls hidden>
+        <button type="button" class="draft-btn draft-btn-primary" data-draft-autofill>
+          Auto-Lengkapi Counter
+        </button>
+        <button type="button" class="draft-btn" data-draft-sample>
+          Contoh Draft 5v5
+        </button>
+        <button type="button" class="draft-btn" data-draft-swap>
+          Tukar Sisi
+        </button>
+      </div>
+
+      <button type="button" class="draft-btn" data-draft-reset>
+        Mulai Ulang
+      </button>
+      <button type="button" class="draft-btn" data-draft-copy>
+        Salin Analisis
+      </button>
+      <span class="draft-copy-msg" role="status" aria-live="polite" aria-atomic="true" data-draft-copy-msg></span>
+    </div>
+  </div>
+
+  <!-- KONSOL GILIRAN DRAFT PICK ASLI (20 TAHAP: BAN → PICK BERGANTIAN) -->
+  <section class="draft-turn-console" aria-label="Kontrol Giliran Draft Pick" data-turn-console>
+    <div class="turn-banner is-ally" data-turn-banner>
+      <div class="turn-banner-info">
+        <div class="turn-badges">
+          <span class="turn-phase-pill" data-turn-phase>FASE BAN 1 · LANGKAH 1 / 20</span>
+          <span class="turn-side-pill" data-turn-side-badge>TIM KITA (BLUE)</span>
+        </div>
+        <h2 class="turn-title" data-turn-title>GILIRAN TIM KITA — BAN 1</h2>
+        <p class="turn-desc" data-turn-desc>
+          Pilih hero ancaman untuk di-ban Tim Kita, lalu tekan Kunci Ban (atau klik 2× hero).
+        </p>
+      </div>
+
+      <div class="turn-banner-actions">
+        <button type="button" class="turn-act-btn" data-turn-undo disabled>
+          ← Undo
+        </button>
+        <button type="button" class="turn-act-btn" data-turn-skip>
+          Lewati Ban
+        </button>
+        <button type="button" class="turn-act-btn is-gold" data-turn-auto-one>
+          Auto-Pilih Giliran Ini
+        </button>
+        <button type="button" class="turn-act-btn" data-turn-auto-all>
+          Auto-Selesaikan
+        </button>
+      </div>
+    </div>
+
+    <!-- Timeline 20 Langkah Ban & Pick -->
+    <div class="turn-timeline-scroll" aria-label="Urutan 20 tahap Ban dan Pick">
+      <div class="turn-timeline" data-turn-timeline></div>
+    </div>
+
+    <!-- Catatan Langkah Terbaru Bot AI -->
+    <div class="turn-bot-log" role="status" aria-live="polite" data-turn-bot-log hidden></div>
+
+    <!-- Panel Status Saat Bot Sedang Memikirkan Ban / Pick -->
+    <div class="turn-bot-thinking" data-turn-bot-thinking hidden>
+      <div class="bot-think-copy">
+        <span class="bot-pulse-dot" aria-hidden="true"></span>
+        <div>
+          <strong data-bot-think-title>Bot sedang menganalisis komposisi &amp; memilih hero…</strong>
+          <p data-bot-think-sub>Bot akan mengunci pilihan secara otomatis lalu giliran kembali ke Tim Kita.</p>
+        </div>
+      </div>
+      <button type="button" class="draft-btn" data-bot-instant>
+        Langsung Kunci →
+      </button>
+    </div>
+
+    <!-- Pemilih Hero Inline & Tombol Kunci Ban / Pick -->
+    <div class="turn-picker" data-turn-picker>
+      <!-- Baris Saran Cerdas untuk Giliran Ini -->
+      <div class="turn-recs">
+        <span class="turn-recs-label" data-turn-rec-label>SARAN BAN PRIORITAS (1 KLIK KUNCI)</span>
+        <div class="turn-recs-list" data-turn-rec-list></div>
+      </div>
+
+      <!-- Dock Kandidat & Kunci Ban / Pick -->
+      <div class="turn-lock-dock">
+        <div class="turn-selected-preview" data-turn-selected-preview>
+          <span class="turn-selected-empty">
+            Klik hero di daftar bawah untuk memilih, lalu tekan tombol Kunci (klik 2× langsung kunci).
+          </span>
+        </div>
+
+        <div class="turn-lock-controls">
+          <label class="turn-lane-select-wrap" data-turn-lane-wrap hidden>
+            <span>Lane</span>
+            <select class="turn-lane-select" aria-label="Pilih lane penempatan hero" data-turn-lane-select></select>
+          </label>
+          <button type="button" class="turn-confirm-btn" data-turn-confirm disabled>
+            Kunci Ban
+          </button>
+        </div>
+      </div>
+
+      <!-- Cari + Filter Lane + Grid 133 Hero -->
+      <div class="turn-grid-toolbar">
+        <input
+          type="search"
+          class="turn-search"
+          placeholder="Cari nama hero, role, atau lane: Fanny, Khufra, Zhuxin…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Cari hero untuk giliran draft saat ini"
+          data-turn-search
+        />
+        <div class="turn-lane-pills" role="group" aria-label="Filter lane daftar hero draft">
+          <button type="button" class="turn-lane-pill" data-turn-lane-filter="all" aria-pressed="true">Semua</button>
+          {DRAFT_LANES.map((d) => (
+            <button type="button" class="turn-lane-pill" data-turn-lane-filter={d.lane} aria-pressed="false">
+              {d.short}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="turn-hero-grid" data-turn-hero-grid></div>
+    </div>
+  </section>
+
+  <!-- Papan Draft 5v5 (Ban Phase di Atas + 5 Baris Pick Tim Kita | Duel Lane | Tim Lawan) -->
+  <div class="draft-arena">
+    <!-- Ban Phase Strip di Atas Papan Pick (Sesuai Layar Draft Pick MLBB) -->
+    <div class="draft-ban-bar">
+      <div class="draft-ban-side">
+        <span class="draft-ban-label">BAN TIM KITA</span>
+        <div class="draft-ban-slots" data-draft-ban-list="ally">
+          {[0, 1, 2, 3, 4].map((idx) => (
+            <button
+              type="button"
+              class="draft-ban-btn is-empty"
+              data-draft-open-slot={`allyBan:${idx}`}
+              aria-label={`Ban Tim Kita slot ${idx + 1}`}
+            >
+              <span aria-hidden="true">B{idx + 1}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <span class="draft-ban-divider" aria-hidden="true">BAN PHASE (10)</span>
+
+      <div class="draft-ban-side is-right">
+        <span class="draft-ban-label">BAN TIM LAWAN</span>
+        <div class="draft-ban-slots" data-draft-ban-list="enemy">
+          {[0, 1, 2, 3, 4].map((idx) => (
+            <button
+              type="button"
+              class="draft-ban-btn is-empty"
+              data-draft-open-slot={`enemyBan:${idx}`}
+              aria-label={`Ban Tim Lawan slot ${idx + 1}`}
+            >
+              <span aria-hidden="true">B{idx + 1}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="draft-arena-head">
+      <div class="draft-col-head is-ally">
+        <h4>TIM KITA (5 PICK)</h4>
+        <span data-draft-ally-count>0 / 5</span>
+      </div>
+      <div class="draft-col-head is-center">
+        <h4>DUEL PER LANE</h4>
+      </div>
+      <div class="draft-col-head is-enemy">
+        <h4>TIM LAWAN (5 PICK)</h4>
+        <span data-draft-enemy-count>0 / 5</span>
+      </div>
+    </div>
+
+    <div class="draft-rows" data-draft-rows>
+      {DRAFT_LANES.map((d) => (
+        <div class="draft-lane-row" data-draft-lane-row={d.idx}>
+          <!-- Slot Tim Kita -->
+          <div class="draft-slot-cell is-ally" data-draft-slot-cell={`ally:${d.idx}`}>
+            <button
+              type="button"
+              class="draft-pick-btn is-empty"
+              data-draft-open-slot={`ally:${d.idx}`}
+              aria-label={`Pilih ${d.lane} untuk Tim Kita`}
+            >
+              <span
+                class="draft-lane-ico"
+                aria-hidden="true"
+                style={`--lane-mask: url('${d.icon}');`}
+              ></span>
+              <span class="draft-pick-empty-copy">
+                <strong>{d.lane}</strong>
+                <span>Klik untuk pilih hero</span>
+              </span>
+              <span class="draft-pick-plus" aria-hidden="true">+</span>
+            </button>
+          </div>
+
+          <!-- Status Duel Lane Tengah -->
+          <div class="draft-duel-cell" data-draft-duel={d.idx}>
+            <span class="draft-duel-lane">
+              <span class="draft-lane-ico is-sm" aria-hidden="true" style={`--lane-mask: url('${d.icon}');`}></span>
+              {d.short}
+            </span>
+            <span class="draft-duel-badge is-open" data-draft-duel-badge={d.idx}>Terbuka</span>
+            <span class="draft-duel-note" data-draft-duel-note={d.idx}>Belum dipilih</span>
+          </div>
+
+          <!-- Slot Tim Lawan -->
+          <div class="draft-slot-cell is-enemy" data-draft-slot-cell={`enemy:${d.idx}`}>
+            <button
+              type="button"
+              class="draft-pick-btn is-empty"
+              data-draft-open-slot={`enemy:${d.idx}`}
+              aria-label={`Pilih ${d.lane} untuk Tim Lawan`}
+            >
+              <span
+                class="draft-lane-ico"
+                aria-hidden="true"
+                style={`--lane-mask: url('${d.icon}');`}
+              ></span>
+              <span class="draft-pick-empty-copy">
+                <strong>{d.lane}</strong>
+                <span>Klik untuk pilih lawan</span>
+              </span>
+              <span class="draft-pick-plus" aria-hidden="true">+</span>
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- Papan Skor Keunggulan Draft 5v5 -->
+  <div class="draft-scoreboard">
+    <div class="draft-score-head">
+      <div class="draft-score-side is-ally">
+        <span class="draft-score-kicker">TIM KITA (BLUE)</span>
+        <strong class="draft-score-pct" data-draft-ally-pct>50%</strong>
+      </div>
+
+      <div class="draft-score-center">
+        <span class="draft-verdict-badge" data-draft-verdict>SIAP SIMULASI</span>
+        <p class="draft-verdict-text" data-draft-verdict-summary>
+          Mulai dari Ban Phase lalu Pick Hero untuk melihat analisis keunggulan 5v5 secara real-time.
+        </p>
+      </div>
+
+      <div class="draft-score-side is-enemy">
+        <span class="draft-score-kicker">TIM LAWAN (RED)</span>
+        <strong class="draft-score-pct" data-draft-enemy-pct>50%</strong>
+      </div>
+    </div>
+
+    <div class="draft-meter-track" aria-hidden="true">
+      <span class="draft-meter-ally" data-draft-meter-ally style="width: 50%"></span>
+      <span class="draft-meter-mid"></span>
+    </div>
+
+    <div class="draft-score-pills" data-draft-score-pills></div>
+  </div>
+
+  <!-- 2-Column Deep Tactical Analysis -->
+  <div class="draft-analysis-grid">
+    <!-- KIRI: Rekomendasi Hero Counter Terbaik untuk Tim Kita -->
+    <div class="draft-card">
+      <div class="draft-card-head">
+        <h4 class="draft-card-title">REKOMENDASI COUNTER PICK (TIM KITA)</h4>
+        <span class="draft-count-badge" data-draft-rec-sub>Berdasarkan draft lawan</span>
+      </div>
+      <p class="draft-card-hint">
+        Diurutkan dari hero yang paling banyak meng-counter Tim Lawan sekaligus melengkapi komposisi tim dan menghindari hard counter lawan.
+      </p>
+
+      <div class="draft-lane-filter" role="group" aria-label="Filter lane rekomendasi counter" data-draft-rec-filters>
+        <button type="button" class="draft-chip-btn" data-draft-rec-lane="all" aria-pressed="true">
+          Semua Lane
+        </button>
+        {DRAFT_LANES.map((d) => (
+          <button type="button" class="draft-chip-btn" data-draft-rec-lane={d.lane} aria-pressed="false">
+            <span class="draft-lane-ico is-xs" aria-hidden="true" style={`--lane-mask: url('${d.icon}');`}></span>
+            {d.short}
+          </button>
+        ))}
+      </div>
+
+      <div class="draft-rec-list" data-draft-rec-list></div>
+    </div>
+
+    <!-- KANAN: Item Counter Prioritas, Matriks Siapa Counter Siapa & Komposisi Tim -->
+    <div class="draft-side-col">
+      <!-- A. Prioritas Item & Spell Counter -->
+      <div class="draft-card">
+        <div class="draft-card-head">
+          <h4 class="draft-card-title">ITEM &amp; SPELL COUNTER PRIORITAS</h4>
+          <span class="draft-count-badge" data-draft-items-count>0 item</span>
+        </div>
+        <p class="draft-card-hint">
+          Agregasi otomatis item defensif, anti-heal, dan battle spell yang paling efektif meredam 5 hero Tim Lawan.
+        </p>
+        <div class="draft-items-list" data-draft-items-list></div>
+      </div>
+
+      <!-- B. Matriks Siapa Counter Siapa -->
+      <div class="draft-card">
+        <div class="draft-card-head">
+          <h4 class="draft-card-title">MATRIKS MATCHUP (SIAPA COUNTER SIAPA)</h4>
+        </div>
+        <div class="draft-matrix-grid">
+          <div class="draft-matrix-col is-ally">
+            <p class="draft-matrix-title">Keunggulan Tim Kita</p>
+            <ul class="draft-matrix-list" data-draft-ally-links></ul>
+          </div>
+          <div class="draft-matrix-col is-enemy">
+            <p class="draft-matrix-title">Ancaman Tim Lawan</p>
+            <ul class="draft-matrix-list" data-draft-enemy-links></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- C. Checklist Komposisi 5-Stack & Perbandingan Tim -->
+      <div class="draft-card">
+        <div class="draft-card-head">
+          <h4 class="draft-card-title">KOMPOSISI TIM (TB, CC, DAMAGE &amp; OBJEKTIF)</h4>
+        </div>
+        <p class="draft-card-hint">
+          Memeriksa siapa TB / badan di depan, kecukupan Crowd Control, keseimbangan Physical vs Magic, DPS objektif, serta wave clear Tim Kita.
+        </p>
+        <div class="draft-comp-pillars" data-draft-comp-pillars></div>
+        <div class="draft-comp-bars" data-draft-comp-bars></div>
+        <div class="draft-comp-dmg" data-draft-comp-dmg></div>
+        <ul class="draft-comp-alerts" data-draft-comp-alerts></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Native Dialog Smart Hero Picker untuk 5v5 Pick & Ban -->
+  <dialog class="draft-picker-dialog" aria-labelledby="draft-picker-title" data-draft-picker-dialog>
+    <div class="dp-shell">
+      <div class="dp-head">
+        <div>
+          <h3 id="draft-picker-title" class="dp-title" data-dp-title>PILIH HERO</h3>
+          <p class="dp-sub" data-dp-sub>Hero rekomendasi counter terhadap lawan ditampilkan paling atas</p>
+        </div>
+        <button type="button" class="dp-close" aria-label="Tutup pemilih hero" data-dp-close>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="dp-toolbar">
+        <input
+          type="search"
+          class="dp-search"
+          placeholder="Cari nama hero, role, atau lane: Khufra, Diggie, Fanny…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Cari hero Mobile Legends"
+          data-dp-search
+        />
+        <div class="dp-lanes" role="group" aria-label="Filter lane di pemilih hero">
+          <button type="button" class="dp-lane-btn" data-dp-lane="all" aria-pressed="true">Semua</button>
+          {DRAFT_LANES.map((d) => (
+            <button type="button" class="dp-lane-btn" data-dp-lane={d.lane} aria-pressed="false">
+              {d.short}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="dp-grid" data-dp-grid></div>
+
+      <div class="dp-foot">
+        <button type="button" class="draft-btn" data-dp-remove>
+          Kosongkan Slot Ini
+        </button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .draft-body {
+    padding: 1.65rem 1.85rem;
+    display: grid;
+    gap: 1.2rem;
+    min-width: 0;
+  }
+
+  .draft-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.9rem 1.25rem;
+    padding-bottom: 1.05rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .draft-title-group {
+    display: grid;
+    gap: 0.3rem;
+    max-width: 60ch;
+  }
+
+  .draft-heading {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2vw, 1.65rem);
+    letter-spacing: 0.03em;
+    line-height: 1.05;
+    color: var(--color-heading);
+    margin: 0;
+  }
+
+  .draft-subtitle {
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+    margin: 0;
+  }
+
+  .draft-top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .draft-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.38rem 0.78rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .draft-btn-primary {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--gold-flood);
+  }
+
+  :global(:root[data-theme='dark']) .draft-btn-primary {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .draft-btn:not(.draft-btn-primary):hover {
+      border-color: var(--color-rule);
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .draft-copy-msg {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-success);
+  }
+
+  .draft-chip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 30px;
+    padding: 0.2rem 0.62rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-family: var(--font-body);
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .draft-chip-btn[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--gold-flood);
+  }
+
+  :global(:root[data-theme='dark']) .draft-chip-btn[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .draft-chip-btn:not([aria-pressed='true']):hover {
+      border-color: var(--gold-flood);
+      background-color: var(--color-surface);
+    }
+  }
+
+  /* Lane Icon Mask */
+  .draft-lane-ico,
+  .draft-body :global(.draft-lane-ico) {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-image: var(--lane-mask);
+    mask-image: var(--lane-mask);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  .draft-lane-ico.is-sm,
+  .draft-body :global(.draft-lane-ico.is-sm) {
+    width: 14px;
+    height: 14px;
+  }
+
+  .draft-lane-ico.is-xs,
+  .draft-body :global(.draft-lane-ico.is-xs) {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* Scoreboard */
+  .draft-scoreboard {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--pine-deep);
+    color: #f4f1e6;
+    border: 1px solid rgba(247, 179, 43, 0.28);
+  }
+
+  .draft-score-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.8rem 1.25rem;
+  }
+
+  .draft-score-side {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .draft-score-side.is-enemy {
+    text-align: right;
+  }
+
+  .draft-score-kicker {
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: rgba(244, 241, 230, 0.7);
+  }
+
+  .draft-score-pct {
+    font-family: var(--font-display);
+    font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .draft-score-side.is-ally .draft-score-pct {
+    color: var(--gold-flood);
+  }
+
+  .draft-score-side.is-enemy .draft-score-pct {
+    color: #fca5a5;
+  }
+
+  .draft-score-center {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0.32rem;
+  }
+
+  .draft-verdict-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.68rem;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #f4f1e6;
+  }
+
+  .draft-verdict-badge.is-ally {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .draft-verdict-badge.is-enemy {
+    background-color: #ef4444;
+    color: #ffffff;
+  }
+
+  .draft-verdict-text {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.42;
+    color: rgba(244, 241, 230, 0.86);
+    max-width: 58ch;
+  }
+
+  .draft-meter-track {
+    position: relative;
+    height: 12px;
+    border-radius: 999px;
+    background-color: rgba(239, 68, 68, 0.72);
+    overflow: hidden;
+  }
+
+  .draft-meter-ally {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, var(--gold-flood));
+    transition: width 0.35s var(--ease-out);
+  }
+
+  .draft-meter-mid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background-color: rgba(255, 255, 255, 0.85);
+    transform: translateX(-50%);
+  }
+
+  .draft-score-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .draft-body :global(.draft-score-pill) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.16rem 0.55rem;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: rgba(244, 241, 230, 0.92);
+  }
+
+  /* 5v5 Draft Arena */
+  .draft-arena {
+    display: grid;
+    gap: 0.65rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+  }
+
+  .draft-arena-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 178px minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: center;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .draft-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  .draft-col-head.is-center {
+    justify-content: center;
+  }
+
+  .draft-col-head h4 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+    color: var(--color-heading);
+  }
+
+  .draft-col-head.is-ally h4 {
+    color: var(--pine-deep);
+  }
+
+  :global(:root[data-theme='dark']) .draft-col-head.is-ally h4 {
+    color: var(--gold-flood);
+  }
+
+  .draft-col-head.is-enemy h4 {
+    color: #b91c1c;
+  }
+
+  :global(:root[data-theme='dark']) .draft-col-head.is-enemy h4 {
+    color: #fca5a5;
+  }
+
+  .draft-col-head span {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--color-ink-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .draft-rows {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .draft-lane-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 178px minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+
+  .draft-slot-cell {
+    position: relative;
+    min-width: 0;
+  }
+
+  .draft-pick-btn,
+  .draft-body :global(.draft-pick-btn) {
+    width: 100%;
+    min-height: 64px;
+    padding: 0.48rem 0.65rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-heading);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .draft-pick-btn.is-empty,
+  .draft-body :global(.draft-pick-btn.is-empty) {
+    border-style: dashed;
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink-subtle);
+  }
+
+  .draft-slot-cell.is-ally :global(.draft-pick-btn:not(.is-empty)) {
+    border-left: 3px solid var(--gold-flood);
+  }
+
+  .draft-slot-cell.is-enemy :global(.draft-pick-btn:not(.is-empty)) {
+    border-right: 3px solid #ef4444;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .draft-pick-btn:hover,
+    .draft-body :global(.draft-pick-btn:hover) {
+      border-color: var(--gold-flood);
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .draft-body :global(.draft-pick-portrait) {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--color-rule);
+    background-color: var(--color-band-deep);
+    flex-shrink: 0;
+  }
+
+  .draft-pick-empty-copy,
+  .draft-body :global(.draft-pick-empty-copy),
+  .draft-body :global(.draft-pick-copy) {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .draft-pick-empty-copy strong,
+  .draft-body :global(.draft-pick-empty-copy strong),
+  .draft-body :global(.draft-pick-copy strong) {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--color-heading);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .draft-pick-empty-copy span,
+  .draft-body :global(.draft-pick-empty-copy span),
+  .draft-body :global(.draft-pick-copy span) {
+    font-size: 0.7rem;
+    color: var(--color-ink-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .draft-pick-plus,
+  .draft-body :global(.draft-pick-plus) {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--color-ink-subtle);
+    flex-shrink: 0;
+  }
+
+  .draft-body :global(.draft-slot-rm) {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink-subtle);
+    font-size: 0.85rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .draft-body :global(.draft-slot-rm:hover) {
+    background-color: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+  }
+
+  /* Center Duel Column */
+  .draft-duel-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.18rem;
+    padding: 0.35rem 0.45rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    text-align: center;
+  }
+
+  .draft-duel-lane {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-muted);
+    text-transform: uppercase;
+  }
+
+  .draft-duel-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.45rem;
+    border-radius: 3px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+
+  .draft-duel-badge.is-open {
+    background-color: var(--color-canvas);
+    color: var(--color-ink-subtle);
+  }
+
+  .draft-duel-badge.is-ally {
+    background-color: rgba(16, 185, 129, 0.16);
+    color: #047857;
+  }
+
+  :global(:root[data-theme='dark']) .draft-duel-badge.is-ally {
+    color: #6ee7b7;
+  }
+
+  .draft-duel-badge.is-enemy {
+    background-color: rgba(239, 68, 68, 0.16);
+    color: #b91c1c;
+  }
+
+  :global(:root[data-theme='dark']) .draft-duel-badge.is-enemy {
+    color: #fca5a5;
+  }
+
+  .draft-duel-badge.is-even {
+    background-color: rgba(247, 179, 43, 0.18);
+    color: var(--color-heading);
+  }
+
+  .draft-duel-note {
+    font-size: 0.64rem;
+    line-height: 1.25;
+    color: var(--color-ink-subtle);
+  }
+
+  /* Ban Bar (di atas papan pick sesuai draft pick MLBB) */
+  .draft-ban-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 0.9rem;
+    padding-bottom: 0.78rem;
+    border-bottom: 1px dashed var(--color-border-strong);
+  }
+
+  .draft-ban-side {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+
+  .draft-ban-side.is-right {
+    flex-direction: row-reverse;
+  }
+
+  .draft-ban-label {
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-subtle);
+  }
+
+  .draft-ban-divider {
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-subtle);
+  }
+
+  .draft-ban-slots {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .draft-ban-btn,
+  .draft-body :global(.draft-ban-btn) {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px dashed var(--color-border-strong);
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink-subtle);
+    font-size: 0.72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .draft-body :global(.draft-ban-btn.is-active-turn) {
+    border-style: solid;
+    border-color: var(--gold-flood);
+    background-color: rgba(247, 179, 43, 0.16);
+    color: var(--color-heading);
+    box-shadow: 0 0 0 3px rgba(247, 179, 43, 0.28);
+  }
+
+  .draft-ban-side.is-right :global(.draft-ban-btn.is-active-turn) {
+    border-color: #ef4444;
+    background-color: rgba(239, 68, 68, 0.14);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.26);
+  }
+
+  .draft-body :global(.draft-ban-btn.is-skipped) {
+    border-style: solid;
+    border-color: var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink-subtle);
+    font-size: 0.58rem;
+    letter-spacing: 0.03em;
+    opacity: 0.75;
+  }
+
+  .draft-body :global(.draft-ban-btn:not(.is-empty):not(.is-skipped)) {
+    border-style: solid;
+    border-color: #ef4444;
+  }
+
+  .draft-body :global(.draft-ban-btn img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(0.75) brightness(0.75);
+  }
+
+  .draft-body :global(.draft-ban-btn:not(.is-empty):not(.is-skipped)::after) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 45%, rgba(239, 68, 68, 0.85) 45%, rgba(239, 68, 68, 0.85) 55%, transparent 55%);
+    pointer-events: none;
+  }
+
+  /* Pick Order Badge & Active Pick Slot Highlight */
+  .draft-body :global(.draft-pick-order) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.08rem 0.36rem;
+    border-radius: 3px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+  }
+
+  .draft-slot-cell.is-ally :global(.draft-pick-order) {
+    background-color: rgba(247, 179, 43, 0.22);
+    color: var(--pine-deep);
+  }
+
+  :global(:root[data-theme='dark']) .draft-slot-cell.is-ally :global(.draft-pick-order) {
+    color: var(--gold-flood);
+  }
+
+  .draft-slot-cell.is-enemy :global(.draft-pick-order) {
+    background-color: rgba(239, 68, 68, 0.16);
+    color: #b91c1c;
+  }
+
+  :global(:root[data-theme='dark']) .draft-slot-cell.is-enemy :global(.draft-pick-order) {
+    color: #fca5a5;
+  }
+
+  .draft-slot-cell.is-ally :global(.draft-pick-btn.is-active-pick) {
+    border-style: solid;
+    border-color: var(--gold-flood);
+    background-color: rgba(247, 179, 43, 0.09);
+  }
+
+  .draft-slot-cell.is-enemy :global(.draft-pick-btn.is-active-pick) {
+    border-style: solid;
+    border-color: #ef4444;
+    background-color: rgba(239, 68, 68, 0.08);
+  }
+
+  .draft-slot-cell :global(.draft-pick-btn.is-target-lane) {
+    box-shadow: 0 0 0 2px var(--gold-flood);
+  }
+
+  .draft-slot-cell.is-enemy :global(.draft-pick-btn.is-target-lane) {
+    box-shadow: 0 0 0 2px #ef4444;
+  }
+
+  /* Deep Analysis Grid */
+  .draft-analysis-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 1.1rem;
+    align-items: start;
+  }
+
+  .draft-side-col {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .draft-card {
+    display: grid;
+    gap: 0.72rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    min-width: 0;
+  }
+
+  .draft-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+
+  .draft-card-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    letter-spacing: 0.03em;
+    line-height: 1.05;
+    color: var(--color-heading);
+  }
+
+  .draft-card-hint {
+    margin: -0.35rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--color-ink-subtle);
+  }
+
+  .draft-count-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.5rem;
+    border-radius: 4px;
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border-strong);
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  .draft-lane-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  /* Recommendation Cards */
+  .draft-rec-list {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .draft-body :global(.draft-rec-card) {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+  }
+
+  .draft-body :global(.draft-rec-ico) {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--gold-flood);
+    background-color: var(--color-band-deep);
+  }
+
+  .draft-body :global(.draft-rec-info) {
+    display: grid;
+    gap: 0.22rem;
+    min-width: 0;
+  }
+
+  .draft-body :global(.draft-rec-top) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .draft-body :global(.draft-rec-name) {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  .draft-body :global(.draft-rec-meta) {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--color-ink-subtle);
+  }
+
+  .draft-body :global(.draft-rec-tags) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.26rem;
+  }
+
+  .draft-body :global(.draft-tag) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.42rem;
+    border-radius: 3px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-heading);
+  }
+
+  .draft-body :global(.draft-tag.is-good) {
+    background-color: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.42);
+    color: #047857;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.draft-tag.is-good) {
+    color: #6ee7b7;
+  }
+
+  .draft-body :global(.draft-tag.is-risk) {
+    background-color: rgba(239, 68, 68, 0.13);
+    border-color: rgba(239, 68, 68, 0.42);
+    color: #b91c1c;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.draft-tag.is-risk) {
+    color: #fca5a5;
+  }
+
+  .draft-body :global(.draft-rec-targets) {
+    margin: 0;
+    font-size: 0.7rem;
+    line-height: 1.35;
+    color: var(--color-ink-muted);
+  }
+
+  .draft-body :global(.draft-rec-pick-btn) {
+    min-height: 32px;
+    padding: 0.25rem 0.62rem;
+    border-radius: 4px;
+    border: 1px solid var(--pine-deep);
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.draft-rec-pick-btn) {
+    border-color: var(--gold-flood);
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  /* Priority Counter Items */
+  .draft-items-list {
+    display: grid;
+    gap: 0.48rem;
+  }
+
+  .draft-body :global(.draft-item-row) {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+  }
+
+  .draft-body :global(.draft-item-ico) {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--color-rule);
+    background-color: var(--color-band-deep);
+  }
+
+  .draft-body :global(.draft-item-copy) {
+    display: grid;
+    gap: 0.12rem;
+    min-width: 0;
+  }
+
+  .draft-body :global(.draft-item-copy strong) {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  .draft-body :global(.draft-item-copy span) {
+    font-size: 0.69rem;
+    color: var(--color-ink-muted);
+    line-height: 1.32;
+  }
+
+  .draft-body :global(.draft-prio-badge) {
+    padding: 0.14rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .draft-body :global(.draft-prio-badge.is-must) {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .draft-body :global(.draft-prio-badge.is-high) {
+    background-color: rgba(16, 185, 129, 0.16);
+    color: #047857;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.draft-prio-badge.is-high) {
+    color: #6ee7b7;
+  }
+
+  .draft-body :global(.draft-prio-badge.is-opt) {
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink-muted);
+  }
+
+  /* Matchup Matrix */
+  .draft-matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .draft-matrix-col {
+    padding: 0.65rem 0.72rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    display: grid;
+    gap: 0.42rem;
+    align-content: start;
+  }
+
+  .draft-matrix-title {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .draft-matrix-col.is-ally .draft-matrix-title {
+    color: #047857;
+  }
+
+  :global(:root[data-theme='dark']) .draft-matrix-col.is-ally .draft-matrix-title {
+    color: #6ee7b7;
+  }
+
+  .draft-matrix-col.is-enemy .draft-matrix-title {
+    color: #b91c1c;
+  }
+
+  :global(:root[data-theme='dark']) .draft-matrix-col.is-enemy .draft-matrix-title {
+    color: #fca5a5;
+  }
+
+  .draft-matrix-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .draft-body :global(.draft-matrix-item) {
+    font-size: 0.72rem;
+    line-height: 1.38;
+    color: var(--color-ink);
+  }
+
+  .draft-body :global(.draft-matrix-item strong) {
+    color: var(--color-heading);
+  }
+
+  .draft-body :global(.draft-empty-msg) {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--color-ink-subtle);
+  }
+
+  /* Composition Checklist Pillars & Bars */
+  .draft-comp-pillars {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .draft-body :global(.draft-pillar-row) {
+    display: grid;
+    gap: 0.22rem;
+    padding: 0.55rem 0.68rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-left-width: 3px;
+  }
+
+  .draft-body :global(.draft-pillar-row.is-strong) {
+    border-left-color: #10b981;
+  }
+
+  .draft-body :global(.draft-pillar-row.is-ok) {
+    border-left-color: var(--gold-flood);
+  }
+
+  .draft-body :global(.draft-pillar-row.is-warn) {
+    border-left-color: #f59e0b;
+  }
+
+  .draft-body :global(.draft-pillar-row.is-critical) {
+    border-left-color: #ef4444;
+  }
+
+  .draft-body :global(.draft-pillar-top) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+
+  .draft-body :global(.draft-pillar-title) {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  .draft-body :global(.draft-pillar-badge) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.44rem;
+    border-radius: 3px;
+    font-size: 0.66rem;
+    font-weight: 800;
+  }
+
+  .draft-body :global(.draft-pillar-badge.is-strong) {
+    background-color: rgba(16, 185, 129, 0.16);
+    color: #047857;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.draft-pillar-badge.is-strong) {
+    color: #6ee7b7;
+  }
+
+  .draft-body :global(.draft-pillar-badge.is-ok) {
+    background-color: rgba(247, 179, 43, 0.18);
+    color: var(--color-heading);
+  }
+
+  .draft-body :global(.draft-pillar-badge.is-warn) {
+    background-color: rgba(245, 158, 11, 0.18);
+    color: #b45309;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.draft-pillar-badge.is-warn) {
+    color: #fcd34d;
+  }
+
+  .draft-body :global(.draft-pillar-badge.is-critical) {
+    background-color: rgba(239, 68, 68, 0.16);
+    color: #b91c1c;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.draft-pillar-badge.is-critical) {
+    color: #fca5a5;
+  }
+
+  .draft-body :global(.draft-pillar-badge.is-open) {
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink-subtle);
+  }
+
+  .draft-body :global(.draft-pillar-carriers) {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  .draft-body :global(.draft-pillar-detail) {
+    margin: 0;
+    font-size: 0.69rem;
+    line-height: 1.36;
+    color: var(--color-ink-muted);
+  }
+
+  /* Composition Bars */
+  .draft-comp-bars {
+    display: grid;
+    gap: 0.55rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .draft-body :global(.draft-cbar-row) {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .draft-body :global(.draft-cbar-head) {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .draft-body :global(.draft-cbar-head strong) {
+    color: var(--color-heading);
+  }
+
+  .draft-body :global(.draft-cbar-pair) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .draft-body :global(.draft-cbar-track) {
+    height: 7px;
+    border-radius: 999px;
+    background-color: var(--color-surface-muted);
+    overflow: hidden;
+  }
+
+  .draft-body :global(.draft-cbar-fill.is-ally) {
+    display: block;
+    height: 100%;
+    background-color: var(--gold-flood);
+  }
+
+  .draft-body :global(.draft-cbar-fill.is-enemy) {
+    display: block;
+    height: 100%;
+    background-color: #ef4444;
+  }
+
+  .draft-comp-dmg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .draft-comp-alerts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.32rem;
+  }
+
+  .draft-body :global(.draft-alert-item) {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    padding: 0.35rem 0.55rem;
+    border-radius: 4px;
+    background-color: var(--color-surface-muted);
+    border-left: 3px solid var(--gold-flood);
+    color: var(--color-ink);
+  }
+
+  .draft-body :global(.draft-alert-item.is-warn) {
+    border-left-color: #ef4444;
+  }
+
+  /* Native Hero Picker Dialog */
+  .draft-picker-dialog {
+    width: min(760px, calc(100vw - 1.5rem));
+    max-height: min(86vh, 720px);
+    padding: 0;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+
+  .draft-picker-dialog::backdrop {
+    background-color: rgba(8, 17, 14, 0.68);
+    backdrop-filter: blur(3px);
+  }
+
+  .dp-shell {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    max-height: min(86vh, 720px);
+  }
+
+  .dp-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.95rem 1.15rem;
+    background-color: var(--pine-deep);
+    color: #f4f1e6;
+  }
+
+  .dp-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    color: var(--gold-flood);
+  }
+
+  .dp-sub {
+    margin: 0.15rem 0 0;
+    font-size: 0.74rem;
+    color: rgba(244, 241, 230, 0.78);
+  }
+
+  .dp-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: transparent;
+    color: #f4f1e6;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .dp-toolbar {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.8rem 1.1rem;
+    background-color: var(--color-canvas);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .dp-search {
+    width: 100%;
+    min-height: 38px;
+    padding: 0.45rem 0.75rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-heading);
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+  }
+
+  .dp-lanes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .dp-lane-btn {
+    min-height: 30px;
+    padding: 0.2rem 0.62rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink-muted);
+    font-family: var(--font-body);
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .dp-lane-btn[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--gold-flood);
+  }
+
+  :global(:root[data-theme='dark']) .dp-lane-btn[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .dp-grid {
+    overflow-y: auto;
+    padding: 0.85rem 1.1rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    overscroll-behavior: contain;
+  }
+
+  .draft-body :global(.dp-hero-btn) {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.52rem 0.65rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .draft-body :global(.dp-hero-btn:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .draft-body :global(.dp-hero-btn.is-counter-hit) {
+    border-color: var(--gold-flood);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .draft-body :global(.dp-hero-btn:not(:disabled):hover) {
+      border-color: var(--gold-flood);
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .draft-body :global(.dp-hero-ico) {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--color-rule);
+    flex-shrink: 0;
+  }
+
+  .draft-body :global(.dp-hero-body) {
+    display: grid;
+    gap: 0.12rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .draft-body :global(.dp-hero-top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+
+  .draft-body :global(.dp-hero-name) {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--color-heading);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .draft-body :global(.dp-hero-sub) {
+    font-size: 0.68rem;
+    color: var(--color-ink-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-foot {
+    padding: 0.65rem 1.1rem;
+    background-color: var(--color-canvas);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* Responsive */
+  @media (max-width: 1020px) {
+    .draft-analysis-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 780px) {
+    .draft-arena-head {
+      display: none;
+    }
+
+    .draft-lane-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.4rem;
+      padding: 0.6rem;
+      border-radius: var(--radius-xs);
+      background-color: var(--color-surface-muted);
+      border: 1px solid var(--color-border);
+    }
+
+    .draft-duel-cell {
+      flex-direction: row;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding: 0.3rem 0.55rem;
+      order: -1;
+    }
+
+    .draft-score-head {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .draft-score-center {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+
+    .draft-matrix-grid,
+    .dp-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Mode Switcher & Guided Draft Pick Console */
+  .draft-mode-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.75rem;
+  }
+
+  .draft-guided-opts,
+  .draft-free-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .draft-guided-opts[hidden],
+  .draft-free-actions[hidden],
+  .draft-turn-console[hidden],
+  .turn-picker[hidden],
+  .turn-act-btn[hidden],
+  .turn-lane-select-wrap[hidden] {
+    display: none;
+  }
+
+  .draft-seg-group {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface-muted);
+    gap: 2px;
+  }
+
+  .draft-seg-btn {
+    min-height: 32px;
+    padding: 0.25rem 0.72rem;
+    border: 0;
+    border-radius: 4px;
+    background-color: transparent;
+    color: var(--color-ink-muted);
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .draft-seg-group.is-sm .draft-seg-btn {
+    min-height: 28px;
+    padding: 0.18rem 0.58rem;
+    font-size: 0.72rem;
+  }
+
+  .draft-seg-btn[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+  }
+
+  :global(:root[data-theme='dark']) .draft-seg-btn[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .draft-turn-console {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--color-rule);
+    background-color: var(--color-canvas);
+  }
+
+  .turn-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.25rem;
+    padding: 0.95rem 1.15rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    border-left: 4px solid var(--gold-flood);
+  }
+
+  .turn-banner.is-enemy {
+    border-left-color: #ef4444;
+    background: linear-gradient(100deg, #271316 0%, var(--color-band-bg) 60%);
+  }
+
+  .turn-banner.is-done {
+    border-left-color: #10b981;
+  }
+
+  .turn-banner-info {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .turn-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .turn-phase-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.5rem;
+    border-radius: 4px;
+    background-color: rgba(244, 241, 230, 0.12);
+    color: var(--color-ink-on-dark);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .turn-side-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.52rem;
+    border-radius: 4px;
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+  }
+
+  .turn-banner.is-enemy .turn-side-pill {
+    background-color: #ef4444;
+    color: #ffffff;
+  }
+
+  .turn-banner.is-done .turn-side-pill {
+    background-color: #10b981;
+    color: #06281c;
+  }
+
+  .turn-title {
+    margin: 0.05rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+    letter-spacing: 0.03em;
+    line-height: 1;
+    color: #f4f1e6;
+  }
+
+  .turn-desc {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: rgba(244, 241, 230, 0.8);
+  }
+
+  .turn-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .turn-act-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0.3rem 0.72rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid rgba(244, 241, 230, 0.28);
+    background-color: rgba(244, 241, 230, 0.08);
+    color: #f4f1e6;
+    font-family: var(--font-body);
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .turn-act-btn.is-gold {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .turn-act-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .turn-act-btn:not(:disabled):not(.is-gold):hover {
+      border-color: var(--gold-flood);
+      color: var(--gold-flood);
+    }
+
+    .turn-act-btn.is-gold:not(:disabled):hover {
+      background-color: var(--gold-hover);
+    }
+  }
+
+  /* 20-Step Sequence Timeline */
+  .turn-timeline-scroll {
+    overflow-x: auto;
+    padding-bottom: 0.15rem;
+  }
+
+  .turn-timeline {
+    display: flex;
+    align-items: stretch;
+    gap: 0.6rem;
+    min-width: max-content;
+  }
+
+  .draft-body :global(.turn-phase-group) {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.36rem 0.5rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .draft-body :global(.turn-phase-lbl) {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-subtle);
+  }
+
+  .draft-body :global(.turn-phase-steps) {
+    display: flex;
+    align-items: center;
+    gap: 0.24rem;
+  }
+
+  .draft-body :global(.turn-step-pill) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22rem;
+    min-width: 30px;
+    height: 26px;
+    padding: 0 0.3rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink-subtle);
+    font-size: 0.64rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .draft-body :global(.turn-step-pill.is-ally) {
+    border-bottom: 2px solid var(--gold-flood);
+  }
+
+  .draft-body :global(.turn-step-pill.is-enemy) {
+    border-bottom: 2px solid #ef4444;
+  }
+
+  .draft-body :global(.turn-step-pill.is-done.is-ally) {
+    background-color: rgba(247, 179, 43, 0.16);
+    color: var(--color-heading);
+    border-color: rgba(247, 179, 43, 0.55);
+  }
+
+  .draft-body :global(.turn-step-pill.is-done.is-enemy) {
+    background-color: rgba(239, 68, 68, 0.14);
+    color: var(--color-heading);
+    border-color: rgba(239, 68, 68, 0.5);
+  }
+
+  .draft-body :global(.turn-step-pill.is-current.is-ally) {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+    box-shadow: 0 0 0 2px rgba(247, 179, 43, 0.35);
+  }
+
+  .draft-body :global(.turn-step-pill.is-current.is-enemy) {
+    background-color: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.32);
+  }
+
+  .draft-body :global(.turn-step-ico) {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Inline Turn Picker & Lock-In Dock */
+  .turn-picker {
+    display: grid;
+    gap: 0.72rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .turn-recs {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .turn-recs-label {
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-subtle);
+  }
+
+  .turn-recs-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+  }
+
+  .draft-body :global(.turn-rec-btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.48rem;
+    padding: 0.3rem 0.62rem 0.3rem 0.32rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-heading);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .draft-body :global(.turn-rec-btn:hover) {
+      border-color: var(--gold-flood);
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .draft-body :global(.turn-rec-ico) {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--color-rule);
+    flex-shrink: 0;
+  }
+
+  .draft-body :global(.turn-rec-copy) {
+    display: grid;
+    gap: 0.04rem;
+  }
+
+  .draft-body :global(.turn-rec-copy strong) {
+    font-size: 0.76rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--color-heading);
+  }
+
+  .draft-body :global(.turn-rec-copy span) {
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: var(--color-ink-subtle);
+    line-height: 1.15;
+  }
+
+  .turn-lock-dock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.62rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+  }
+
+  .turn-selected-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+
+  .turn-selected-empty,
+  .draft-body :global(.turn-selected-empty) {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+  }
+
+  .draft-body :global(.turn-sel-avatar) {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--gold-flood);
+    flex-shrink: 0;
+  }
+
+  .draft-body :global(.turn-sel-copy) {
+    display: grid;
+    gap: 0.08rem;
+    min-width: 0;
+  }
+
+  .draft-body :global(.turn-sel-copy strong) {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  .draft-body :global(.turn-sel-copy span) {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+  }
+
+  .turn-lock-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .turn-lane-select-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--color-ink-subtle);
+  }
+
+  .turn-lane-select {
+    min-height: 38px;
+    padding: 0.25rem 0.55rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .turn-confirm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0.42rem 1.05rem;
+    border-radius: var(--radius-xs);
+    border: 0;
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      opacity var(--dur-fast) var(--ease-out);
+  }
+
+  :global(:root[data-theme='dark']) .turn-confirm-btn {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .turn-confirm-btn.is-enemy-turn {
+    background-color: #dc2626;
+    color: #ffffff;
+  }
+
+  :global(:root[data-theme='dark']) .turn-confirm-btn.is-enemy-turn {
+    background-color: #ef4444;
+    color: #ffffff;
+  }
+
+  .turn-confirm-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .turn-grid-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .turn-search {
+    flex: 1 1 220px;
+    min-height: 38px;
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-heading);
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .turn-lane-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .turn-lane-pill {
+    min-height: 32px;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink-muted);
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .turn-lane-pill[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--gold-flood);
+  }
+
+  :global(:root[data-theme='dark']) .turn-lane-pill[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .turn-hero-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 0.42rem;
+    max-height: 248px;
+    overflow-y: auto;
+    padding: 0.3rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-muted);
+  }
+
+  .draft-body :global(.turn-grid-btn) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.24rem;
+    padding: 0.45rem 0.3rem 0.4rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-heading);
+    text-align: center;
+    cursor: pointer;
+    min-width: 0;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .draft-body :global(.turn-grid-btn:disabled) {
+    opacity: 0.42;
+    cursor: not-allowed;
+    filter: grayscale(0.75);
+  }
+
+  .draft-body :global(.turn-grid-btn[aria-pressed='true']) {
+    border-color: var(--gold-flood);
+    background-color: rgba(247, 179, 43, 0.16);
+    box-shadow: inset 0 0 0 1px var(--gold-flood);
+  }
+
+  .draft-body :global(.turn-grid-btn.is-enemy-sel[aria-pressed='true']) {
+    border-color: #ef4444;
+    background-color: rgba(239, 68, 68, 0.14);
+    box-shadow: inset 0 0 0 1px #ef4444;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .draft-body :global(.turn-grid-btn:not(:disabled):hover) {
+      border-color: var(--color-rule);
+      background-color: var(--color-canvas);
+    }
+  }
+
+  .draft-body :global(.turn-grid-avatar) {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-band-deep);
+  }
+
+  .draft-body :global(.turn-grid-name) {
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1.15;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .draft-body :global(.turn-grid-badge) {
+    font-size: 0.58rem;
+    font-weight: 800;
+    padding: 0.05rem 0.32rem;
+    border-radius: 3px;
+    line-height: 1.2;
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink-subtle);
+  }
+
+  .draft-body :global(.turn-grid-badge.is-good) {
+    background-color: rgba(16, 185, 129, 0.16);
+    color: #047857;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.turn-grid-badge.is-good) {
+    color: #6ee7b7;
+  }
+
+  .draft-body :global(.turn-grid-badge.is-locked) {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #b91c1c;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.turn-grid-badge.is-locked) {
+    color: #fca5a5;
+  }
+
+  .turn-bot-log[hidden],
+  .turn-bot-thinking[hidden] {
+    display: none;
+  }
+
+  .turn-bot-log {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.48rem 0.7rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    background-color: rgba(239, 68, 68, 0.06);
+  }
+
+  .draft-body :global(.bot-log-kicker) {
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #b91c1c;
+    flex-shrink: 0;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.bot-log-kicker) {
+    color: #fca5a5;
+  }
+
+  .draft-body :global(.bot-log-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.2rem 0.52rem 0.2rem 0.24rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    font-size: 0.72rem;
+    color: var(--color-heading);
+  }
+
+  .draft-body :global(.bot-log-chip img) {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--color-rule);
+    flex-shrink: 0;
+  }
+
+  .draft-body :global(.bot-log-chip strong) {
+    font-weight: 800;
+  }
+
+  .draft-body :global(.bot-log-chip span) {
+    color: var(--color-ink-subtle);
+    font-weight: 600;
+  }
+
+  .turn-bot-thinking {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.9rem 1.05rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid rgba(239, 68, 68, 0.45);
+    background-color: var(--color-surface);
+  }
+
+  .bot-think-copy {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+
+  .bot-think-copy strong {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  .bot-think-copy p {
+    margin: 0.1rem 0 0;
+    font-size: 0.74rem;
+    color: var(--color-ink-muted);
+  }
+
+  @keyframes botPulse {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.35);
+      opacity: 0.55;
+    }
+  }
+
+  .bot-pulse-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background-color: #ef4444;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.22);
+    flex-shrink: 0;
+    animation: botPulse 0.95s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bot-pulse-dot {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .draft-body {
+      padding: 1.1rem 0.9rem;
+    }
+
+    .draft-mode-cluster,
+    .draft-guided-opts,
+    .draft-seg-group {
+      width: 100%;
+    }
+
+    .draft-seg-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .draft-seg-group.is-triple {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .draft-seg-btn {
+      white-space: normal;
+      text-align: center;
+      padding: 0.32rem 0.45rem;
+      line-height: 1.2;
+    }
+
+    .draft-turn-console {
+      padding: 0.85rem;
+    }
+
+    .turn-banner {
+      padding: 0.85rem 0.9rem;
+    }
+
+    .turn-hero-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-height: 224px;
+    }
+
+    .turn-lock-controls {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .turn-confirm-btn {
+      flex: 1 1 150px;
+    }
+
+    .draft-body :global(.draft-rec-card) {
+      grid-template-columns: 38px minmax(0, 1fr);
+    }
+
+    .draft-body :global(.draft-rec-pick-btn) {
+      grid-column: 1 / -1;
+      justify-self: end;
+    }
+
+    .draft-ban-side.is-right {
+      flex-direction: row;
+    }
+  }
+</style>
+
+<script>
+  import { mlbbHeroes, type HeroLane, type MlbbHero } from '../data/heroes';
+  import {
+    buildDraftSequence,
+    buildSampleDraftForHero,
+    chooseBotDraftMove,
+    computeBanRecommendations,
+    computeCounterRecommendations,
+    computeSidePickRecommendations,
+    DRAFT_LANES,
+    evaluateDraft5v5,
+    evaluatePairwise,
+    getLaneIndex,
+    getUnavailableSlugs,
+    pickBestOpenLaneForHero,
+    type BotOpponentMode,
+    type DraftActionType,
+    type DraftFormat,
+    type DraftSide,
+    type DraftState,
+    type DraftTurnStep,
+  } from '../data/mlbb-draft';
+
+  interface TurnHistoryEntry {
+    stepIndex: number;
+    side: DraftSide;
+    action: DraftActionType;
+    orderInSide: number;
+    slotIdx: number;
+    heroSlug: string | null;
+    skipped: boolean;
+    prevSlug: string | null;
+    byBot?: boolean;
+    botReason?: string;
+  }
+
+  interface BotMoveLog {
+    action: DraftActionType;
+    hero: MlbbHero;
+    laneShort?: string;
+    reason: string;
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-draft-sim]');
+  if (root) {
+    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const qa = <T extends HTMLElement>(sel: string) => Array.from(root.querySelectorAll<T>(sel));
+
+    // Topbar Mode & Format controls
+    const modeBtns = qa<HTMLButtonElement>('[data-draft-mode]');
+    const botBtns = qa<HTMLButtonElement>('[data-draft-bot]');
+    const formatBtns = qa<HTMLButtonElement>('[data-draft-format]');
+    const firstBtns = qa<HTMLButtonElement>('[data-draft-first]');
+    const guidedControlsEl = q<HTMLElement>('[data-guided-controls]');
+    const freeControlsEl = q<HTMLElement>('[data-free-controls]');
+    const copyMsg = q<HTMLElement>('[data-draft-copy-msg]');
+
+    // Guided Turn Console elements
+    const turnConsoleEl = q<HTMLElement>('[data-turn-console]');
+    const turnBannerEl = q<HTMLElement>('[data-turn-banner]');
+    const turnPhaseEl = q<HTMLElement>('[data-turn-phase]');
+    const turnSideBadgeEl = q<HTMLElement>('[data-turn-side-badge]');
+    const turnTitleEl = q<HTMLElement>('[data-turn-title]');
+    const turnDescEl = q<HTMLElement>('[data-turn-desc]');
+    const turnUndoBtn = q<HTMLButtonElement>('[data-turn-undo]');
+    const turnSkipBtn = q<HTMLButtonElement>('[data-turn-skip]');
+    const turnAutoOneBtn = q<HTMLButtonElement>('[data-turn-auto-one]');
+    const turnAutoAllBtn = q<HTMLButtonElement>('[data-turn-auto-all]');
+    const turnTimelineEl = q<HTMLElement>('[data-turn-timeline]');
+    const turnBotLogEl = q<HTMLElement>('[data-turn-bot-log]');
+    const turnBotThinkingEl = q<HTMLElement>('[data-turn-bot-thinking]');
+    const botThinkTitleEl = q<HTMLElement>('[data-bot-think-title]');
+    const botThinkSubEl = q<HTMLElement>('[data-bot-think-sub]');
+    const botInstantBtn = q<HTMLButtonElement>('[data-bot-instant]');
+    const turnPickerEl = q<HTMLElement>('[data-turn-picker]');
+    const turnRecLabelEl = q<HTMLElement>('[data-turn-rec-label]');
+    const turnRecListEl = q<HTMLElement>('[data-turn-rec-list]');
+    const turnSelPreviewEl = q<HTMLElement>('[data-turn-selected-preview]');
+    const turnLaneWrapEl = q<HTMLElement>('[data-turn-lane-wrap]');
+    const turnLaneSelect = q<HTMLSelectElement>('[data-turn-lane-select]');
+    const turnConfirmBtn = q<HTMLButtonElement>('[data-turn-confirm]');
+    const turnSearchInput = q<HTMLInputElement>('[data-turn-search]');
+    const turnLaneFilterBtns = qa<HTMLButtonElement>('[data-turn-lane-filter]');
+    const turnHeroGridEl = q<HTMLElement>('[data-turn-hero-grid]');
+
+    // Scoreboard & Analysis elements
+    const allyPctEl = q<HTMLElement>('[data-draft-ally-pct]');
+    const enemyPctEl = q<HTMLElement>('[data-draft-enemy-pct]');
+    const verdictEl = q<HTMLElement>('[data-draft-verdict]');
+    const verdictSummaryEl = q<HTMLElement>('[data-draft-verdict-summary]');
+    const meterAllyEl = q<HTMLElement>('[data-draft-meter-ally]');
+    const scorePillsEl = q<HTMLElement>('[data-draft-score-pills]');
+    const allyCountEl = q<HTMLElement>('[data-draft-ally-count]');
+    const enemyCountEl = q<HTMLElement>('[data-draft-enemy-count]');
+
+    const recListEl = q<HTMLElement>('[data-draft-rec-list]');
+    const recSubEl = q<HTMLElement>('[data-draft-rec-sub]');
+    const recFilterBtns = qa<HTMLButtonElement>('[data-draft-rec-lane]');
+
+    const itemsListEl = q<HTMLElement>('[data-draft-items-list]');
+    const itemsCountEl = q<HTMLElement>('[data-draft-items-count]');
+    const allyLinksEl = q<HTMLElement>('[data-draft-ally-links]');
+    const enemyLinksEl = q<HTMLElement>('[data-draft-enemy-links]');
+    const compPillarsEl = q<HTMLElement>('[data-draft-comp-pillars]');
+    const compBarsEl = q<HTMLElement>('[data-draft-comp-bars]');
+    const compDmgEl = q<HTMLElement>('[data-draft-comp-dmg]');
+    const compAlertsEl = q<HTMLElement>('[data-draft-comp-alerts]');
+
+    // Free-mode / Quick-edit Modal Picker elements
+    const pickerDialog = q<HTMLDialogElement>('[data-draft-picker-dialog]');
+    const dpTitle = q<HTMLElement>('[data-dp-title]');
+    const dpSub = q<HTMLElement>('[data-dp-sub]');
+    const dpSearch = q<HTMLInputElement>('[data-dp-search]');
+    const dpLaneBtns = qa<HTMLButtonElement>('[data-dp-lane]');
+    const dpGrid = q<HTMLElement>('[data-dp-grid]');
+    const dpClose = q<HTMLButtonElement>('[data-dp-close]');
+    const dpRemove = q<HTMLButtonElement>('[data-dp-remove]');
+
+    const allHeroes: MlbbHero[] = [...mlbbHeroes].sort((a, b) => a.name.localeCompare(b.name));
+    const heroMap = new Map<string, MlbbHero>(allHeroes.map((h) => [h.slug, h]));
+    const params = new URLSearchParams(window.location.search);
+    const paramEnemy = params.get('enemy') ?? params.get('h');
+    const paramAlly = params.get('ally');
+    const paramMode = params.get('mode');
+    const activeHero: MlbbHero =
+      (paramEnemy && heroMap.get(paramEnemy)) ||
+      (paramAlly && heroMap.get(paramAlly)) ||
+      heroMap.get('fanny') ||
+      allHeroes[0];
+
+    const emptyDraft = (): DraftState => ({
+      ally: [null, null, null, null, null],
+      enemy: [null, null, null, null, null],
+      allyBans: [null, null, null, null, null],
+      enemyBans: [null, null, null, null, null],
+    });
+
+    let draft: DraftState = emptyDraft();
+    let mode: 'guided' | 'free' = 'guided';
+    let botMode: BotOpponentMode = 'normal';
+    let format: DraftFormat = 'mpl';
+    let firstPickSide: DraftSide = 'ally';
+    let sequence: DraftTurnStep[] = buildDraftSequence(format, firstPickSide);
+    let currentStepIndex = 0;
+    let turnHistory: TurnHistoryEntry[] = [];
+    let lastBotMoves: BotMoveLog[] = [];
+    let botTimerId: number | null = null;
+    let selectedHeroSlug: string | null = null;
+    let selectedLaneIdx: number | null = null;
+    let turnLaneFilter: HeroLane | 'all' = 'all';
+
+    const getBotLabel = (): string => (botMode === 'pro' ? 'Bot Pro' : 'Bot Standar');
+
+    const clearBotTimer = () => {
+      if (botTimerId !== null) {
+        window.clearTimeout(botTimerId);
+        botTimerId = null;
+      }
+    };
+
+    let recLaneFilter: HeroLane | 'all' = 'all';
+    let pickerTarget: { group: 'ally' | 'enemy' | 'allyBan' | 'enemyBan'; idx: number } | null = null;
+    let pickerLaneFilter: HeroLane | 'all' = 'all';
+    let lastPickerTrigger: HTMLElement | null = null;
+
+    const getCurrentStep = (): DraftTurnStep | null =>
+      mode === 'guided' && currentStepIndex < sequence.length ? sequence[currentStepIndex] : null;
+
+    const getHeroStatusInDraft = (slug: string): string | null => {
+      if (draft.ally.includes(slug)) return 'Tim Kita';
+      if (draft.enemy.includes(slug)) return 'Lawan';
+      if (draft.allyBans.includes(slug) || draft.enemyBans.includes(slug)) return 'Di-Ban';
+      return null;
+    };
+
+    const getPickOrderForSlot = (side: DraftSide, slotIdx: number): number | null => {
+      for (let i = turnHistory.length - 1; i >= 0; i -= 1) {
+        const entry = turnHistory[i];
+        if (entry.action === 'pick' && entry.side === side && entry.slotIdx === slotIdx && entry.heroSlug === draft[side][slotIdx]) {
+          return entry.orderInSide;
+        }
+      }
+      return null;
+    };
+
+    const isBanSlotSkipped = (side: DraftSide, banIdx: number): boolean => {
+      const entry = turnHistory.find(
+        (h) => h.action === 'ban' && h.side === side && h.slotIdx === banIdx
+      );
+      return Boolean(entry?.skipped && !draft[side === 'ally' ? 'allyBans' : 'enemyBans'][banIdx]);
+    };
+
+    const getOpenLaneIndices = (side: DraftSide): number[] =>
+      DRAFT_LANES.filter((d) => !draft[side][d.idx]).map((d) => d.idx);
+
+    const syncModeAndFormatButtons = () => {
+      modeBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.draftMode === mode ? 'true' : 'false')
+      );
+      botBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.draftBot === botMode ? 'true' : 'false')
+      );
+      formatBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.draftFormat === format ? 'true' : 'false')
+      );
+      firstBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.draftFirst === firstPickSide ? 'true' : 'false')
+      );
+      if (guidedControlsEl) guidedControlsEl.hidden = mode !== 'guided';
+      if (freeControlsEl) freeControlsEl.hidden = mode !== 'free';
+      if (turnConsoleEl) turnConsoleEl.hidden = mode !== 'guided';
+    };
+
+    const resetGuidedDraft = () => {
+      clearBotTimer();
+      draft = emptyDraft();
+      sequence = buildDraftSequence(format, firstPickSide);
+      currentStepIndex = 0;
+      turnHistory = [];
+      lastBotMoves = [];
+      selectedHeroSlug = null;
+      selectedLaneIdx = null;
+      turnLaneFilter = 'all';
+      if (turnSearchInput) turnSearchInput.value = '';
+      turnLaneFilterBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.turnLaneFilter === 'all' ? 'true' : 'false')
+      );
+      renderDraft();
+    };
+
+    const lockCurrentTurn = (
+      heroSlug: string | null,
+      options: { laneIdx?: number; skip?: boolean; byBot?: boolean; botReason?: string } = {}
+    ) => {
+      const step = getCurrentStep();
+      if (!step) return;
+      if (!options.byBot) clearBotTimer();
+
+      // Saat Tim Kita mengambil langkah baru, bersihkan log langkah bot sebelumnya agar log baru tampil segar
+      if (step.side === 'ally') {
+        lastBotMoves = [];
+      }
+
+      if (step.action === 'ban') {
+        const banIdx = step.banSlotIdx ?? 0;
+        const arr = step.side === 'ally' ? draft.allyBans : draft.enemyBans;
+        const prevSlug = arr[banIdx];
+        if (!options.skip) {
+          if (!heroSlug || getHeroStatusInDraft(heroSlug)) return;
+          arr[banIdx] = heroSlug;
+        } else {
+          arr[banIdx] = null;
+        }
+        turnHistory.push({
+          stepIndex: step.stepIndex,
+          side: step.side,
+          action: 'ban',
+          orderInSide: step.orderInSide,
+          slotIdx: banIdx,
+          heroSlug: options.skip ? null : heroSlug,
+          skipped: Boolean(options.skip),
+          prevSlug,
+          byBot: options.byBot,
+          botReason: options.botReason,
+        });
+        if (options.byBot && heroSlug) {
+          const hero = heroMap.get(heroSlug);
+          if (hero) {
+            lastBotMoves = [
+              ...lastBotMoves,
+              { action: 'ban', hero, reason: options.botReason ?? 'Ancaman prioritas' },
+            ].slice(-2);
+          }
+        }
+      } else {
+        if (!heroSlug || getHeroStatusInDraft(heroSlug)) return;
+        const hero = heroMap.get(heroSlug);
+        if (!hero) return;
+        const openIndices = getOpenLaneIndices(step.side);
+        if (openIndices.length === 0) return;
+
+        const preferred =
+          options.laneIdx !== undefined && openIndices.includes(options.laneIdx)
+            ? options.laneIdx
+            : selectedLaneIdx !== null && openIndices.includes(selectedLaneIdx)
+              ? selectedLaneIdx
+              : pickBestOpenLaneForHero(hero, draft[step.side]);
+
+        const prevSlug = draft[step.side][preferred];
+        draft[step.side][preferred] = heroSlug;
+        turnHistory.push({
+          stepIndex: step.stepIndex,
+          side: step.side,
+          action: 'pick',
+          orderInSide: step.orderInSide,
+          slotIdx: preferred,
+          heroSlug,
+          skipped: false,
+          prevSlug,
+          byBot: options.byBot,
+          botReason: options.botReason,
+        });
+        if (options.byBot) {
+          lastBotMoves = [
+            ...lastBotMoves,
+            {
+              action: 'pick',
+              hero,
+              laneShort: DRAFT_LANES[preferred].short,
+              reason: options.botReason ?? `Mengisi ${DRAFT_LANES[preferred].lane}`,
+            },
+          ].slice(-2);
+        }
+      }
+
+      currentStepIndex += 1;
+      selectedHeroSlug = null;
+      selectedLaneIdx = null;
+      if (turnSearchInput && turnSearchInput.value) turnSearchInput.value = '';
+      renderDraft();
+    };
+
+    const executeBotTurnNow = () => {
+      clearBotTimer();
+      const step = getCurrentStep();
+      if (!step || botMode === 'manual' || step.side !== 'enemy') return;
+      const decision = chooseBotDraftMove(draft, step, botMode, allHeroes, heroMap);
+      if (decision) {
+        lockCurrentTurn(decision.hero.slug, {
+          laneIdx: decision.laneIdx,
+          byBot: true,
+          botReason: decision.reason,
+        });
+      }
+    };
+
+    const scheduleBotTurnIfNeeded = () => {
+      clearBotTimer();
+      const step = getCurrentStep();
+      if (mode !== 'guided' || botMode === 'manual' || !step || step.side !== 'enemy') return;
+      const delayMs = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 260 : 620;
+      botTimerId = window.setTimeout(() => {
+        botTimerId = null;
+        executeBotTurnNow();
+      }, delayMs);
+    };
+
+    const revertSingleHistoryEntry = () => {
+      const last = turnHistory.pop();
+      if (!last) return;
+      if (last.action === 'ban') {
+        const arr = last.side === 'ally' ? draft.allyBans : draft.enemyBans;
+        arr[last.slotIdx] = last.prevSlug;
+      } else {
+        draft[last.side][last.slotIdx] = last.prevSlug;
+      }
+      currentStepIndex = last.stepIndex;
+    };
+
+    const undoLastTurn = () => {
+      if (mode !== 'guided' || turnHistory.length === 0) return;
+      clearBotTimer();
+
+      if (botMode !== 'manual') {
+        // Smart Undo saat VS Bot: mundurkan seluruh langkah Bot terakhir + 1 langkah Tim Kita sebelumnya
+        if (!turnHistory.some((h) => h.side === 'ally')) return;
+        while (turnHistory.length > 0 && turnHistory[turnHistory.length - 1].side === 'enemy') {
+          revertSingleHistoryEntry();
+        }
+        if (turnHistory.length > 0 && turnHistory[turnHistory.length - 1].side === 'ally') {
+          revertSingleHistoryEntry();
+        }
+        lastBotMoves = [];
+      } else {
+        revertSingleHistoryEntry();
+      }
+
+      selectedHeroSlug = null;
+      selectedLaneIdx = null;
+      renderDraft();
+    };
+
+    const pickAutoStepHero = (step: DraftTurnStep): { slug: string; laneIdx?: number } | null => {
+      if (step.action === 'ban') {
+        const bans = computeBanRecommendations(draft, step.side, allHeroes, heroMap, 1);
+        return bans[0] ? { slug: bans[0].hero.slug } : null;
+      }
+      const openIndices = getOpenLaneIndices(step.side);
+      const recs = computeSidePickRecommendations(draft, step.side, allHeroes, heroMap, 'all', 12);
+      const valid = recs.find((r) => openIndices.includes(r.suggestedSlotIdx)) ?? recs[0];
+      if (valid) {
+        const laneIdx = openIndices.includes(valid.suggestedSlotIdx)
+          ? valid.suggestedSlotIdx
+          : pickBestOpenLaneForHero(valid.hero, draft[step.side]);
+        return { slug: valid.hero.slug, laneIdx };
+      }
+      const unavail = getUnavailableSlugs(draft);
+      const fallback = allHeroes.find((h) => !unavail.has(h.slug));
+      return fallback
+        ? { slug: fallback.slug, laneIdx: pickBestOpenLaneForHero(fallback, draft[step.side]) }
+        : null;
+    };
+
+    const autoPickCurrentTurn = () => {
+      const step = getCurrentStep();
+      if (!step) return;
+      const chosen = pickAutoStepHero(step);
+      if (chosen) lockCurrentTurn(chosen.slug, { laneIdx: chosen.laneIdx });
+    };
+
+    const autoCompleteRemainingTurns = () => {
+      clearBotTimer();
+      let guard = 0;
+      while (mode === 'guided' && currentStepIndex < sequence.length && guard < 25) {
+        const step = sequence[currentStepIndex];
+        let chosen: { slug: string; laneIdx?: number; byBot?: boolean; botReason?: string } | null = null;
+        if (step.side === 'enemy' && botMode !== 'manual') {
+          const botDecision = chooseBotDraftMove(draft, step, botMode, allHeroes, heroMap);
+          if (botDecision) {
+            chosen = {
+              slug: botDecision.hero.slug,
+              laneIdx: botDecision.laneIdx,
+              byBot: true,
+              botReason: botDecision.reason,
+            };
+          }
+        }
+        if (!chosen) {
+          const auto = pickAutoStepHero(step);
+          if (auto) chosen = { slug: auto.slug, laneIdx: auto.laneIdx };
+        }
+        if (!chosen) break;
+        if (step.action === 'ban') {
+          const banIdx = step.banSlotIdx ?? 0;
+          const arr = step.side === 'ally' ? draft.allyBans : draft.enemyBans;
+          const prevSlug = arr[banIdx];
+          arr[banIdx] = chosen.slug;
+          turnHistory.push({
+            stepIndex: step.stepIndex,
+            side: step.side,
+            action: 'ban',
+            orderInSide: step.orderInSide,
+            slotIdx: banIdx,
+            heroSlug: chosen.slug,
+            skipped: false,
+            prevSlug,
+            byBot: chosen.byBot,
+            botReason: chosen.botReason,
+          });
+        } else {
+          const openIndices = getOpenLaneIndices(step.side);
+          const hero = heroMap.get(chosen.slug)!;
+          const laneIdx =
+            chosen.laneIdx !== undefined && openIndices.includes(chosen.laneIdx)
+              ? chosen.laneIdx
+              : pickBestOpenLaneForHero(hero, draft[step.side]);
+          const prevSlug = draft[step.side][laneIdx];
+          draft[step.side][laneIdx] = chosen.slug;
+          turnHistory.push({
+            stepIndex: step.stepIndex,
+            side: step.side,
+            action: 'pick',
+            orderInSide: step.orderInSide,
+            slotIdx: laneIdx,
+            heroSlug: chosen.slug,
+            skipped: false,
+            prevSlug,
+            byBot: chosen.byBot,
+            botReason: chosen.botReason,
+          });
+        }
+        currentStepIndex += 1;
+        guard += 1;
+      }
+      selectedHeroSlug = null;
+      selectedLaneIdx = null;
+      renderDraft();
+    };
+
+    // Render Lock-In Dock Preview & Lane Dropdown
+    const renderTurnLockDock = () => {
+      const step = getCurrentStep();
+      if (!step) return;
+
+      const selectedHero = selectedHeroSlug ? heroMap.get(selectedHeroSlug) ?? null : null;
+      const isPick = step.action === 'pick';
+      const isEnemy = step.side === 'enemy';
+
+      if (turnSelPreviewEl) {
+        turnSelPreviewEl.replaceChildren();
+        if (selectedHero) {
+          const img = document.createElement('img');
+          img.className = 'turn-sel-avatar';
+          img.src = selectedHero.icon;
+          img.alt = '';
+          img.width = 40;
+          img.height = 40;
+          img.setAttribute('aria-hidden', 'true');
+
+          const copy = document.createElement('div');
+          copy.className = 'turn-sel-copy';
+          const nm = document.createElement('strong');
+          nm.translate = false;
+          nm.textContent = selectedHero.name;
+          const sub = document.createElement('span');
+          sub.textContent = `${selectedHero.lanes.join(' / ')} · ${selectedHero.roles.join('/')} · ${selectedHero.damageType}`;
+          copy.append(nm, sub);
+          turnSelPreviewEl.append(img, copy);
+        } else {
+          const empty = document.createElement('span');
+          empty.className = 'turn-selected-empty';
+          empty.textContent = isPick
+            ? `Klik hero untuk ${isEnemy ? 'Tim Lawan' : 'Tim Kita'} di bawah, lalu tekan Kunci Pick (klik 2× langsung kunci).`
+            : `Klik hero yang akan di-ban ${isEnemy ? 'Tim Lawan' : 'Tim Kita'}, lalu tekan Kunci Ban (klik 2× langsung kunci).`;
+          turnSelPreviewEl.append(empty);
+        }
+      }
+
+      if (turnLaneWrapEl && turnLaneSelect) {
+        if (isPick) {
+          const openIndices = getOpenLaneIndices(step.side);
+          turnLaneWrapEl.hidden = false;
+          if (selectedLaneIdx === null || !openIndices.includes(selectedLaneIdx)) {
+            selectedLaneIdx = selectedHero
+              ? pickBestOpenLaneForHero(selectedHero, draft[step.side])
+              : openIndices[0] ?? 0;
+          }
+          turnLaneSelect.replaceChildren();
+          openIndices.forEach((lIdx) => {
+            const opt = document.createElement('option');
+            opt.value = String(lIdx);
+            opt.textContent = DRAFT_LANES[lIdx].lane;
+            if (lIdx === selectedLaneIdx) opt.selected = true;
+            turnLaneSelect.append(opt);
+          });
+        } else {
+          turnLaneWrapEl.hidden = true;
+        }
+      }
+
+      if (turnConfirmBtn) {
+        turnConfirmBtn.disabled = !selectedHero;
+        turnConfirmBtn.classList.toggle('is-enemy-turn', isEnemy);
+        if (selectedHero) {
+          turnConfirmBtn.textContent =
+            step.action === 'ban'
+              ? `Kunci Ban${isEnemy ? ' Lawan' : ''}: ${selectedHero.name}`
+              : `Kunci Pick${isEnemy ? ' Lawan' : ''}: ${selectedHero.name}`;
+        } else {
+          turnConfirmBtn.textContent =
+            step.action === 'ban'
+              ? `Kunci Ban${isEnemy ? ' Lawan' : ''}`
+              : `Kunci Pick${isEnemy ? ' Lawan' : ''}`;
+        }
+      }
+    };
+
+    // Render Inline 133-Hero Grid in Guided Turn Console
+    const renderTurnHeroGrid = () => {
+      const step = getCurrentStep();
+      if (!step || !turnHeroGridEl) return;
+
+      const term = (turnSearchInput?.value ?? '').trim().toLowerCase();
+      const oppSlugs = (step.side === 'ally' ? draft.enemy : draft.ally).filter(Boolean) as string[];
+      const mySlugs = (step.side === 'ally' ? draft.ally : draft.enemy).filter(Boolean) as string[];
+
+      const list = allHeroes
+        .filter((h) => {
+          const laneOk = turnLaneFilter === 'all' || h.lanes.includes(turnLaneFilter);
+          const txt = `${h.name} ${h.roles.join(' ')} ${h.lanes.join(' ')} ${h.damageType}`.toLowerCase();
+          return laneOk && (!term || txt.includes(term));
+        })
+        .map((h) => {
+          let score = 0;
+          let badgeText = h.lanes[0] ? DRAFT_LANES[getLaneIndex(h.lanes[0])].short : h.roles[0];
+          let badgeGood = false;
+
+          if (step.action === 'pick' && oppSlugs.length > 0) {
+            let hits = 0;
+            oppSlugs.forEach((opp) => {
+              const pair = evaluatePairwise(h.slug, opp);
+              if (pair.allyCountersEnemy) hits += 1;
+              score += pair.score;
+            });
+            if (hits > 0) {
+              badgeText = `Counter ${hits}`;
+              badgeGood = true;
+            }
+          } else if (step.action === 'ban' && mySlugs.length > 0) {
+            let threats = 0;
+            mySlugs.forEach((my) => {
+              const pair = evaluatePairwise(my, h.slug);
+              if (pair.enemyCountersAlly) threats += 1;
+              score += -pair.score;
+            });
+            if (threats > 0) {
+              badgeText = `Ancam ${threats}`;
+              badgeGood = true;
+            }
+          }
+          return { hero: h, score, badgeText, badgeGood };
+        })
+        .sort((a, b) => {
+          const aStatus = getHeroStatusInDraft(a.hero.slug) ? 1 : 0;
+          const bStatus = getHeroStatusInDraft(b.hero.slug) ? 1 : 0;
+          if (aStatus !== bStatus) return aStatus - bStatus;
+          if (!term && a.score !== b.score) return b.score - a.score;
+          return a.hero.name.localeCompare(b.hero.name);
+        });
+
+      turnHeroGridEl.replaceChildren();
+      list.forEach(({ hero, badgeText, badgeGood }) => {
+        const status = getHeroStatusInDraft(hero.slug);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `turn-grid-btn${step.side === 'enemy' ? ' is-enemy-sel' : ''}`;
+        btn.dataset.turnGridHero = hero.slug;
+        btn.setAttribute('aria-pressed', selectedHeroSlug === hero.slug ? 'true' : 'false');
+        if (status) btn.disabled = true;
+
+        const img = document.createElement('img');
+        img.className = 'turn-grid-avatar';
+        img.src = hero.icon;
+        img.alt = '';
+        img.width = 42;
+        img.height = 42;
+        img.loading = 'lazy';
+        img.setAttribute('aria-hidden', 'true');
+
+        const nm = document.createElement('span');
+        nm.className = 'turn-grid-name';
+        nm.translate = false;
+        nm.textContent = hero.name;
+
+        const bdg = document.createElement('span');
+        bdg.className = `turn-grid-badge${status ? ' is-locked' : badgeGood ? ' is-good' : ''}`;
+        bdg.textContent = status ?? badgeText;
+
+        btn.append(img, nm, bdg);
+        turnHeroGridEl.append(btn);
+      });
+    };
+
+    // Render Guided Draft Turn Console (Banner, 20-Step Timeline, Smart Recs, Lock Dock, Grid)
+    const renderTurnConsole = () => {
+      if (mode !== 'guided') return;
+      const step = getCurrentStep();
+      const isDone = !step;
+
+      if (turnBannerEl) {
+        turnBannerEl.classList.remove('is-ally', 'is-enemy', 'is-done');
+        turnBannerEl.classList.add(isDone ? 'is-done' : step.side === 'ally' ? 'is-ally' : 'is-enemy');
+      }
+
+      if (turnPhaseEl) {
+        turnPhaseEl.textContent = isDone
+          ? `DRAFT SELESAI · ${sequence.length} / ${sequence.length}`
+          : `${step.phaseLabel} · LANGKAH ${step.stepNum} / ${sequence.length}`;
+      }
+
+      const isBotTurn = Boolean(!isDone && botMode !== 'manual' && step.side === 'enemy');
+
+      if (turnSideBadgeEl) {
+        turnSideBadgeEl.textContent = isDone
+          ? '5V5 TERKUNCI'
+          : step.side === 'ally'
+            ? `TIM KITA (${firstPickSide === 'ally' ? 'FIRST PICK' : 'SECOND PICK'})`
+            : botMode !== 'manual'
+              ? `${getBotLabel().toUpperCase()} (${firstPickSide === 'enemy' ? 'FIRST PICK' : 'SECOND PICK'})`
+              : `TIM LAWAN (${firstPickSide === 'enemy' ? 'FIRST PICK' : 'SECOND PICK'})`;
+      }
+
+      if (turnTitleEl) {
+        if (isDone) {
+          turnTitleEl.textContent = 'DRAFT PICK 5V5 SELESAI — CEK HASIL ANALISIS';
+        } else {
+          const teamName =
+            step.side === 'ally'
+              ? 'TIM KITA'
+              : botMode !== 'manual'
+                ? getBotLabel().toUpperCase()
+                : 'TIM LAWAN';
+          const actLabel = step.action === 'ban' ? `BAN ${step.orderInSide}` : `PICK ${step.orderInSide}`;
+          turnTitleEl.textContent = `GILIRAN ${teamName} — ${actLabel}`;
+        }
+      }
+
+      if (turnDescEl) {
+        if (isDone) {
+          turnDescEl.textContent =
+            'Seluruh 10 ban dan 10 pick telah selesai. Periksa skor draft, duel per lane, kelengkapan TB/CC, dan item counter di bawah.';
+        } else if (isBotTurn) {
+          turnDescEl.textContent =
+            step.action === 'ban'
+              ? `${getBotLabel()} sedang menentukan hero ban untuk menekan strategi Tim Kita…`
+              : `${getBotLabel()} sedang memilih hero counter & melengkapi komposisi 5v5 timnya…`;
+        } else if (step.action === 'ban') {
+          turnDescEl.textContent =
+            step.side === 'ally'
+              ? 'Pilih hero ancaman untuk di-ban Tim Kita, lalu tekan Kunci Ban (atau klik 1× saran di bawah).'
+              : 'Masukkan hero yang di-ban Tim Lawan, atau tekan Auto-Pilih Giliran Ini untuk simulasi cepat.';
+        } else {
+          turnDescEl.textContent =
+            step.side === 'ally'
+              ? 'Pilih hero Tim Kita — sistem otomatis menyorot counter lawan & pelengkap TB/CC/Damage.'
+              : 'Masukkan hero yang dipilih Tim Lawan, atau tekan Auto-Pilih Giliran Ini untuk simulasi cepat.';
+        }
+      }
+
+      const canUndo =
+        botMode !== 'manual'
+          ? turnHistory.some((h) => h.side === 'ally')
+          : turnHistory.length > 0;
+      if (turnUndoBtn) turnUndoBtn.disabled = !canUndo;
+      if (turnSkipBtn) turnSkipBtn.hidden = isDone || isBotTurn || step.action !== 'ban';
+      if (turnAutoOneBtn) turnAutoOneBtn.hidden = isDone || isBotTurn;
+      if (turnAutoAllBtn) turnAutoAllBtn.hidden = isDone;
+      if (turnBotThinkingEl) turnBotThinkingEl.hidden = !isBotTurn;
+      if (turnPickerEl) turnPickerEl.hidden = isDone || isBotTurn;
+
+      if (isBotTurn && botThinkTitleEl && botThinkSubEl) {
+        const actTxt = step.action === 'ban' ? `Ban ${step.orderInSide}` : `Pick ${step.orderInSide}`;
+        botThinkTitleEl.textContent = `${getBotLabel()} sedang menyiapkan ${actTxt}…`;
+        botThinkSubEl.textContent =
+          botMode === 'pro'
+            ? 'Menganalisis hard counter hero kita, kebutuhan TB/CC, dan keseimbangan Physical/Magic lawan.'
+            : 'Memilih hero meta yang cocok mengisi lane kosong tim lawan.';
+      }
+
+      // Render Catatan Langkah Terbaru Bot AI
+      if (turnBotLogEl) {
+        if (botMode !== 'manual' && lastBotMoves.length > 0) {
+          turnBotLogEl.hidden = false;
+          turnBotLogEl.replaceChildren();
+          const kicker = document.createElement('span');
+          kicker.className = 'bot-log-kicker';
+          kicker.textContent = `Langkah ${getBotLabel()}:`;
+          turnBotLogEl.append(kicker);
+
+          lastBotMoves.forEach((mv) => {
+            const chip = document.createElement('span');
+            chip.className = 'bot-log-chip';
+
+            const img = document.createElement('img');
+            img.src = mv.hero.icon;
+            img.alt = '';
+            img.width = 22;
+            img.height = 22;
+            img.setAttribute('aria-hidden', 'true');
+
+            const strong = document.createElement('strong');
+            strong.translate = false;
+            strong.textContent =
+              mv.action === 'ban'
+                ? `Ban ${mv.hero.name}`
+                : `Pick ${mv.hero.name}${mv.laneShort ? ` (${mv.laneShort})` : ''}`;
+
+            const rs = document.createElement('span');
+            rs.textContent = `· ${mv.reason}`;
+
+            chip.append(img, strong, rs);
+            turnBotLogEl.append(chip);
+          });
+        } else {
+          turnBotLogEl.hidden = true;
+          turnBotLogEl.replaceChildren();
+        }
+      }
+
+      // Render 20-step grouped timeline
+      if (turnTimelineEl) {
+        turnTimelineEl.replaceChildren();
+        const groups: Array<{ label: string; steps: DraftTurnStep[] }> = [];
+        sequence.forEach((s) => {
+          const lastGrp = groups[groups.length - 1];
+          if (lastGrp && lastGrp.label === s.phaseLabel) {
+            lastGrp.steps.push(s);
+          } else {
+            groups.push({ label: s.phaseLabel, steps: [s] });
+          }
+        });
+
+        const histByIdx = new Map<number, TurnHistoryEntry>(turnHistory.map((h) => [h.stepIndex, h]));
+
+        groups.forEach((grp) => {
+          const box = document.createElement('div');
+          box.className = 'turn-phase-group';
+
+          const lbl = document.createElement('span');
+          lbl.className = 'turn-phase-lbl';
+          lbl.textContent = grp.label;
+
+          const row = document.createElement('div');
+          row.className = 'turn-phase-steps';
+
+          grp.steps.forEach((s) => {
+            const hist = histByIdx.get(s.stepIndex);
+            const pill = document.createElement('span');
+            const isCur = !isDone && s.stepIndex === currentStepIndex;
+            const isStepDone = s.stepIndex < currentStepIndex;
+            pill.className = `turn-step-pill is-${s.side}${isCur ? ' is-current' : isStepDone ? ' is-done' : ''}`;
+            const lockedHero = hist?.heroSlug ? heroMap.get(hist.heroSlug) ?? null : null;
+            pill.title = `${s.stepNum}. ${s.side === 'ally' ? 'Tim Kita' : 'Tim Lawan'} ${s.action.toUpperCase()} ${s.orderInSide}${
+              lockedHero ? `: ${lockedHero.name}` : hist?.skipped ? ': Dilewati' : ''
+            }`;
+
+            if (lockedHero) {
+              const ico = document.createElement('img');
+              ico.className = 'turn-step-ico';
+              ico.src = lockedHero.icon;
+              ico.alt = '';
+              ico.width = 16;
+              ico.height = 16;
+              ico.setAttribute('aria-hidden', 'true');
+              pill.append(ico);
+            }
+            const txt = document.createElement('span');
+            txt.textContent = hist?.skipped ? '—' : s.shortLabel;
+            pill.append(txt);
+            row.append(pill);
+          });
+
+          box.append(lbl, row);
+          turnTimelineEl.append(box);
+        });
+      }
+
+      if (isDone || isBotTurn) return;
+
+      // Render Quick Recommendations for THIS Turn (1-click lock)
+      if (turnRecLabelEl && turnRecListEl) {
+        turnRecListEl.replaceChildren();
+        if (step.action === 'ban') {
+          turnRecLabelEl.textContent =
+            step.side === 'ally'
+              ? 'SARAN BAN PRIORITAS TIM KITA (1 KLIK LANGSUNG BAN):'
+              : 'SARAN SIMULASI BAN TIM LAWAN (1 KLIK):';
+          const banRecs = computeBanRecommendations(draft, step.side, allHeroes, heroMap, 5);
+          banRecs.forEach((rec) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'turn-rec-btn';
+            btn.dataset.turnQuickLock = rec.hero.slug;
+
+            const ico = document.createElement('img');
+            ico.className = 'turn-rec-ico';
+            ico.src = rec.hero.icon;
+            ico.alt = '';
+            ico.width = 28;
+            ico.height = 28;
+            ico.setAttribute('aria-hidden', 'true');
+
+            const copy = document.createElement('span');
+            copy.className = 'turn-rec-copy';
+            const nm = document.createElement('strong');
+            nm.translate = false;
+            nm.textContent = rec.hero.name;
+            const rs = document.createElement('span');
+            rs.textContent = rec.reason;
+            copy.append(nm, rs);
+
+            btn.append(ico, copy);
+            turnRecListEl.append(btn);
+          });
+        } else {
+          turnRecLabelEl.textContent =
+            step.side === 'ally'
+              ? 'SARAN PICK COUNTER & KOMPOSISI TIM KITA (1 KLIK LANGSUNG PICK):'
+              : 'SARAN SIMULASI PICK TIM LAWAN (1 KLIK):';
+          const openIndices = getOpenLaneIndices(step.side);
+          const pickRecs = computeSidePickRecommendations(draft, step.side, allHeroes, heroMap, 'all', 12)
+            .filter((r) => openIndices.includes(r.suggestedSlotIdx))
+            .slice(0, 5);
+          pickRecs.forEach((rec) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'turn-rec-btn';
+            btn.dataset.turnQuickLock = `${rec.hero.slug}:${rec.suggestedSlotIdx}`;
+
+            const ico = document.createElement('img');
+            ico.className = 'turn-rec-ico';
+            ico.src = rec.hero.icon;
+            ico.alt = '';
+            ico.width = 28;
+            ico.height = 28;
+            ico.setAttribute('aria-hidden', 'true');
+
+            const copy = document.createElement('span');
+            copy.className = 'turn-rec-copy';
+            const nm = document.createElement('strong');
+            nm.translate = false;
+            nm.textContent = `${rec.hero.name} (${DRAFT_LANES[rec.suggestedSlotIdx].short})`;
+            const rs = document.createElement('span');
+            rs.textContent = rec.reasonTags[0] ?? `${rec.hero.roles[0]} · ${rec.hero.damageType}`;
+            copy.append(nm, rs);
+
+            btn.append(ico, copy);
+            turnRecListEl.append(btn);
+          });
+        }
+      }
+
+      renderTurnLockDock();
+      renderTurnHeroGrid();
+    };
+
+    const renderSlotCell = (side: 'ally' | 'enemy', idx: number) => {
+      const cell = q<HTMLElement>(`[data-draft-slot-cell="${side}:${idx}"]`);
+      if (!cell) return;
+      const laneDef = DRAFT_LANES[idx];
+      const slug = draft[side][idx];
+      const hero = slug ? heroMap.get(slug) ?? null : null;
+      const curStep = getCurrentStep();
+      const isPickTurnForSide = Boolean(curStep && curStep.action === 'pick' && curStep.side === side && !hero);
+      const isTargetLane = isPickTurnForSide && selectedLaneIdx === idx;
+      const pickOrder = hero && mode === 'guided' ? getPickOrderForSlot(side, idx) : null;
+
+      cell.replaceChildren();
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `draft-pick-btn${hero ? '' : ' is-empty'}${isPickTurnForSide ? ' is-active-pick' : ''}${isTargetLane ? ' is-target-lane' : ''}`;
+      btn.dataset.draftOpenSlot = `${side}:${idx}`;
+      btn.setAttribute(
+        'aria-label',
+        hero
+          ? `${side === 'ally' ? 'Tim Kita' : 'Tim Lawan'} ${laneDef.lane}: ${hero.name}, klik untuk ganti`
+          : isPickTurnForSide
+            ? `Pilih lane ${laneDef.lane} sebagai tujuan Pick ${side === 'ally' ? 'Tim Kita' : 'Tim Lawan'}`
+            : `Pilih ${laneDef.lane} untuk ${side === 'ally' ? 'Tim Kita' : 'Tim Lawan'}`
+      );
+
+      if (hero) {
+        const img = document.createElement('img');
+        img.className = 'draft-pick-portrait';
+        img.src = hero.icon;
+        img.alt = '';
+        img.width = 44;
+        img.height = 44;
+        img.setAttribute('aria-hidden', 'true');
+
+        const copy = document.createElement('span');
+        copy.className = 'draft-pick-copy';
+        const nm = document.createElement('strong');
+        nm.translate = false;
+        if (pickOrder !== null) {
+          const ord = document.createElement('span');
+          ord.className = 'draft-pick-order';
+          ord.textContent = `P${pickOrder}`;
+          nm.append(ord, document.createTextNode(hero.name));
+        } else {
+          nm.textContent = hero.name;
+        }
+        const sub = document.createElement('span');
+        sub.textContent = `${laneDef.short} · ${hero.roles[0]} · ${hero.damageType}`;
+        copy.append(nm, sub);
+        btn.append(img, copy);
+
+        if (mode === 'free') {
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'draft-slot-rm';
+          rm.dataset.draftClearSlot = `${side}:${idx}`;
+          rm.setAttribute('aria-label', `Hapus ${hero.name} dari slot ${laneDef.lane}`);
+          rm.textContent = '×';
+          cell.append(btn, rm);
+        } else {
+          cell.append(btn);
+        }
+      } else {
+        const ico = document.createElement('span');
+        ico.className = 'draft-lane-ico';
+        ico.setAttribute('aria-hidden', 'true');
+        ico.style.setProperty('--lane-mask', `url('${laneDef.icon}')`);
+
+        const copy = document.createElement('span');
+        copy.className = 'draft-pick-empty-copy';
+        const strong = document.createElement('strong');
+        strong.textContent = laneDef.lane;
+        const sub = document.createElement('span');
+        sub.textContent = isTargetLane
+          ? 'Target lane aktif — pilih hero di atas'
+          : isPickTurnForSide
+            ? 'Giliran Pick · klik untuk set lane ini'
+            : mode === 'guided'
+              ? 'Menunggu giliran pick'
+              : side === 'ally'
+                ? 'Klik untuk pilih hero'
+                : 'Klik untuk pilih lawan';
+        copy.append(strong, sub);
+
+        const plus = document.createElement('span');
+        plus.className = 'draft-pick-plus';
+        plus.setAttribute('aria-hidden', 'true');
+        plus.textContent = isTargetLane ? '●' : '+';
+
+        btn.append(ico, copy, plus);
+        cell.append(btn);
+      }
+    };
+
+    const renderBanList = (side: 'ally' | 'enemy') => {
+      const wrap = q<HTMLElement>(`[data-draft-ban-list="${side}"]`);
+      if (!wrap) return;
+      const arr = side === 'ally' ? draft.allyBans : draft.enemyBans;
+      const group = side === 'ally' ? 'allyBan' : 'enemyBan';
+      const curStep = getCurrentStep();
+      wrap.replaceChildren();
+      arr.forEach((slug, idx) => {
+        const hero = slug ? heroMap.get(slug) ?? null : null;
+        const isActiveBan = Boolean(
+          curStep && curStep.action === 'ban' && curStep.side === side && curStep.banSlotIdx === idx
+        );
+        const skipped = mode === 'guided' && isBanSlotSkipped(side, idx);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `draft-ban-btn${hero ? '' : ' is-empty'}${isActiveBan ? ' is-active-turn' : ''}${skipped ? ' is-skipped' : ''}`;
+        btn.dataset.draftOpenSlot = `${group}:${idx}`;
+        btn.title = hero
+          ? `Ban ${idx + 1}: ${hero.name} (klik untuk ubah)`
+          : isActiveBan
+            ? `Giliran Ban ${side === 'ally' ? 'Tim Kita' : 'Tim Lawan'} #${idx + 1} sekarang`
+            : skipped
+              ? `Ban #${idx + 1} dilewati`
+              : `Ban ${side === 'ally' ? 'Tim Kita' : 'Tim Lawan'} #${idx + 1}`;
+        btn.setAttribute('aria-label', btn.title);
+        if (hero) {
+          const img = document.createElement('img');
+          img.src = hero.icon;
+          img.alt = '';
+          img.width = 40;
+          img.height = 40;
+          img.setAttribute('aria-hidden', 'true');
+          btn.append(img);
+        } else {
+          const sp = document.createElement('span');
+          sp.setAttribute('aria-hidden', 'true');
+          sp.textContent = skipped ? 'SKIP' : `B${idx + 1}`;
+          btn.append(sp);
+        }
+        wrap.append(btn);
+      });
+    };
+
+    const renderDraft = () => {
+      if (allHeroes.length === 0) return;
+
+      syncModeAndFormatButtons();
+      renderTurnConsole();
+      scheduleBotTurnIfNeeded();
+
+      // 1. Render 10 Pick slots & 10 Ban slots
+      for (let i = 0; i < 5; i += 1) {
+        renderSlotCell('ally', i);
+        renderSlotCell('enemy', i);
+      }
+      renderBanList('ally');
+      renderBanList('enemy');
+
+      // 2. Evaluate 5v5 Matchup & Advantage
+      const evalRes = evaluateDraft5v5(draft, heroMap);
+
+      if (allyCountEl) allyCountEl.textContent = `${evalRes.allyCount} / 5`;
+      if (enemyCountEl) enemyCountEl.textContent = `${evalRes.enemyCount} / 5`;
+      if (allyPctEl) allyPctEl.textContent = `${evalRes.allyWinSharePct}%`;
+      if (enemyPctEl) enemyPctEl.textContent = `${100 - evalRes.allyWinSharePct}%`;
+      if (meterAllyEl) meterAllyEl.style.width = `${evalRes.allyWinSharePct}%`;
+
+      if (verdictEl) {
+        verdictEl.textContent = evalRes.verdictLabel;
+        verdictEl.classList.remove('is-ally', 'is-enemy');
+        if (evalRes.verdictKey === 'ally-strong' || evalRes.verdictKey === 'ally-edge') {
+          verdictEl.classList.add('is-ally');
+        } else if (evalRes.verdictKey === 'enemy-strong' || evalRes.verdictKey === 'enemy-edge') {
+          verdictEl.classList.add('is-enemy');
+        }
+      }
+      if (verdictSummaryEl) verdictSummaryEl.textContent = evalRes.verdictSummary;
+
+      if (scorePillsEl) {
+        scorePillsEl.replaceChildren();
+        const allyHits = evalRes.allyCountersEnemy.reduce((s, g) => s + g.targets.length, 0);
+        const enemyHits = evalRes.enemyCountersAlly.reduce((s, g) => s + g.targets.length, 0);
+        const tbNames = [...evalRes.allyComp.mainTanks, ...evalRes.allyComp.semiTanks].map((h) => h.name);
+        const ccCount = evalRes.allyComp.hardCcHeroes.length;
+        const pills = [
+          `Counter Kita: ${allyHits} vs ${enemyHits} Lawan`,
+          `TB Kita: ${tbNames.length > 0 ? tbNames.join(', ') : 'Belum ada!'}`,
+          `Hard CC Kita: ${ccCount} hero`,
+          `Item Wajib: ${evalRes.priorityItems.filter((p) => p.priority === 'Wajib').length}`,
+        ];
+        pills.forEach((txt) => {
+          const sp = document.createElement('span');
+          sp.className = 'draft-score-pill';
+          sp.textContent = txt;
+          scorePillsEl.append(sp);
+        });
+      }
+
+      // 3. Render Lane Duels
+      evalRes.laneDuels.forEach((duel) => {
+        const badge = q<HTMLElement>(`[data-draft-duel-badge="${duel.laneDef.idx}"]`);
+        const note = q<HTMLElement>(`[data-draft-duel-note="${duel.laneDef.idx}"]`);
+        if (badge) {
+          badge.classList.remove('is-open', 'is-ally', 'is-enemy', 'is-even');
+          badge.classList.add(`is-${duel.status}`);
+          badge.textContent =
+            duel.status === 'ally'
+              ? 'Unggul'
+              : duel.status === 'enemy'
+                ? 'Kalah'
+                : duel.status === 'even'
+                  ? 'Seimbang'
+                  : 'Terbuka';
+        }
+        if (note) note.textContent = duel.note;
+      });
+
+      // 4. Render Counter Recommendations for Tim Kita
+      const recs = computeCounterRecommendations(draft, allHeroes, heroMap, recLaneFilter, 8);
+      if (recSubEl) {
+        recSubEl.textContent =
+          evalRes.enemyCount > 0
+            ? `Melawan ${evalRes.enemyCount} hero lawan`
+            : 'Pilih lawan untuk rekomendasi akurat';
+      }
+      if (recListEl) {
+        recListEl.replaceChildren();
+        if (recs.length === 0) {
+          const p = document.createElement('p');
+          p.className = 'draft-empty-msg';
+          p.textContent = 'Belum ada rekomendasi untuk filter lane ini.';
+          recListEl.append(p);
+        } else {
+          const curStep = getCurrentStep();
+          const canLockNow =
+            mode === 'free' || Boolean(curStep && curStep.side === 'ally' && curStep.action === 'pick');
+
+          recs.forEach((rec) => {
+            const card = document.createElement('div');
+            card.className = 'draft-rec-card';
+
+            const img = document.createElement('img');
+            img.className = 'draft-rec-ico';
+            img.src = rec.hero.icon;
+            img.alt = '';
+            img.width = 44;
+            img.height = 44;
+            img.setAttribute('aria-hidden', 'true');
+
+            const info = document.createElement('div');
+            info.className = 'draft-rec-info';
+
+            const top = document.createElement('div');
+            top.className = 'draft-rec-top';
+            const nm = document.createElement('strong');
+            nm.className = 'draft-rec-name';
+            nm.translate = false;
+            nm.textContent = rec.hero.name;
+            const meta = document.createElement('span');
+            meta.className = 'draft-rec-meta';
+            meta.textContent = `${rec.hero.lanes.join(' / ')} · ${rec.hero.damageType}`;
+            top.append(nm, meta);
+
+            const tags = document.createElement('div');
+            tags.className = 'draft-rec-tags';
+            rec.reasonTags.forEach((rt) => {
+              const sp = document.createElement('span');
+              sp.className = `draft-tag${rt.startsWith('Counter') || rt.startsWith('Menang') ? ' is-good' : ''}`;
+              sp.textContent = rt;
+              tags.append(sp);
+            });
+            if (rec.risks.length > 0) {
+              const rk = document.createElement('span');
+              rk.className = 'draft-tag is-risk';
+              rk.textContent = `Waspada: ${rec.risks.map((r) => r.name).join(', ')}`;
+              tags.append(rk);
+            }
+
+            info.append(top, tags);
+
+            if (rec.counters.length > 0) {
+              const p = document.createElement('p');
+              p.className = 'draft-rec-targets';
+              p.textContent = `Efektif melawan: ${rec.counters.map((c) => c.name).join(', ')}`;
+              info.append(p);
+            }
+
+            const slotShort = DRAFT_LANES[rec.suggestedSlotIdx].short;
+            const slotOccupied = Boolean(draft.ally[rec.suggestedSlotIdx]);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'draft-rec-pick-btn';
+            btn.dataset.draftQuickPick = `${rec.hero.slug}:${rec.suggestedSlotIdx}`;
+            btn.disabled = !canLockNow || (mode === 'guided' && slotOccupied);
+            btn.textContent =
+              mode === 'guided'
+                ? canLockNow && !slotOccupied
+                  ? `Kunci ${slotShort}`
+                  : slotOccupied
+                    ? `${slotShort} Terisi`
+                    : 'Tunggu Giliran'
+                : slotOccupied
+                  ? `Ganti ${slotShort}`
+                  : `+ Pick ${slotShort}`;
+            btn.setAttribute(
+              'aria-label',
+              `Pilih ${rec.hero.name} ke slot ${DRAFT_LANES[rec.suggestedSlotIdx].lane} Tim Kita`
+            );
+
+            card.append(img, info, btn);
+            recListEl.append(card);
+          });
+        }
+      }
+
+      // 5. Render Priority Counter Items
+      if (itemsCountEl) itemsCountEl.textContent = `${evalRes.priorityItems.length} item`;
+      if (itemsListEl) {
+        itemsListEl.replaceChildren();
+        if (evalRes.priorityItems.length === 0) {
+          const p = document.createElement('p');
+          p.className = 'draft-empty-msg';
+          p.textContent = 'Pilih hero Tim Lawan untuk melihat item & battle spell counter prioritas.';
+          itemsListEl.append(p);
+        } else {
+          evalRes.priorityItems.forEach((pi) => {
+            const row = document.createElement('div');
+            row.className = 'draft-item-row';
+
+            const img = document.createElement('img');
+            img.className = 'draft-item-ico';
+            img.src = pi.icon;
+            img.alt = '';
+            img.width = 38;
+            img.height = 38;
+            img.setAttribute('aria-hidden', 'true');
+
+            const copy = document.createElement('div');
+            copy.className = 'draft-item-copy';
+            const nm = document.createElement('strong');
+            nm.translate = false;
+            nm.textContent = pi.item.name;
+            const tgt = document.createElement('span');
+            tgt.textContent = `Counter ${pi.targets.map((t) => t.name).join(', ')} — ${pi.item.effect}`;
+            copy.append(nm, tgt);
+
+            const prio = document.createElement('span');
+            prio.className = `draft-prio-badge ${
+              pi.priority === 'Wajib' ? 'is-must' : pi.priority === 'Sangat Disarankan' ? 'is-high' : 'is-opt'
+            }`;
+            prio.textContent = `${pi.priority} (${pi.count})`;
+
+            row.append(img, copy, prio);
+            itemsListEl.append(row);
+          });
+        }
+      }
+
+      // 6. Render Matchup Matrix
+      const fillLinks = (el: HTMLElement | null, groups: typeof evalRes.allyCountersEnemy, emptyTxt: string) => {
+        if (!el) return;
+        el.replaceChildren();
+        if (groups.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'draft-empty-msg';
+          li.textContent = emptyTxt;
+          el.append(li);
+          return;
+        }
+        groups.forEach((g) => {
+          const li = document.createElement('li');
+          li.className = 'draft-matrix-item';
+          const st = document.createElement('strong');
+          st.translate = false;
+          st.textContent = g.source.name;
+          li.append(st, ` → counter ${g.targets.map((t) => t.name).join(', ')}`);
+          el.append(li);
+        });
+      };
+      fillLinks(allyLinksEl, evalRes.allyCountersEnemy, 'Belum ada keunggulan counter langsung.');
+      fillLinks(enemyLinksEl, evalRes.enemyCountersAlly, 'Belum ada hard counter lawan yang mengancam.');
+
+      // 7. Render 5-Stack Team Comp Checklist & Bars
+      if (compPillarsEl) {
+        compPillarsEl.replaceChildren();
+        if (evalRes.allyComp.pillars.length === 0) {
+          const p = document.createElement('p');
+          p.className = 'draft-empty-msg';
+          p.textContent = 'Pilih hero Tim Kita untuk melihat pengecekan TB, Crowd Control, keseimbangan damage, & DPS objektif.';
+          compPillarsEl.append(p);
+        } else {
+          evalRes.allyComp.pillars.forEach((pil) => {
+            const box = document.createElement('div');
+            box.className = `draft-pillar-row is-${pil.status}`;
+
+            const top = document.createElement('div');
+            top.className = 'draft-pillar-top';
+            const title = document.createElement('span');
+            title.className = 'draft-pillar-title';
+            title.textContent = pil.label;
+            const badge = document.createElement('span');
+            badge.className = `draft-pillar-badge is-${pil.status}`;
+            badge.textContent = pil.statusLabel;
+            top.append(title, badge);
+            box.append(top);
+
+            if (pil.carriers.length > 0 && pil.id !== 'damage-balance') {
+              const car = document.createElement('span');
+              car.className = 'draft-pillar-carriers';
+              car.textContent = `Pengemban: ${pil.carriers.join(', ')}`;
+              box.append(car);
+            }
+
+            const det = document.createElement('p');
+            det.className = 'draft-pillar-detail';
+            det.textContent = pil.detail;
+            box.append(det);
+
+            compPillarsEl.append(box);
+          });
+        }
+      }
+
+      if (compBarsEl) {
+        compBarsEl.replaceChildren();
+        const metrics = [
+          { label: 'Durability / TB (0–100)', a: evalRes.allyComp.avgDurability, e: evalRes.enemyComp.avgDurability },
+          { label: 'Offense / Burst-DPS (0–100)', a: evalRes.allyComp.avgOffense, e: evalRes.enemyComp.avgOffense },
+          { label: 'Crowd Control / Inisiasi (0–100)', a: evalRes.allyComp.avgControl, e: evalRes.enemyComp.avgControl },
+        ];
+        metrics.forEach((m) => {
+          const row = document.createElement('div');
+          row.className = 'draft-cbar-row';
+          const head = document.createElement('div');
+          head.className = 'draft-cbar-head';
+          const s1 = document.createElement('span');
+          s1.textContent = m.label;
+          const s2 = document.createElement('strong');
+          s2.textContent = `Kita ${m.a} · Lawan ${m.e}`;
+          head.append(s1, s2);
+
+          const pair = document.createElement('div');
+          pair.className = 'draft-cbar-pair';
+          const tA = document.createElement('div');
+          tA.className = 'draft-cbar-track';
+          const fA = document.createElement('span');
+          fA.className = 'draft-cbar-fill is-ally';
+          fA.style.width = `${m.a}%`;
+          tA.append(fA);
+
+          const tE = document.createElement('div');
+          tE.className = 'draft-cbar-track';
+          const fE = document.createElement('span');
+          fE.className = 'draft-cbar-fill is-enemy';
+          fE.style.width = `${m.e}%`;
+          tE.append(fE);
+
+          pair.append(tA, tE);
+          row.append(head, pair);
+          compBarsEl.append(row);
+        });
+      }
+
+      if (compDmgEl) {
+        compDmgEl.replaceChildren();
+        const chips = [
+          `Kita: ${evalRes.allyComp.physicalCount} Physical · ${evalRes.allyComp.magicCount} Magic${evalRes.allyComp.mixedCount ? ` · ${evalRes.allyComp.mixedCount} Mixed` : ''}`,
+          `Lawan: ${evalRes.enemyComp.physicalCount} Physical · ${evalRes.enemyComp.magicCount} Magic${evalRes.enemyComp.mixedCount ? ` · ${evalRes.enemyComp.mixedCount} Mixed` : ''}`,
+        ];
+        chips.forEach((txt) => {
+          const sp = document.createElement('span');
+          sp.className = 'draft-tag';
+          sp.textContent = txt;
+          compDmgEl.append(sp);
+        });
+      }
+
+      if (compAlertsEl) {
+        compAlertsEl.replaceChildren();
+        evalRes.allyComp.warnings.forEach((w) => {
+          const li = document.createElement('li');
+          li.className = 'draft-alert-item is-warn';
+          li.textContent = `⚠ ${w}`;
+          compAlertsEl.append(li);
+        });
+        evalRes.allyComp.strengths.forEach((st) => {
+          const li = document.createElement('li');
+          li.className = 'draft-alert-item';
+          li.textContent = `✓ ${st}`;
+          compAlertsEl.append(li);
+        });
+      }
+    };
+
+    // Smart Hero Picker Dialog Rendering (untuk Mode Bebas & edit slot terisi)
+    const renderPickerGrid = () => {
+      if (!dpGrid || !pickerTarget) return;
+      const term = (dpSearch?.value ?? '').trim().toLowerCase();
+      const targetGroup = pickerTarget.group;
+      const currentVal =
+        targetGroup === 'ally'
+          ? draft.ally[pickerTarget.idx]
+          : targetGroup === 'enemy'
+            ? draft.enemy[pickerTarget.idx]
+            : targetGroup === 'allyBan'
+              ? draft.allyBans[pickerTarget.idx]
+              : draft.enemyBans[pickerTarget.idx];
+
+      const opponentSlugs =
+        targetGroup === 'ally'
+          ? (draft.enemy.filter(Boolean) as string[])
+          : targetGroup === 'enemy'
+            ? (draft.ally.filter(Boolean) as string[])
+            : [];
+
+      const filtered = allHeroes
+        .filter((h) => {
+          const laneOk = pickerLaneFilter === 'all' || h.lanes.includes(pickerLaneFilter);
+          const txt = `${h.name} ${h.roles.join(' ')} ${h.lanes.join(' ')} ${h.damageType}`.toLowerCase();
+          const txtOk = !term || txt.includes(term);
+          return laneOk && txtOk;
+        })
+        .map((h) => {
+          let counterCount = 0;
+          let counterScore = 0;
+          opponentSlugs.forEach((opp) => {
+            const pair = evaluatePairwise(h.slug, opp);
+            if (pair.allyCountersEnemy) counterCount += 1;
+            counterScore += pair.score;
+          });
+          return { hero: h, counterCount, counterScore };
+        })
+        .sort(
+          (a, b) =>
+            b.counterScore - a.counterScore ||
+            b.counterCount - a.counterCount ||
+            a.hero.name.localeCompare(b.hero.name)
+        );
+
+      dpGrid.replaceChildren();
+      filtered.forEach(({ hero, counterCount }) => {
+        const status = hero.slug === currentVal ? null : getHeroStatusInDraft(hero.slug);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `dp-hero-btn${counterCount > 0 && !status ? ' is-counter-hit' : ''}`;
+        btn.dataset.dpSelectHero = hero.slug;
+        if (status) btn.disabled = true;
+
+        const ico = document.createElement('img');
+        ico.className = 'dp-hero-ico';
+        ico.src = hero.icon;
+        ico.alt = '';
+        ico.width = 40;
+        ico.height = 40;
+        ico.loading = 'lazy';
+        ico.setAttribute('aria-hidden', 'true');
+
+        const body = document.createElement('span');
+        body.className = 'dp-hero-body';
+
+        const top = document.createElement('span');
+        top.className = 'dp-hero-top';
+        const nm = document.createElement('strong');
+        nm.className = 'dp-hero-name';
+        nm.translate = false;
+        nm.textContent = hero.name;
+        top.append(nm);
+
+        if (status) {
+          const st = document.createElement('span');
+          st.className = 'draft-tag is-risk';
+          st.textContent = status;
+          top.append(st);
+        } else if (counterCount > 0) {
+          const ct = document.createElement('span');
+          ct.className = 'draft-tag is-good';
+          ct.textContent = `Counter ${counterCount}`;
+          top.append(ct);
+        }
+
+        const sub = document.createElement('span');
+        sub.className = 'dp-hero-sub';
+        sub.textContent = `${hero.lanes.join(' / ')} · ${hero.roles[0]} · ${hero.damageType}`;
+
+        body.append(top, sub);
+        btn.append(ico, body);
+        dpGrid.append(btn);
+      });
+    };
+
+    const openPicker = (
+      group: 'ally' | 'enemy' | 'allyBan' | 'enemyBan',
+      idx: number,
+      trigger: HTMLElement
+    ) => {
+      pickerTarget = { group, idx };
+      lastPickerTrigger = trigger;
+      if (dpSearch) dpSearch.value = '';
+
+      if (group === 'ally' || group === 'enemy') {
+        const lane = DRAFT_LANES[idx].lane;
+        pickerLaneFilter = lane;
+        if (dpTitle) {
+          dpTitle.textContent = `PILIH ${lane.toUpperCase()} — ${group === 'ally' ? 'TIM KITA' : 'TIM LAWAN'}`;
+        }
+        if (dpSub) {
+          dpSub.textContent = 'Diurutkan otomatis dari counter terbaik terhadap komposisi lawan saat ini.';
+        }
+      } else {
+        pickerLaneFilter = 'all';
+        if (dpTitle) {
+          dpTitle.textContent = `PILIH HERO BAN — ${group === 'allyBan' ? 'TIM KITA' : 'TIM LAWAN'} #${idx + 1}`;
+        }
+        if (dpSub) {
+          dpSub.textContent = 'Hero yang di-ban otomatis dikunci dan tidak muncul di rekomendasi pick.';
+        }
+      }
+
+      dpLaneBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.dpLane === pickerLaneFilter ? 'true' : 'false')
+      );
+      renderPickerGrid();
+      pickerDialog?.showModal();
+      dpSearch?.focus();
+    };
+
+    const setSlotHero = (
+      group: 'ally' | 'enemy' | 'allyBan' | 'enemyBan',
+      idx: number,
+      slug: string | null
+    ) => {
+      if (group === 'ally') draft.ally[idx] = slug;
+      else if (group === 'enemy') draft.enemy[idx] = slug;
+      else if (group === 'allyBan') draft.allyBans[idx] = slug;
+      else draft.enemyBans[idx] = slug;
+      renderDraft();
+    };
+
+    // Delegated Click Events
+    root.addEventListener('click', (e) => {
+      const targetEl = e.target as HTMLElement | null;
+
+      // 1. Quick 1-click lock recommendation in Guided Turn Console
+      const quickLockBtn = targetEl?.closest<HTMLButtonElement>('[data-turn-quick-lock]');
+      if (quickLockBtn) {
+        const raw = quickLockBtn.dataset.turnQuickLock || '';
+        const [slug, laneStr] = raw.split(':');
+        if (slug) {
+          lockCurrentTurn(slug, {
+            laneIdx: laneStr !== undefined ? Number(laneStr) : undefined,
+          });
+        }
+        return;
+      }
+
+      // 2. Single-click hero tile inside Guided Turn Console Grid
+      const turnGridBtn = targetEl?.closest<HTMLButtonElement>('[data-turn-grid-hero]');
+      if (turnGridBtn && !turnGridBtn.disabled) {
+        const slug = turnGridBtn.dataset.turnGridHero || null;
+        if (slug) {
+          selectedHeroSlug = slug;
+          const step = getCurrentStep();
+          const hero = heroMap.get(slug);
+          if (step && step.action === 'pick' && hero) {
+            selectedLaneIdx = pickBestOpenLaneForHero(hero, draft[step.side]);
+          }
+          turnHeroGridEl?.querySelectorAll<HTMLButtonElement>('[data-turn-grid-hero]').forEach((b) => {
+            b.setAttribute('aria-pressed', b.dataset.turnGridHero === selectedHeroSlug ? 'true' : 'false');
+          });
+          renderTurnLockDock();
+          // Re-highlight target lane on the board
+          if (step && step.action === 'pick') {
+            for (let i = 0; i < 5; i += 1) renderSlotCell(step.side, i);
+          }
+        }
+        return;
+      }
+
+      // 3. Remove slot button (Free mode)
+      const clearBtn = targetEl?.closest<HTMLButtonElement>('[data-draft-clear-slot]');
+      if (clearBtn) {
+        const [side, idxStr] = (clearBtn.dataset.draftClearSlot || '').split(':');
+        if (side === 'ally' || side === 'enemy') {
+          setSlotHero(side, Number(idxStr), null);
+        }
+        return;
+      }
+
+      // 4. Click Ban / Pick slot on Draft Arena
+      const openBtn = targetEl?.closest<HTMLButtonElement>('[data-draft-open-slot]');
+      if (openBtn) {
+        const [group, idxStr] = (openBtn.dataset.draftOpenSlot || '').split(':');
+        const idx = Number(idxStr);
+        if (mode === 'guided') {
+          const curStep = getCurrentStep();
+          // Jika sedang giliran Pick sisi ini dan klik lane kosong -> set lane tujuan di Lock Dock
+          if (curStep && curStep.action === 'pick' && group === curStep.side && !draft[group][idx]) {
+            selectedLaneIdx = idx;
+            renderTurnLockDock();
+            for (let i = 0; i < 5; i += 1) renderSlotCell(curStep.side, i);
+            turnSearchInput?.focus();
+            return;
+          }
+          // Jika klik slot yang sudah terisi -> boleh ganti cepat via modal picker
+          const existing =
+            group === 'ally'
+              ? draft.ally[idx]
+              : group === 'enemy'
+                ? draft.enemy[idx]
+                : group === 'allyBan'
+                  ? draft.allyBans[idx]
+                  : draft.enemyBans[idx];
+          if (existing && (group === 'ally' || group === 'enemy' || group === 'allyBan' || group === 'enemyBan')) {
+            openPicker(group, idx, openBtn);
+          } else {
+            turnSearchInput?.focus();
+          }
+          return;
+        }
+        if (group === 'ally' || group === 'enemy' || group === 'allyBan' || group === 'enemyBan') {
+          openPicker(group, idx, openBtn);
+        }
+        return;
+      }
+
+      // 5. Quick Pick from bottom Counter Recommendations Card
+      const quickPickBtn = targetEl?.closest<HTMLButtonElement>('[data-draft-quick-pick]');
+      if (quickPickBtn && !quickPickBtn.disabled) {
+        const [slug, idxStr] = (quickPickBtn.dataset.draftQuickPick || '').split(':');
+        const idx = Number(idxStr);
+        if (slug && !Number.isNaN(idx)) {
+          if (mode === 'guided') {
+            const curStep = getCurrentStep();
+            if (curStep && curStep.side === 'ally' && curStep.action === 'pick') {
+              lockCurrentTurn(slug, { laneIdx: idx });
+            }
+          } else {
+            const unavail = getUnavailableSlugs(draft);
+            if (!unavail.has(slug)) {
+              draft.ally[idx] = slug;
+              renderDraft();
+            }
+          }
+        }
+        return;
+      }
+
+      // 6. Modal Hero Picker selection
+      const dpBtn = targetEl?.closest<HTMLButtonElement>('[data-dp-select-hero]');
+      if (dpBtn && pickerTarget && !dpBtn.disabled) {
+        const slug = dpBtn.dataset.dpSelectHero || null;
+        setSlotHero(pickerTarget.group, pickerTarget.idx, slug);
+        pickerDialog?.close();
+      }
+    });
+
+    // Double-click hero inside Guided Turn Grid to lock immediately
+    turnHeroGridEl?.addEventListener('dblclick', (e) => {
+      const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-turn-grid-hero]');
+      if (!btn || btn.disabled) return;
+      const slug = btn.dataset.turnGridHero || null;
+      if (!slug) return;
+      const step = getCurrentStep();
+      const hero = heroMap.get(slug);
+      const laneIdx =
+        step && step.action === 'pick' && hero
+          ? selectedHeroSlug === slug && selectedLaneIdx !== null
+            ? selectedLaneIdx
+            : pickBestOpenLaneForHero(hero, draft[step.side])
+          : undefined;
+      lockCurrentTurn(slug, { laneIdx });
+    });
+
+    // Mode, Bot, Format & First Pick Switchers
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.draftMode === 'free' ? 'free' : 'guided';
+        if (nextMode === mode) return;
+        clearBotTimer();
+        mode = nextMode;
+        if (mode === 'guided') {
+          resetGuidedDraft();
+        } else {
+          renderDraft();
+        }
+      });
+    });
+
+    botBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const raw = btn.dataset.draftBot;
+        const nextBot: BotOpponentMode = raw === 'manual' ? 'manual' : raw === 'pro' ? 'pro' : 'normal';
+        if (nextBot === botMode) return;
+        clearBotTimer();
+        botMode = nextBot;
+        renderDraft();
+      });
+    });
+
+    botInstantBtn?.addEventListener('click', executeBotTurnNow);
+
+    formatBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextFmt: DraftFormat = btn.dataset.draftFormat === 'ranked' ? 'ranked' : 'mpl';
+        if (nextFmt === format) return;
+        format = nextFmt;
+        resetGuidedDraft();
+      });
+    });
+
+    firstBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextFirst: DraftSide = btn.dataset.draftFirst === 'enemy' ? 'enemy' : 'ally';
+        if (nextFirst === firstPickSide) return;
+        firstPickSide = nextFirst;
+        resetGuidedDraft();
+      });
+    });
+
+    // Guided Turn Console controls
+    turnUndoBtn?.addEventListener('click', undoLastTurn);
+    turnSkipBtn?.addEventListener('click', () => lockCurrentTurn(null, { skip: true }));
+    turnAutoOneBtn?.addEventListener('click', autoPickCurrentTurn);
+    turnAutoAllBtn?.addEventListener('click', autoCompleteRemainingTurns);
+    turnConfirmBtn?.addEventListener('click', () => {
+      if (selectedHeroSlug) {
+        lockCurrentTurn(selectedHeroSlug, { laneIdx: selectedLaneIdx ?? undefined });
+      }
+    });
+    turnLaneSelect?.addEventListener('change', () => {
+      selectedLaneIdx = Number(turnLaneSelect.value);
+      const step = getCurrentStep();
+      if (step && step.action === 'pick') {
+        for (let i = 0; i < 5; i += 1) renderSlotCell(step.side, i);
+      }
+    });
+    turnSearchInput?.addEventListener('input', renderTurnHeroGrid);
+    turnSearchInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && selectedHeroSlug) {
+        e.preventDefault();
+        lockCurrentTurn(selectedHeroSlug, { laneIdx: selectedLaneIdx ?? undefined });
+      }
+    });
+    turnLaneFilterBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        turnLaneFilter = (b.dataset.turnLaneFilter as HeroLane | 'all') || 'all';
+        turnLaneFilterBtns.forEach((x) =>
+          x.setAttribute('aria-pressed', x.dataset.turnLaneFilter === turnLaneFilter ? 'true' : 'false')
+        );
+        renderTurnHeroGrid();
+      })
+    );
+
+    // Modal Picker events
+    dpSearch?.addEventListener('input', renderPickerGrid);
+    dpLaneBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        pickerLaneFilter = (b.dataset.dpLane as HeroLane | 'all') || 'all';
+        dpLaneBtns.forEach((x) =>
+          x.setAttribute('aria-pressed', x.dataset.dpLane === pickerLaneFilter ? 'true' : 'false')
+        );
+        renderPickerGrid();
+      })
+    );
+    dpRemove?.addEventListener('click', () => {
+      if (pickerTarget) setSlotHero(pickerTarget.group, pickerTarget.idx, null);
+      pickerDialog?.close();
+    });
+    dpClose?.addEventListener('click', () => pickerDialog?.close());
+    pickerDialog?.addEventListener('click', (e) => {
+      if (e.target === pickerDialog) pickerDialog.close();
+    });
+    pickerDialog?.addEventListener('close', () => lastPickerTrigger?.focus());
+
+    // Recommendation lane filters
+    recFilterBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        recLaneFilter = (b.dataset.draftRecLane as HeroLane | 'all') || 'all';
+        recFilterBtns.forEach((x) =>
+          x.setAttribute('aria-pressed', x.dataset.draftRecLane === recLaneFilter ? 'true' : 'false')
+        );
+        renderDraft();
+      })
+    );
+
+    // Free-mode & shared actions
+    q<HTMLButtonElement>('[data-draft-autofill]')?.addEventListener('click', () => {
+      DRAFT_LANES.forEach((d) => {
+        if (draft.ally[d.idx]) return;
+        const recs = computeCounterRecommendations(draft, allHeroes, heroMap, d.lane, 1);
+        if (recs[0]) draft.ally[d.idx] = recs[0].hero.slug;
+      });
+      renderDraft();
+    });
+
+    q<HTMLButtonElement>('[data-draft-sample]')?.addEventListener('click', () => {
+      if (!activeHero) return;
+      draft = buildSampleDraftForHero(activeHero, allHeroes, heroMap);
+      renderDraft();
+    });
+
+    q<HTMLButtonElement>('[data-draft-swap]')?.addEventListener('click', () => {
+      const tmpPicks = [...draft.ally];
+      draft.ally = [...draft.enemy];
+      draft.enemy = tmpPicks;
+      const tmpBans = [...draft.allyBans];
+      draft.allyBans = [...draft.enemyBans];
+      draft.enemyBans = tmpBans;
+      renderDraft();
+    });
+
+    q<HTMLButtonElement>('[data-draft-reset]')?.addEventListener('click', () => {
+      if (mode === 'guided') {
+        resetGuidedDraft();
+      } else {
+        draft = emptyDraft();
+        renderDraft();
+      }
+    });
+
+    // Copy summary
+    q<HTMLButtonElement>('[data-draft-copy]')?.addEventListener('click', async () => {
+      const evalRes = evaluateDraft5v5(draft, heroMap);
+      const fmtTeam = (arr: (string | null)[]) =>
+        DRAFT_LANES.map((d) => `${d.short}: ${arr[d.idx] ? heroMap.get(arr[d.idx]!)?.name ?? '-' : '—'}`).join(' | ');
+      const fmtBans = (arr: (string | null)[]) =>
+        arr
+          .map((s) => (s ? heroMap.get(s)?.name : null))
+          .filter(Boolean)
+          .join(', ');
+      const topItems = evalRes.priorityItems
+        .slice(0, 4)
+        .map((i) => `${i.item.name} (${i.priority})`)
+        .join(', ');
+      const allyBanStr = fmtBans(draft.allyBans);
+      const enemyBanStr = fmtBans(draft.enemyBans);
+      const txt = [
+        `[Simulasi Draft 5v5 WSP] ${evalRes.verdictLabel} — Tim Kita ${evalRes.allyWinSharePct}% vs ${100 - evalRes.allyWinSharePct}% Tim Lawan`,
+        allyBanStr ? `Ban Kita: ${allyBanStr}` : '',
+        enemyBanStr ? `Ban Lawan: ${enemyBanStr}` : '',
+        `Tim Kita: ${fmtTeam(draft.ally)}`,
+        `Tim Lawan: ${fmtTeam(draft.enemy)}`,
+        topItems ? `Item Counter Prioritas: ${topItems}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+      try {
+        await navigator.clipboard.writeText(txt);
+        if (copyMsg) copyMsg.textContent = 'Tersalin ✓';
+        setTimeout(() => {
+          if (copyMsg) copyMsg.textContent = '';
+        }, 2500);
+      } catch {
+        if (copyMsg) copyMsg.textContent = 'Gagal menyalin';
+      }
+    });
+
+    // Inisialisasi:
+    // - /simulasi langsung -> Mode Draft Pick Asli (Giliran) mulai dari Ban 1 (Langkah 1/20)
+    // - /simulasi?enemy=<slug> atau ?ally=<slug> -> Mode Bebas pre-filled hero tersebut (kecuali ?mode=guided)
+    if (paramMode !== 'guided' && paramAlly && heroMap.has(paramAlly)) {
+      mode = 'free';
+      const h = heroMap.get(paramAlly)!;
+      draft = buildSampleDraftForHero(heroMap.get('fanny') ?? allHeroes[0], allHeroes, heroMap);
+      draft.ally = draft.ally.map((s) => (s === h.slug ? null : s));
+      draft.enemy = draft.enemy.map((s) => (s === h.slug ? null : s));
+      draft.allyBans = draft.allyBans.map((s) => (s === h.slug ? null : s));
+      draft.enemyBans = draft.enemyBans.map((s) => (s === h.slug ? null : s));
+      draft.ally[getLaneIndex(h.lanes[0] ?? 'Jungler')] = h.slug;
+      renderDraft();
+    } else if (paramMode !== 'guided' && paramEnemy && heroMap.has(paramEnemy)) {
+      mode = 'free';
+      draft = buildSampleDraftForHero(heroMap.get(paramEnemy)!, allHeroes, heroMap);
+      renderDraft();
+    } else {
+      mode = 'guided';
+      resetGuidedDraft();
+    }
+  }
+</script>

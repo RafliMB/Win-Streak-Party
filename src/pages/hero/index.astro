@@ -1,0 +1,940 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import RoleIcon from '../../components/RoleIcon.astro';
+import { heroLanes, heroRoles, mlbbHeroes } from '../../data/heroes';
+
+const siteOrigin = (Astro.site ?? new URL('https://winstreakparty.my.id')).toString().replace(/\/$/, '');
+const heroesAlpha = [...mlbbHeroes].sort((a, b) => a.name.localeCompare(b.name, 'id'));
+
+const heroSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${siteOrigin}/` },
+      { '@type': 'ListItem', position: 2, name: 'Hero', item: `${siteOrigin}/hero` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Daftar Hero Mobile Legends (133 Hero) — Win Streak Party',
+    url: `${siteOrigin}/hero`,
+    inLanguage: 'id-ID',
+    description:
+      'Daftar lengkap 133 hero Mobile Legends: Bang Bang dengan filter lane dan role resmi. Pilih hero untuk melihat profil, story, statistik Lv. 1–15, skill & pasif, build item, emblem, dan counter hero.',
+  },
+];
+---
+
+<BaseLayout
+  title="Daftar 133 Hero Mobile Legends — Profil, Skill, Build & Counter | Win Streak Party"
+  description="Jelajahi seluruh 133 hero Mobile Legends: Bang Bang berdasarkan lane dan role. Klik hero untuk melihat full art, story, statistik Lv. 1–15, skill & pasif, rekomendasi build 6 item, dan counter hero."
+  jsonLd={heroSchemas}
+>
+  <Header />
+
+  <main id="konten-utama">
+    <section class="page-head">
+      <div class="wrap page-head-inner">
+        <div class="page-head-copy">
+          <nav class="breadcrumb" aria-label="Jejak halaman">
+            <a href="/">Beranda</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Hero</span>
+          </nav>
+          <h1 class="page-title">HERO MOBILE LEGENDS</h1>
+          <p class="page-lead">
+            Daftar lengkap {mlbbHeroes.length} hero resmi Mobile Legends. Pilih hero untuk membuka profil, full art, story, statistik Lv. 1–15, rincian skill &amp; pasif, rekomendasi build, hingga counter hero.
+          </p>
+        </div>
+
+        <div class="page-head-aside">
+          <a href="/simulasi" class="simulasi-cta-link">
+            Simulasi Counter 5v5 →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero-browser" aria-labelledby="hero-roster-heading">
+      <div class="wrap browser-shell">
+        <div class="browser-toolbar">
+          <div class="browser-top-row">
+            <div class="browser-title-group">
+              <h2 id="hero-roster-heading" class="browser-heading">
+                DAFTAR HERO ({mlbbHeroes.length})
+              </h2>
+              <p class="browser-count" role="status" aria-live="polite" aria-atomic="true" data-hero-count>
+                Menampilkan {mlbbHeroes.length} dari {mlbbHeroes.length} hero · Urut A–Z
+              </p>
+            </div>
+
+            <div class="browser-search-controls">
+              <div class="search-field">
+                <label class="search-label" for="hero-search-input">Cari Hero</label>
+                <div class="search-wrap">
+                  <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    id="hero-search-input"
+                    name="q"
+                    class="hero-search-input"
+                    type="search"
+                    placeholder="Fanny, Nolan, Cadia…"
+                    autocomplete="off"
+                    spellcheck="false"
+                    data-hero-search
+                  />
+                </div>
+              </div>
+
+              <div class="sort-group" role="group" aria-label="Urutan daftar hero">
+                <button
+                  type="button"
+                  class="sort-btn"
+                  data-hero-sort="alpha"
+                  aria-pressed="true"
+                >
+                  A–Z
+                </button>
+                <button
+                  type="button"
+                  class="sort-btn"
+                  data-hero-sort="newest"
+                  aria-pressed="false"
+                >
+                  Terbaru
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-rows">
+            <div class="filter-strip" role="group" aria-label="Filter hero berdasarkan lane">
+              <button
+                type="button"
+                class="filter-pill"
+                data-filter-lane="all"
+                aria-pressed="true"
+              >
+                Semua Lane
+              </button>
+              {heroLanes.map((lane) => (
+                <button
+                  type="button"
+                  class="filter-pill"
+                  data-filter-lane={lane}
+                  aria-pressed="false"
+                >
+                  <span class="filter-pill-icon" aria-hidden="true">
+                    <RoleIcon role={lane} size={13} />
+                  </span>
+                  <span>{lane}</span>
+                </button>
+              ))}
+            </div>
+
+            <div class="filter-strip" role="group" aria-label="Filter hero berdasarkan role">
+              <button
+                type="button"
+                class="filter-pill"
+                data-filter-role="all"
+                aria-pressed="true"
+              >
+                Semua Role
+              </button>
+              {heroRoles.map((role) => (
+                <button
+                  type="button"
+                  class="filter-pill"
+                  data-filter-role={role}
+                  aria-pressed="false"
+                >
+                  <span class="filter-pill-icon" aria-hidden="true">
+                    <span
+                      class="mlbb-role-icon"
+                      style={`--role-icon: url(/images/roles/${role.toLowerCase()}.png)`}
+                    ></span>
+                  </span>
+                  <span>{role}</span>
+                </button>
+              ))}
+
+              <button
+                type="button"
+                class="reset-filter-btn"
+                data-reset-filters
+                hidden
+              >
+                Reset filter
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-grid" data-hero-grid>
+          {heroesAlpha.map((hero) => (
+            <a
+              class="hero-tile"
+              href={`/hero/${hero.slug}`}
+              data-hero-card={hero.slug}
+              data-hero-id={hero.id}
+              data-hero-name={hero.name.toLowerCase()}
+              data-hero-searchtext={`${hero.name} ${hero.title} ${hero.region} ${hero.roles.join(' ')} ${hero.lanes.join(' ')} ${hero.specialties.join(' ')}`.toLowerCase()}
+              data-hero-roles={hero.roles.join(',')}
+              data-hero-lanes={hero.lanes.join(',')}
+            >
+              <span class="hero-tile-num" aria-hidden="true">#{String(hero.id).padStart(3, '0')}</span>
+              <img
+                class="hero-tile-avatar"
+                src={hero.icon}
+                alt=""
+                width="60"
+                height="60"
+                loading="lazy"
+                decoding="async"
+                aria-hidden="true"
+              />
+              <span class="hero-tile-name" translate="no">{hero.name}</span>
+              <span class="hero-tile-sub">{hero.lanes[0]}</span>
+              <span class="hero-tile-role">{hero.roles.join(' / ')}</span>
+            </a>
+          ))}
+        </div>
+
+        <div class="empty-state" data-empty-state hidden>
+          <p class="empty-title">Tidak ada hero yang cocok dengan pencarian atau filter aktif.</p>
+          <p class="empty-hint">Coba buka salah satu hero populer di bawah atau reset filter:</p>
+          <div class="empty-suggestions">
+            <a class="empty-chip" href="/hero/fanny">Fanny</a>
+            <a class="empty-chip" href="/hero/nolan">Nolan</a>
+            <a class="empty-chip" href="/hero/estes">Estes</a>
+            <a class="empty-chip" href="/hero/ling">Ling</a>
+            <a class="empty-chip" href="/hero/hirara">Hirara</a>
+          </div>
+          <button type="button" class="empty-reset-btn" data-empty-reset>
+            Tampilkan semua {mlbbHeroes.length} hero
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .page-head {
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    border-bottom: 2px solid var(--gold-flood);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    padding-bottom: clamp(1.65rem, 3.2vw, 2.35rem);
+  }
+
+  .page-head-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  .page-head-copy {
+    display: grid;
+    gap: 0.7rem;
+    max-width: 68ch;
+  }
+
+  .breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  .breadcrumb a {
+    color: var(--gold-flood);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .breadcrumb a:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .page-title {
+    font-size: clamp(2.3rem, 4.8vw, 3.4rem);
+    line-height: 0.96;
+    color: var(--color-ink-on-dark);
+  }
+
+  .page-lead {
+    color: var(--color-ink-on-dark-muted);
+    max-width: 64ch;
+  }
+
+  .simulasi-cta-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid rgba(247, 179, 43, 0.52);
+    background-color: rgba(247, 179, 43, 0.14);
+    color: var(--gold-flood);
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .simulasi-cta-link:hover {
+      background-color: var(--gold-flood);
+      color: var(--pine-deep);
+    }
+  }
+
+  /* Hero Browser Section */
+  .hero-browser {
+    padding-block: clamp(1.75rem, 3.5vw, 2.75rem) clamp(3rem, 5vw, 4.5rem);
+    background-color: var(--color-canvas);
+  }
+
+  .browser-shell {
+    display: grid;
+    gap: 1.4rem;
+  }
+
+  .browser-toolbar {
+    display: grid;
+    gap: 1rem;
+    padding: 1.35rem 1.5rem;
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .browser-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+  }
+
+  .browser-title-group {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .browser-heading {
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 2.5vw, 2rem);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    color: var(--color-heading);
+  }
+
+  .browser-count {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .browser-search-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.65rem;
+    flex: 1 1 340px;
+    justify-content: flex-end;
+  }
+
+  .search-field {
+    display: grid;
+    gap: 0.25rem;
+    flex: 1 1 240px;
+    max-width: 360px;
+  }
+
+  .search-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-ink-subtle);
+  }
+
+  .search-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-ink-subtle);
+    pointer-events: none;
+  }
+
+  .hero-search-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.9rem 0.55rem 2.45rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .hero-search-input::placeholder {
+    color: var(--color-ink-subtle);
+    font-weight: 500;
+  }
+
+  .sort-group {
+    display: inline-flex;
+    gap: 0.5rem;
+  }
+
+  .sort-btn,
+  .filter-pill,
+  .reset-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 38px;
+    padding: 0.32rem 0.78rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .sort-btn {
+    min-height: 44px;
+    padding-inline: 0.85rem;
+  }
+
+  .sort-btn:active,
+  .filter-pill:active,
+  .reset-filter-btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sort-btn:hover:not([aria-pressed='true']),
+    .filter-pill:hover:not([aria-pressed='true']),
+    .reset-filter-btn:hover {
+      border-color: var(--color-rule);
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .sort-btn[aria-pressed='true'],
+  .filter-pill[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+  }
+
+  .filter-pill[aria-pressed='true'] .filter-pill-icon {
+    color: var(--gold-flood);
+  }
+
+  :global(:root[data-theme='dark']) .sort-btn[aria-pressed='true'],
+  :global(:root[data-theme='dark']) .filter-pill[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  :global(:root[data-theme='dark']) .filter-pill[aria-pressed='true'] .filter-pill-icon {
+    color: var(--pine-deep);
+  }
+
+  .filter-pill-icon {
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-ink-subtle);
+  }
+
+  .mlbb-role-icon {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    background-color: currentColor;
+    -webkit-mask-image: var(--role-icon);
+    mask-image: var(--role-icon);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    flex-shrink: 0;
+  }
+
+  .reset-filter-btn {
+    border-color: var(--vermilion-live);
+    color: var(--vermilion-live);
+    margin-left: auto;
+  }
+
+  .reset-filter-btn[hidden] {
+    display: none;
+  }
+
+  .filter-rows {
+    display: grid;
+    gap: 0.65rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .filter-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* 133-Hero Directory Grid */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+    gap: 0.72rem;
+  }
+
+  .hero-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.34rem;
+    padding: 0.8rem 0.5rem 0.72rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    text-align: center;
+    text-decoration: none;
+    min-width: 0;
+    content-visibility: auto;
+    contain-intrinsic-size: 126px 146px;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .hero-tile[hidden] {
+    display: none;
+  }
+
+  .hero-tile:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hero-tile:hover {
+      border-color: var(--color-rule);
+      background-color: var(--color-surface-muted);
+    }
+
+    .hero-tile:hover .hero-tile-avatar {
+      border-color: var(--gold-flood);
+    }
+
+    .hero-tile:hover .hero-tile-name {
+      color: var(--color-heading);
+    }
+  }
+
+  .hero-tile-num {
+    position: absolute;
+    top: 0.42rem;
+    right: 0.48rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-subtle);
+    opacity: 0.78;
+  }
+
+  .hero-tile-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .hero-tile-name {
+    font-size: 0.85rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-heading);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 0.12rem;
+  }
+
+  .hero-tile-sub {
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--color-ink-muted);
+  }
+
+  .hero-tile-role {
+    font-size: 0.64rem;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--color-ink-subtle);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .empty-state {
+    padding: 2.5rem 1.5rem;
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+  }
+
+  .empty-state[hidden] {
+    display: none;
+  }
+
+  .empty-title {
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  .empty-hint {
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+
+  .empty-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .empty-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.35rem 0.95rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .empty-chip:hover {
+      border-color: var(--color-rule);
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .empty-reset-btn {
+    min-height: 44px;
+    padding: 0.55rem 1.15rem;
+    border-radius: var(--radius-sm);
+    border: 0;
+    background-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  :global(:root[data-theme='dark']) .empty-reset-btn {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .browser-search-controls {
+      justify-content: flex-start;
+    }
+
+    .search-field {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .filter-pill,
+    .reset-filter-btn {
+      min-height: 44px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .browser-toolbar {
+      padding: 1.1rem;
+    }
+
+    .hero-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .hero-tile {
+      padding: 0.68rem 0.35rem 0.58rem;
+    }
+
+    .hero-tile-num {
+      display: none;
+    }
+
+    .hero-tile-avatar {
+      width: 50px;
+      height: 50px;
+      margin-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sort-btn:active,
+    .filter-pill:active,
+    .reset-filter-btn:active,
+    .hero-tile:active {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const gridEl = document.querySelector<HTMLElement>('[data-hero-grid]');
+  const heroCards = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-hero-card]'));
+  const searchInput = document.querySelector<HTMLInputElement>('[data-hero-search]');
+  const laneBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-lane]'));
+  const roleBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-role]'));
+  const sortBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hero-sort]'));
+  const resetBtn = document.querySelector<HTMLButtonElement>('[data-reset-filters]');
+  const emptyStateEl = document.querySelector<HTMLElement>('[data-empty-state]');
+  const emptyResetBtn = document.querySelector<HTMLButtonElement>('[data-empty-reset]');
+  const countEl = document.querySelector<HTMLElement>('[data-hero-count]');
+
+  // Legacy URL compatibility: /hero?tab=simulasi -> /simulasi, /hero?h=slug -> /hero/slug
+  const params = new URLSearchParams(window.location.search);
+  const legacyTab = params.get('tab');
+  const legacyHero = params.get('h');
+  const validSlugs = new Set(heroCards.map((c) => c.dataset.heroCard).filter(Boolean));
+
+  if (legacyTab === 'simulasi' || legacyTab === 'draft') {
+    const dest =
+      legacyHero && validSlugs.has(legacyHero)
+        ? `/simulasi?enemy=${encodeURIComponent(legacyHero)}`
+        : '/simulasi';
+    window.location.replace(dest);
+  } else if (legacyHero && validSlugs.has(legacyHero)) {
+    const suffix = legacyTab === 'counter' ? '#counter-hero' : '';
+    window.location.replace(`/hero/${encodeURIComponent(legacyHero)}${suffix}`);
+  } else {
+    let activeLane = 'all';
+    let activeRole = 'all';
+    let activeSort: 'alpha' | 'newest' = 'alpha';
+    let searchTerm = '';
+    let countAnnounceTimer: number | undefined;
+
+    const applyFilters = (debounceCount = false) => {
+      const q = searchTerm.trim().toLowerCase();
+      let visibleCount = 0;
+
+      heroCards.forEach((card) => {
+        const text = card.dataset.heroSearchtext || '';
+        const lanes = (card.dataset.heroLanes || '').split(',');
+        const roles = (card.dataset.heroRoles || '').split(',');
+
+        const matchesQuery = !q || text.includes(q);
+        const matchesLane = activeLane === 'all' || lanes.includes(activeLane);
+        const matchesRole = activeRole === 'all' || roles.includes(activeRole);
+        const visible = matchesQuery && matchesLane && matchesRole;
+
+        card.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+
+      const hasFilter = Boolean(q) || activeLane !== 'all' || activeRole !== 'all';
+      if (resetBtn) resetBtn.hidden = !hasFilter;
+      if (emptyStateEl) emptyStateEl.hidden = visibleCount > 0;
+
+      const updateCountText = () => {
+        if (!countEl) return;
+        const parts = [`Menampilkan ${visibleCount} dari ${heroCards.length} hero`];
+        if (activeLane !== 'all') parts.push(activeLane);
+        if (activeRole !== 'all') parts.push(activeRole);
+        parts.push(activeSort === 'newest' ? 'Urut Terbaru' : 'Urut A–Z');
+        countEl.textContent = parts.join(' · ');
+      };
+
+      window.clearTimeout(countAnnounceTimer);
+      if (debounceCount) {
+        countAnnounceTimer = window.setTimeout(updateCountText, 220);
+      } else {
+        updateCountText();
+      }
+    };
+
+    const applySort = (mode: 'alpha' | 'newest') => {
+      activeSort = mode;
+      sortBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.heroSort === mode ? 'true' : 'false');
+      });
+
+      if (gridEl) {
+        const sorted = [...heroCards].sort((a, b) => {
+          if (mode === 'newest') {
+            return Number(b.dataset.heroId || 0) - Number(a.dataset.heroId || 0);
+          }
+          return (a.dataset.heroName || '').localeCompare(b.dataset.heroName || '', 'id');
+        });
+        sorted.forEach((card) => gridEl.append(card));
+      }
+
+      applyFilters();
+    };
+
+    const resetAllFilters = () => {
+      activeLane = 'all';
+      activeRole = 'all';
+      searchTerm = '';
+      if (searchInput) searchInput.value = '';
+      laneBtns.forEach((btn) =>
+        btn.setAttribute('aria-pressed', btn.dataset.filterLane === 'all' ? 'true' : 'false')
+      );
+      roleBtns.forEach((btn) =>
+        btn.setAttribute('aria-pressed', btn.dataset.filterRole === 'all' ? 'true' : 'false')
+      );
+      applyFilters();
+    };
+
+    searchInput?.addEventListener('input', () => {
+      searchTerm = searchInput.value;
+      applyFilters(true);
+    });
+
+    searchInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && searchInput.value) {
+        e.preventDefault();
+        searchInput.value = '';
+        searchTerm = '';
+        applyFilters(false);
+      }
+    });
+
+    laneBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.filterLane || 'all';
+        activeLane = activeLane === val && val !== 'all' ? 'all' : val;
+        laneBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.filterLane === activeLane ? 'true' : 'false')
+        );
+        applyFilters();
+      });
+    });
+
+    roleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.filterRole || 'all';
+        activeRole = activeRole === val && val !== 'all' ? 'all' : val;
+        roleBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.filterRole === activeRole ? 'true' : 'false')
+        );
+        applyFilters();
+      });
+    });
+
+    sortBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.heroSort === 'newest' ? 'newest' : 'alpha';
+        applySort(mode);
+      });
+    });
+
+    resetBtn?.addEventListener('click', resetAllFilters);
+    emptyResetBtn?.addEventListener('click', resetAllFilters);
+
+    // Optional query pre-filter (?q=...&lane=...&role=...)
+    const qParam = params.get('q');
+    const laneParam = params.get('lane');
+    const roleParam = params.get('role');
+    if (qParam && searchInput) {
+      searchInput.value = qParam;
+      searchTerm = qParam;
+    }
+    if (laneParam && laneBtns.some((b) => b.dataset.filterLane === laneParam)) {
+      activeLane = laneParam;
+      laneBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.filterLane === activeLane ? 'true' : 'false')
+      );
+    }
+    if (roleParam && roleBtns.some((b) => b.dataset.filterRole === roleParam)) {
+      activeRole = roleParam;
+      roleBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.filterRole === activeRole ? 'true' : 'false')
+      );
+    }
+    if (qParam || laneParam || roleParam) {
+      applyFilters(false);
+    }
+  }
+</script>

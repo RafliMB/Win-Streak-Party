@@ -1,127 +1,1198 @@
 ---
-import { communityInfo } from '../data/community';
+import { getCollection } from 'astro:content';
+import {
+  activeRoles,
+  communityEvents,
+  communityLeaders,
+  communityMembers,
+  weeklySchedule,
+} from '../data/community';
+import RoleIcon from './RoleIcon.astro';
 import Picture from './Picture.astro';
+
+const featuredEvent = communityEvents.find((ev) => ev.featured) ?? communityEvents[0];
+const previewLeaders = communityLeaders.slice(0, 3);
+const recentPosts = (await getCollection('kegiatan'))
+  .sort((a, b) => b.data.date.localeCompare(a.data.date))
+  .slice(0, 2);
+
+const shortRecapTitle = (id: string, title: string) => {
+  if (id.includes('road-to-rank-immortal')) return 'Panduan Event Road to Rank Immortal (S43)';
+  if (id.includes('rekap-mabar')) return 'Rekap Mabar 5-Stack Awal Musim';
+  if (id.includes('internal-scrim')) return 'Panduan Custom Room Draft Pick';
+  return title;
+};
+
+const shortRecapDate = (iso: string) =>
+  new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(iso));
+
+const shortTime = (time: string) => {
+  const start = time.split('–')[0]?.trim() ?? time;
+  return `${start} WIB`;
+};
+
+const shortActivity = (activity: string) => {
+  if (activity.includes('Push Rank')) return 'Push Rank 5-Stack';
+  if (activity.includes('Custom Room')) return 'Custom Room & Draft';
+  if (activity.includes('Event S43')) return 'Push Bintang Event S43';
+  if (activity.includes('Mabar Santai')) return 'Mabar Santai & Classic';
+  return activity;
+};
+
+const shortMode = (modeLabel: string) => {
+  if (modeLabel.includes('Discord')) return 'Online Discord';
+  if (modeLabel.includes('Event')) return 'Event Internal';
+  return modeLabel;
+};
+
+const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = {
+  'EXP Laner': {
+    focus: 'Prioritas lane offlane untuk push rank 5-stack, custom room draft, dan sesi kejar bintang Event S43.',
+    sessions: ['selasa', 'kamis', 'sabtu'],
+  },
+  Jungler: {
+    focus: 'Pengendali Retribution & tempo objektif di lobi push rank Selasa, custom room Kamis, dan Push Bintang S43.',
+    sessions: ['selasa', 'kamis', 'sabtu'],
+  },
+  'Mid Laner': {
+    focus: 'Rotasi cepat & clear wave bersama Roamer di seluruh lobi push rank 5-stack dan event internal.',
+    sessions: ['selasa', 'kamis', 'sabtu'],
+  },
+  'Gold Laner': {
+    focus: 'Late-game carry dengan perlindungan 5-stack penuh tanpa rebutan lane.',
+    sessions: ['selasa', 'kamis', 'sabtu', 'minggu'],
+  },
+  Roamer: {
+    focus: 'Shotcaller & pembuka map untuk lobi push rank, custom room draft, push bintang S43, hingga mabar santai.',
+    sessions: ['selasa', 'kamis', 'sabtu', 'minggu'],
+  },
+};
 ---
 
-<section class="hero" id="beranda" aria-labelledby="hero-title">
-  <div class="wrap hero-grid">
-    <div class="hero-copy hero-enter">
-      <h1 id="hero-title" class="hero-title">{communityInfo.heroHeading}</h1>
-      <p class="hero-lead">{communityInfo.heroLead}</p>
+<section class="matchday-hub" aria-label="Portal Matchday Win Streak Party">
+  <div class="broadsheet-shell">
+    <div class="broadsheet-frame">
+      <!-- 1. Tiga bagian tiket event matchday perforasi -->
+      <article class="ticket-band" aria-labelledby="hero-event-title">
+        <div class="match-ticket">
+          <div class="ticket-stub-left">
+            <span class="ticket-status-badge">{featuredEvent.status.toUpperCase()}</span>
+            <h1 id="hero-event-title" class="ticket-title">
+              <span class="ticket-title-main">ROAD TO RANK</span>
+              <span class="ticket-title-accent">IMMORTAL (S43)</span>
+            </h1>
+            <p class="ticket-subtitle">Capai Bintang 100 &amp; 200 · Hadiah WDP</p>
+            <a class="ticket-cta" href={`/event#${featuredEvent.id}`}>
+              <span>BUKA INFO EVENT</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
 
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#gabung">Gabung Komunitas</a>
-        <a class="btn btn-secondary" href="#jadwal">Lihat Jadwal Mabar</a>
+          <div class="ticket-stub-center">
+            <a
+              class={`ticket-photo-wrap${featuredEvent.isEmblem ? ' is-emblem' : ''}`}
+              href={`/event#${featuredEvent.id}`}
+              aria-label={`Lihat detail dan syarat ${featuredEvent.title}`}
+            >
+              {featuredEvent.isEmblem ? (
+                <picture class="emblem-picture">
+                  <source type="image/webp" srcset="/images/events/mythical-immortal-rank.webp" />
+                  <img
+                    src={featuredEvent.image}
+                    alt={featuredEvent.imageAlt}
+                    width="468"
+                    height="468"
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                </picture>
+              ) : (
+                <Picture
+                  src={featuredEvent.image}
+                  alt={featuredEvent.imageAlt}
+                  sizes="(max-width: 960px) 92vw, 480px"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                  objectPosition="center 26%"
+                />
+              )}
+            </a>
+          </div>
+
+          <div class="ticket-stub-right" aria-label="Ringkasan informasi event">
+            <dl class="ticket-specs">
+              <div class="ticket-spec-row">
+                <dt>PERIODE EVENT (2 BULAN)</dt>
+                <dd>15 DES 2026 – 15 FEB 2027</dd>
+              </div>
+              <div class="ticket-spec-row">
+                <dt>HADIAH REWARD</dt>
+                <dd>BINTANG 100 (1 WDP) · 200 (+1 WDP)</dd>
+              </div>
+              <div class="ticket-spec-row">
+                <dt>SYARAT IGN</dt>
+                <dd>WAJIB MARGA (... BERBAHAYA.)</dd>
+              </div>
+              <div class="ticket-spec-row">
+                <dt>CARA KLAIM</dt>
+                <dd>ANGGOTA WSP ID · SS &amp; TAG ADMIN</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. Jadwal Mabar Mingguan + 5 Tab Lane Interaktif + Strip 4 Kolom -->
+      <div class="fixture-section" id="jadwal">
+        <div class="fixture-header">
+          <h2 class="fixture-heading">JADWAL MABAR MINGGUAN</h2>
+
+          <div class="lane-tabs" role="group" aria-label="Sorot jadwal berdasarkan role lane Mobile Legends">
+            {activeRoles.map((role) => (
+              <button
+                type="button"
+                class="lane-pill"
+                data-lane-filter={role}
+                data-lane-sessions={roleScheduleMeta[role]?.sessions.join(',') ?? ''}
+                data-lane-focus={roleScheduleMeta[role]?.focus ?? ''}
+                aria-pressed="false"
+              >
+                <span class="lane-pill-icon" aria-hidden="true">
+                  <RoleIcon role={role} size={14} />
+                </span>
+                <span>{role}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <p class="lane-filter-note" hidden data-lane-note aria-live="polite"></p>
+
+        <ol class="fixture-grid" aria-label="Empat sesi mingguan rutin Win Streak Party">
+          {weeklySchedule.map((slot, index) => (
+            <li class="fixture-cell" data-schedule-id={slot.id}>
+              <span class="fixture-num" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div class="fixture-body">
+                <p class="fixture-time">
+                  {slot.day.toUpperCase()} · {shortTime(slot.time)}
+                </p>
+                <h3 class="fixture-title">{shortActivity(slot.activity)}</h3>
+                <span class={`fixture-mode${slot.mode === 'special' ? ' is-special' : ''}`}>
+                  {shortMode(slot.modeLabel)}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
+  </div>
 
-    <div class="hero-media hero-enter-delay">
-      <div class="hero-frame">
-        <Picture
-          src="/images/activities/hero-mabar.jpg"
-          alt="Anggota Win Streak Party bermain game mobile bersama di meja kafe sambil berdiskusi dan tertawa"
-          sizes="(max-width: 960px) 100vw, 54vw"
-          loading="eager"
-          fetchpriority="high"
-          objectPosition="center 35%"
-        />
+  <!-- 3. Pita bawah stadium-pine penuh: Pengurus Komunitas & Rekap Terbaru -->
+  <div class="club-strip" aria-labelledby="club-strip-title">
+    <div class="wrap club-strip-inner">
+      <div class="club-strip-leaders">
+        <div class="club-col-head">
+          <h2 id="club-strip-title" class="club-strip-heading heading-gold">
+            PENGURUS KOMUNITAS
+          </h2>
+          <a class="club-col-link" href="#petinggi">Lihat semua ({communityMembers.length}) →</a>
+        </div>
+
+        <ol class="leader-preview-list">
+          {previewLeaders.map((leader, idx) => (
+            <li class="leader-preview-row">
+              <a class="leader-preview-link" href="#petinggi">
+                <span class="leader-num">{String(idx + 1).padStart(2, '0')}</span>
+                <strong class="leader-name">
+                  {leader.name} · {leader.nickname}
+                </strong>
+                <span class="leader-meta">
+                  {leader.title} · {leader.roles.join(' / ')}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
       </div>
+
+      <div class="club-strip-recaps-col" aria-labelledby="club-recaps-title">
+        <div class="club-col-head">
+          <h2 id="club-recaps-title" class="club-strip-heading heading-ivory">
+            REKAP TERBARU
+          </h2>
+          <a class="club-col-link" href="/kegiatan">Semua rekap →</a>
+        </div>
+
+        <div class={`club-strip-recaps${recentPosts.length === 1 ? ' is-single' : ''}`}>
+          {recentPosts.map((post) => (
+            <a class="recap-quick-card" href={`/kegiatan/${post.id}`}>
+              <span class="recap-quick-meta">
+                <span class="recap-quick-cat">{post.data.category}</span>
+                <time class="recap-quick-date" datetime={post.data.date}>
+                  {shortRecapDate(post.data.date)}
+                </time>
+              </span>
+              <span class="recap-quick-foot">
+                <span class="recap-quick-title">
+                  {recentPosts.length === 1 ? post.data.title : shortRecapTitle(post.id, post.data.title)}
+                </span>
+                <span class="recap-quick-arrow" aria-hidden="true">→</span>
+              </span>
+              {recentPosts.length === 1 && (
+                <span class="recap-quick-summary">{post.data.summary}</span>
+              )}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="matchday-disclaimer-bar">
+    <div class="wrap">
+      <p class="matchday-disclaimer">
+        Catatan: Jadwal mabar mingguan dan tautan Discord (<code>discord.gg/winstreakparty</code>) di papan ini masih berupa data contoh — untuk info event resmi <strong>Road to Rank Immortal (S43)</strong> &amp; konfirmasi lobi aktif, cek grup WhatsApp resmi.
+      </p>
     </div>
   </div>
 </section>
 
 <style>
-  .hero {
-    display: flex;
-    align-items: center;
-    min-height: calc(100svh - var(--header-h));
-    padding-block: clamp(2.5rem, 4.8vw, 4rem);
-    border-bottom: 1px solid var(--color-border);
+  .matchday-hub {
+    background-color: var(--color-canvas);
   }
 
-  .hero-grid {
+  .broadsheet-shell {
+    width: 100%;
+    max-width: calc(var(--container-max) + var(--gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .broadsheet-frame {
+    border-inline: 1.5px solid var(--color-rule);
+    background-color: var(--color-canvas);
+  }
+
+  /* 1. Ticket Band */
+  .ticket-band {
+    padding: 26px 16px 26px;
+    border-bottom: 1.5px solid var(--color-rule);
+  }
+
+  .match-ticket {
     display: grid;
-    grid-template-columns: minmax(0, 5.5fr) minmax(0, 6.5fr);
-    align-items: center;
-    gap: clamp(2rem, 4vw, 3.75rem);
-  }
-
-  .hero-copy {
-    display: grid;
-    gap: 1.45rem;
-    align-content: center;
-    min-width: 0;
-  }
-
-  .hero-title {
-    font-size: var(--text-h1);
-    font-weight: 800;
-    line-height: 1.03;
-    letter-spacing: -0.032em;
-    color: var(--color-heading);
-  }
-
-  .hero-lead {
-    font-size: var(--text-lg);
-    line-height: 1.6;
-    color: var(--color-ink-muted);
-    max-width: 44ch;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.85rem;
-    padding-top: 0.35rem;
-  }
-
-  .hero-media {
-    min-width: 0;
-  }
-
-  .hero-frame {
-    position: relative;
-    overflow: hidden;
+    grid-template-columns: minmax(0, 390fr) minmax(0, 480fr) minmax(0, 330fr);
+    min-height: 296px;
     border-radius: var(--radius-lg);
-    background-color: var(--brand-indigo);
-    box-shadow: var(--shadow-lift);
-    aspect-ratio: 3 / 2;
+    overflow: visible;
+    position: relative;
   }
 
-  .hero-frame::after {
+  .ticket-stub-left {
+    position: relative;
+    background-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+    border: 1.5px solid var(--color-rule);
+    border-right: 0;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .ticket-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 13px;
+    border-radius: var(--radius-pill);
+    background-color: var(--vermilion-live);
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+
+  .ticket-title {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-display);
+    font-size: clamp(2.85rem, 4.1vw, 3.65rem);
+    font-weight: 400;
+    line-height: 0.92;
+    letter-spacing: 0.02em;
+    margin-top: 16px;
+    color: var(--color-ink-on-dark);
+  }
+
+  .ticket-title-main {
+    color: var(--color-ink-on-dark);
+  }
+
+  .ticket-title-accent {
+    color: var(--gold-flood);
+  }
+
+  .ticket-subtitle {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.38;
+    color: var(--color-ink-on-dark-muted);
+    margin-top: 10px;
+  }
+
+  .ticket-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    margin-top: 20px;
+    padding: 0.6rem 1.25rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .ticket-cta:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ticket-cta:hover {
+      background-color: var(--gold-hover);
+    }
+  }
+
+  /* Center Perforated Photo Stub */
+  .ticket-stub-center {
+    position: relative;
+    background-color: var(--color-ticket-center);
+    border-top: 1.5px solid var(--color-rule);
+    border-bottom: 1.5px solid var(--color-rule);
+    border-left: 1.5px dashed var(--color-rule);
+    border-right: 1.5px dashed var(--color-rule);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Semicircular ticket tear notches at top & bottom of both dashed seams */
+  .ticket-stub-center::before,
+  .ticket-stub-center::after,
+  .ticket-stub-right::before,
+  .ticket-stub-right::after {
     content: '';
     position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: 6px;
-    background-color: var(--brand-gold);
+    width: 24px;
+    height: 12px;
+    background-color: var(--color-canvas);
+    border: 1.5px solid var(--color-rule);
+    z-index: 3;
     pointer-events: none;
   }
 
-  @media (max-width: 960px) {
-    .hero {
-      min-height: auto;
-      display: block;
-    }
+  .ticket-stub-center::before {
+    top: -1.5px;
+    left: -13px;
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+  }
 
-    .hero-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2rem;
-    }
+  .ticket-stub-center::after {
+    bottom: -1.5px;
+    left: -13px;
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+  }
 
-    .hero-lead {
-      max-width: 58ch;
+  .ticket-stub-right::before {
+    top: -1.5px;
+    left: -13px;
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+  }
+
+  .ticket-stub-right::after {
+    bottom: -1.5px;
+    left: -13px;
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .ticket-photo-wrap {
+    display: block;
+    width: 100%;
+    height: 256px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--pine-deep);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .ticket-photo-wrap.is-emblem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 24px;
+    background: radial-gradient(
+      circle at 50% 48%,
+      rgba(251, 176, 59, 0.22) 0%,
+      rgba(29, 53, 43, 0.94) 46%,
+      #0c1713 100%
+    );
+    border: 1px solid rgba(251, 176, 59, 0.28);
+  }
+
+  .emblem-picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ticket-photo-wrap.is-emblem img {
+    width: auto;
+    height: 100%;
+    max-height: 214px;
+    max-width: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.55));
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ticket-photo-wrap:hover :global(img) {
+      transform: scale(1.035);
     }
   }
 
-  @media (max-width: 540px) {
-    .hero-actions {
-      display: grid;
+  .ticket-photo-wrap :global(img) {
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  /* Right Warm-Gold Spec Stub */
+  .ticket-stub-right {
+    position: relative;
+    background-color: var(--color-ticket-stub-gold);
+    color: var(--color-ticket-stub-gold-ink);
+    border: 1.5px solid var(--color-rule);
+    border-left: 0;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+  }
+
+  .ticket-specs {
+    margin: 0;
+    width: 100%;
+    display: grid;
+  }
+
+  .ticket-spec-row {
+    display: grid;
+    gap: 3px;
+    padding-block: 12px;
+    border-bottom: 1px solid rgba(19, 36, 30, 0.16);
+  }
+
+  .ticket-spec-row:first-child {
+    padding-top: 0;
+  }
+
+  .ticket-spec-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .ticket-spec-row dt {
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: rgba(19, 36, 30, 0.72);
+    line-height: 1.2;
+  }
+
+  .ticket-spec-row dd {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ticket-stub-gold-ink);
+  }
+
+  /* 2. Weekly Fixture Bar + 4-Col Strip */
+  .fixture-section {
+    display: grid;
+  }
+
+  .fixture-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    min-height: 60px;
+    padding: 12px 16px;
+    border-bottom: 1.5px solid var(--color-rule);
+  }
+
+  .fixture-heading {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    color: var(--color-heading);
+  }
+
+  .lane-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .lane-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 34px;
+    padding: 0.28rem 0.65rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .lane-pill:active {
+    transform: scale(0.97);
+  }
+
+  .lane-pill-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-ink-subtle);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lane-pill:hover:not([aria-pressed='true']) {
+      border-color: var(--color-rule);
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .lane-pill[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+  }
+
+  .lane-pill[aria-pressed='true'] .lane-pill-icon {
+    color: var(--gold-flood);
+  }
+
+  :global(:root[data-theme='dark']) .lane-pill[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  :global(:root[data-theme='dark']) .lane-pill[aria-pressed='true'] .lane-pill-icon {
+    color: var(--pine-deep);
+  }
+
+  .lane-filter-note {
+    margin: 0;
+    max-width: none;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .lane-filter-note[hidden] {
+    display: none;
+  }
+
+  .fixture-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .fixture-cell {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    min-height: 104px;
+    padding: 18px 16px 16px;
+    border-right: 1.5px solid var(--color-rule);
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .fixture-cell:last-child {
+    border-right: 0;
+  }
+
+  .fixture-cell.is-highlighted {
+    background-color: var(--color-surface);
+    box-shadow: inset 0 3px 0 var(--gold-flood);
+  }
+
+  .fixture-cell.is-dimmed {
+    opacity: 0.45;
+  }
+
+  .fixture-num {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-xs);
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  :global(:root[data-theme='dark']) .fixture-num {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .fixture-body {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .fixture-time {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-subtle);
+    line-height: 1.2;
+  }
+
+  .fixture-title {
+    font-family: var(--font-body);
+    font-size: 0.96rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    color: var(--color-heading);
+  }
+
+  .fixture-mode {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    margin-top: 5px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-tag-online-bg);
+    color: var(--color-tag-online-text);
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .fixture-mode.is-special {
+    background-color: var(--color-tag-offline-bg);
+    color: var(--color-tag-offline-text);
+    border-color: var(--color-rule);
+  }
+
+  /* 3. Club Strip: Pengurus Komunitas & Rekap Terbaru */
+  .club-strip {
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    border-top: 1.5px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-border-dark);
+    padding-block: 28px 30px;
+  }
+
+  .club-strip-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5.2fr) minmax(0, 6.8fr);
+    gap: 1.5rem 2.25rem;
+    align-items: stretch;
+  }
+
+  .club-strip-leaders,
+  .club-strip-recaps-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .club-strip-recaps-col {
+    padding-left: 2.25rem;
+    border-left: 1px solid var(--color-border-dark);
+  }
+
+  .club-col-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .club-strip-heading {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    line-height: 1;
+    letter-spacing: 0.03em;
+  }
+
+  .heading-gold {
+    color: var(--gold-flood);
+  }
+
+  .heading-ivory {
+    color: var(--color-ink-on-dark);
+  }
+
+  .club-col-link {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-ink-on-dark-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .club-col-link:hover {
+      color: var(--gold-flood);
+    }
+  }
+
+  .leader-preview-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    border-top: 1px solid var(--color-border-dark);
+  }
+
+  .leader-preview-row {
+    display: flex;
+    border-bottom: 1px solid var(--color-border-dark);
+  }
+
+  .leader-preview-row:last-child {
+    border-bottom: 0;
+  }
+
+  .leader-preview-link {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.25rem 0.65rem;
+    padding-block: 0.58rem;
+    text-decoration: none;
+    font-size: 0.84rem;
+    line-height: 1.3;
+    color: var(--color-ink-on-dark-muted);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .leader-num {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-flood);
+  }
+
+  .leader-name {
+    font-weight: 700;
+    color: var(--color-ink-on-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .leader-meta {
+    font-size: 0.78rem;
+    color: var(--color-ink-on-dark-muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .leader-preview-link:hover,
+    .leader-preview-link:hover .leader-name {
+      color: var(--gold-flood);
+    }
+  }
+
+  .club-strip-recaps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .club-strip-recaps.is-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .recap-quick-summary {
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--color-ink-on-dark-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .recap-quick-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.95rem 1.1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-band-elevated);
+    color: var(--color-ink-on-dark);
+    text-decoration: none;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .recap-quick-card:active {
+    transform: scale(0.98);
+  }
+
+  .recap-quick-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .recap-quick-cat {
+    color: var(--gold-flood);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .recap-quick-date {
+    color: var(--color-ink-on-dark-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .recap-quick-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-ink-on-dark);
+  }
+
+  .recap-quick-arrow {
+    color: var(--gold-flood);
+    flex-shrink: 0;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .matchday-disclaimer-bar {
+    background-color: var(--color-surface);
+    border-bottom: 1.5px solid var(--color-rule);
+    padding-block: 0.65rem;
+  }
+
+  .matchday-disclaimer {
+    margin: 0;
+    max-width: none;
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    color: var(--color-ink-subtle);
+  }
+
+  .matchday-disclaimer code {
+    font-family: var(--font-body);
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .recap-quick-card:hover {
+      border-color: var(--gold-flood);
+      background-color: rgba(251, 176, 59, 0.08);
+    }
+
+    .recap-quick-card:hover .recap-quick-arrow {
+      transform: translateX(3px);
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 1120px) {
+    .fixture-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fixture-cell:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .fixture-cell:nth-child(-n + 2) {
+      border-bottom: 1.5px solid var(--color-rule);
+    }
+  }
+
+  @media (max-width: 960px) {
+    .match-ticket {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .hero-actions .btn {
+    .ticket-stub-left {
+      border-right: 1.5px solid var(--color-rule);
+      border-bottom: 0;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding: 24px 22px;
+    }
+
+    .ticket-stub-center {
+      border-inline: 1.5px solid var(--color-rule);
+      border-top: 1.5px dashed var(--color-rule);
+      border-bottom: 1.5px dashed var(--color-rule);
+      padding: 18px 16px;
+    }
+
+    /* Pertahankan coakan perforasi tiket di tepi kiri & kanan pada lipatan horizontal mobile */
+    .ticket-stub-center::before,
+    .ticket-stub-center::after,
+    .ticket-stub-right::before,
+    .ticket-stub-right::after {
+      width: 12px;
+      height: 24px;
+      top: -13px;
+      bottom: auto;
+    }
+
+    .ticket-stub-center::before,
+    .ticket-stub-right::before {
+      left: -1.5px;
+      right: auto;
+      border-top: 1.5px solid var(--color-rule);
+      border-bottom: 1.5px solid var(--color-rule);
+      border-right: 1.5px solid var(--color-rule);
+      border-left: 0;
+      border-radius: 0 12px 12px 0;
+    }
+
+    .ticket-stub-center::after,
+    .ticket-stub-right::after {
+      right: -1.5px;
+      left: auto;
+      border-top: 1.5px solid var(--color-rule);
+      border-bottom: 1.5px solid var(--color-rule);
+      border-left: 1.5px solid var(--color-rule);
+      border-right: 0;
+      border-radius: 12px 0 0 12px;
+    }
+
+    .ticket-photo-wrap {
+      height: auto;
+      aspect-ratio: 16 / 10;
+    }
+
+    .ticket-stub-right {
+      border-left: 1.5px solid var(--color-rule);
+      border-top: 0;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      padding: 18px 22px;
+    }
+
+    .lane-pill {
+      min-height: 42px;
+      padding: 0.38rem 0.8rem;
+    }
+
+    .club-strip-inner {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 1.75rem;
+    }
+
+    .club-strip-recaps-col {
+      padding-left: 0;
+      padding-top: 1.5rem;
+      border-left: 0;
+      border-top: 1px solid var(--color-border-dark);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .leader-preview-link {
+      grid-template-columns: 24px minmax(0, 1fr);
+    }
+
+    .leader-meta {
+      grid-column: 2;
+      text-align: left;
+    }
+    .broadsheet-frame {
+      border-inline: 0;
+    }
+
+    .ticket-band {
+      padding: 18px 0 22px;
+    }
+
+    .fixture-header {
+      padding: 14px 0;
+    }
+
+    .fixture-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fixture-cell {
+      border-right: 0;
+      border-bottom: 1.5px solid var(--color-rule);
+      padding: 14px 0;
+    }
+
+    .fixture-cell:last-child {
+      border-bottom: 0;
+    }
+
+    .club-strip-recaps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ticket-cta {
       width: 100%;
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticket-cta:active,
+    .lane-pill:active,
+    .recap-quick-card:active,
+    .recap-quick-card:hover .recap-quick-arrow {
+      transform: none;
+    }
+  }
 </style>
+
+<script>
+  const laneBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lane-filter]'));
+  const scheduleCells = Array.from(document.querySelectorAll<HTMLElement>('[data-schedule-id]'));
+  const noteEl = document.querySelector<HTMLElement>('[data-lane-note]');
+
+  let activeLane: string | null = null;
+
+  const updateLaneFilter = (lane: string | null) => {
+    activeLane = activeLane === lane ? null : lane;
+
+    laneBtns.forEach((btn) => {
+      const selected = activeLane !== null && btn.dataset.laneFilter === activeLane;
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+
+    const activeBtn = laneBtns.find((b) => b.dataset.laneFilter === activeLane);
+    const matchingIds = new Set((activeBtn?.dataset.laneSessions || '').split(',').filter(Boolean));
+
+    scheduleCells.forEach((cell) => {
+      const id = cell.dataset.scheduleId || '';
+      if (!activeLane) {
+        cell.classList.remove('is-highlighted', 'is-dimmed');
+      } else if (matchingIds.has(id)) {
+        cell.classList.add('is-highlighted');
+        cell.classList.remove('is-dimmed');
+      } else {
+        cell.classList.remove('is-highlighted');
+        cell.classList.add('is-dimmed');
+      }
+    });
+
+    if (noteEl) {
+      if (activeLane && activeBtn?.dataset.laneFocus) {
+        noteEl.textContent = `${activeLane}: ${activeBtn.dataset.laneFocus}`;
+        noteEl.hidden = false;
+      } else {
+        noteEl.textContent = '';
+        noteEl.hidden = true;
+      }
+    }
+  };
+
+  laneBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      updateLaneFilter(btn.dataset.laneFilter || null);
+    });
+  });
+</script>

@@ -1,0 +1,3265 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { communityInfo } from '../../data/community';
+import {
+  heroBySlug,
+  heroCounterProfiles,
+  heroDetailProfiles,
+  mlbbCounterItems,
+  mlbbHeroes,
+  type MlbbHero,
+} from '../../data/heroes';
+import {
+  getEmblemIcon,
+  getHeroSplashArt,
+  getItemIcon,
+  getSpellIcon,
+  getTalentIcon,
+  type HeroSkill,
+} from '../../data/mlbb-assets';
+
+export function getStaticPaths() {
+  const skillsPath = path.resolve(process.cwd(), 'public/data/hero-skills.json');
+  const allSkillsMap = JSON.parse(fs.readFileSync(skillsPath, 'utf-8')) as Record<string, HeroSkill[]>;
+  const sortedHeroes = [...mlbbHeroes].sort((a, b) => a.name.localeCompare(b.name, 'id'));
+
+  return sortedHeroes.map((hero, idx) => {
+    const prevHero = sortedHeroes[(idx - 1 + sortedHeroes.length) % sortedHeroes.length];
+    const nextHero = sortedHeroes[(idx + 1) % sortedHeroes.length];
+
+    return {
+      params: { slug: hero.slug },
+      props: {
+        hero,
+        skills: allSkillsMap[hero.slug] ?? [],
+        prevHero,
+        nextHero,
+        totalHeroes: sortedHeroes.length,
+      },
+    };
+  });
+}
+
+interface Props {
+  hero: MlbbHero;
+  skills: HeroSkill[];
+  prevHero: MlbbHero;
+  nextHero: MlbbHero;
+  totalHeroes: number;
+}
+
+const { hero, skills, prevHero, nextHero, totalHeroes } = Astro.props;
+
+const siteOrigin = (Astro.site ?? new URL('https://winstreakparty.my.id')).toString().replace(/\/$/, '');
+const detail = heroDetailProfiles[hero.slug];
+const counter = heroCounterProfiles[hero.slug];
+const splashArt = getHeroSplashArt(hero.slug);
+
+const counterHeroes = counter.counteredBy
+  .map((slug) => heroBySlug.get(slug))
+  .filter((h): h is NonNullable<typeof h> => Boolean(h));
+const strongHeroes = counter.strongAgainst
+  .map((slug) => heroBySlug.get(slug))
+  .filter((h): h is NonNullable<typeof h> => Boolean(h));
+const counterItems = counter.counterItems
+  .map((id) => mlbbCounterItems[id])
+  .filter((it): it is NonNullable<typeof it> => Boolean(it));
+
+const calcStatAt = (pair: [number, number], level: number, decimals = 0): string => {
+  const val = pair[0] + ((pair[1] - pair[0]) * (level - 1)) / 14;
+  return decimals === 0 ? String(Math.round(val)) : val.toFixed(decimals);
+};
+
+const calcGrowthLabel = (pair: [number, number], decimals = 0): string => {
+  const step = (pair[1] - pair[0]) / 14;
+  if (Math.abs(step) < 0.0005) return 'Tetap';
+  return decimals === 0 ? `+${step.toFixed(1)}/lv` : `+${step.toFixed(decimals)}/lv`;
+};
+
+const ls = hero.levelStats;
+const levelRows = Array.from({ length: 15 }, (_, idx) => {
+  const lv = idx + 1;
+  return {
+    lv,
+    hp: calcStatAt(ls.hp, lv, 0),
+    hpRegen: calcStatAt(ls.hpRegen, lv, 1),
+    attack: calcStatAt(ls.attack, lv, 0),
+    physDef: calcStatAt(ls.physDef, lv, 0),
+    magicDef: calcStatAt(ls.magicDef, lv, 0),
+    atkSpd: calcStatAt(ls.atkSpd, lv, 2),
+    mana: ls.mana ? calcStatAt(ls.mana, lv, 0) : '—',
+  };
+});
+
+const resourceCell = ls.mana
+  ? {
+      label: hero.resource,
+      value: calcStatAt(ls.mana, 1, 0),
+      growth: calcGrowthLabel(ls.mana, 0),
+    }
+  : ls.manaRegen
+    ? {
+        label: `Regen ${hero.resource}`,
+        value: `${calcStatAt(ls.manaRegen, 1, 1)}/dtk`,
+        growth: calcGrowthLabel(ls.manaRegen, 1),
+      }
+    : {
+        label: 'Jarak Serang',
+        value: ls.range ? `${ls.range}` : 'Melee',
+        growth: 'Dasar',
+      };
+
+const moveSub = ls.range && (ls.mana || ls.manaRegen) ? `Jarak ${ls.range}` : 'Tetap';
+
+const parseEmblemSpec = (raw: string) => {
+  const [embPart, talentsPart = ''] = raw.split('·');
+  const emblem = embPart.trim();
+  const talents = talentsPart
+    .split('/')
+    .map((t) => t.trim())
+    .filter(Boolean);
+  return { emblem, talents };
+};
+
+const emblemSpec = parseEmblemSpec(detail.emblem);
+
+const clientPayload = {
+  hero: {
+    slug: hero.slug,
+    name: hero.name,
+    lanes: hero.lanes,
+    resource: hero.resource,
+    levelStats: hero.levelStats,
+  },
+  detail: {
+    build: detail.build,
+    emblem: detail.emblem,
+    spell: detail.spell,
+  },
+  counterNames: counterHeroes.map((h) => h.name),
+  counterItemNames: counterItems.map((it) => it.name),
+  firstTip: counter.tips[0] ?? '',
+  skills: skills.map((s) => ({
+    cooldown: s.cooldown,
+    cost: s.cost,
+    scaling: s.scaling,
+  })),
+  domain: communityInfo.domain,
+};
+
+const pageTitle = `${hero.name} (${hero.title}) — Profil, Skill, Build & Counter MLBB | Win Streak Party`;
+const pageDesc = `Panduan lengkap ${hero.name} (${hero.lanes.join(' / ')} · ${hero.roles.join(' / ')}) di Mobile Legends: story, statistik Lv. 1–15, rincian skill & pasif per level, build 6 item, emblem, serta counter hero terbaik.`;
+
+const heroPageSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${siteOrigin}/` },
+      { '@type': 'ListItem', position: 2, name: 'Hero', item: `${siteOrigin}/hero` },
+      { '@type': 'ListItem', position: 3, name: hero.name, item: `${siteOrigin}/hero/${hero.slug}` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `${hero.name} — ${hero.title}`,
+    description: pageDesc,
+    image: `${siteOrigin}${splashArt}`,
+    inLanguage: 'id-ID',
+    url: `${siteOrigin}/hero/${hero.slug}`,
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDesc}
+  ogImage={splashArt}
+  ogImageAlt={`Full art ${hero.name} (${hero.title})`}
+  jsonLd={heroPageSchemas}
+>
+  <Header />
+
+  <main id="konten-utama">
+    <section class="page-head">
+      <div class="wrap page-top-bar">
+        <nav class="breadcrumb" aria-label="Jejak halaman">
+          <a href="/">Beranda</a>
+          <span aria-hidden="true">/</span>
+          <a href="/hero">Hero</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" translate="no">{hero.name}</span>
+        </nav>
+
+        <div class="page-top-links">
+          <a href="/hero" class="head-nav-link">
+            ← Daftar {totalHeroes} Hero
+          </a>
+          <a href={`/simulasi?enemy=${hero.slug}`} class="head-nav-link is-accent">
+            Simulasi Counter 5v5 →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Papan Detail Lengkap Hero: Split Showcase + Profil, Skill, Build & Counter dalam Satu Halaman -->
+    <section class="hero-stage" id="hero-stage" aria-labelledby="active-hero-name">
+      <div class="wrap stage-stack">
+        <!-- 1. Split Hero Showcase (100% bebas label di atas gambar & tanpa efek zoom hover) -->
+        <div class="hero-showcase">
+          <div class="dossier-stub">
+            <div class="dossier-top-badges">
+              <span class="dossier-num">#{String(hero.id).padStart(3, '0')}</span>
+              <span class="dossier-pill">{hero.damageType}</span>
+              <span class="dossier-pill">{hero.attackType}</span>
+              <span class="dossier-pill">{hero.resource}</span>
+            </div>
+
+            <div class="dossier-identity">
+              <img
+                class="dossier-avatar"
+                src={hero.icon}
+                alt=""
+                width="68"
+                height="68"
+                decoding="async"
+                aria-hidden="true"
+              />
+              <div class="dossier-title-group">
+                <p class="dossier-kicker">PROFIL HERO</p>
+                <h1 id="active-hero-name" class="dossier-name" translate="no">
+                  {hero.name.toUpperCase()}
+                </h1>
+                <p class="dossier-subtitle">{hero.title}</p>
+              </div>
+            </div>
+
+            <dl class="dossier-specs">
+              <div class="spec-row">
+                <dt>WILAYAH</dt>
+                <dd>{hero.region}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>ROLE</dt>
+                <dd>{hero.roles.join(' / ')}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>LANE UTAMA</dt>
+                <dd>{hero.lanes.join(' · ')}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>SPESIALISASI</dt>
+                <dd>{hero.specialties.join(' · ')}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>TAHUN RILIS</dt>
+                <dd>{hero.releaseYear}</dd>
+              </div>
+            </dl>
+
+            <div class="dossier-actions">
+              <a href="#counter-hero" class="stub-btn-primary">
+                Lihat Counter ↓
+              </a>
+              <button type="button" class="stub-btn-secondary" data-copy-mode="build">
+                Salin build
+              </button>
+              <button type="button" class="stub-btn-secondary" data-copy-mode="counter">
+                Salin counter
+              </button>
+              <span
+                class="copy-status"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                data-copy-status
+              ></span>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Full Splash Art 16:9 Murni 100% Bersih + Tombol Perbesar di Bar Bawah -->
+          <div class="showcase-art-col">
+            <button
+              type="button"
+              class="showcase-art-trigger"
+              data-open-lightbox
+              aria-label={`Perbesar full art ${hero.name} (${hero.title})`}
+            >
+              <img
+                class="showcase-splash"
+                src={splashArt}
+                alt={`Full art ${hero.name} (${hero.title})`}
+                width="720"
+                height="405"
+                decoding="async"
+                fetchpriority="high"
+              />
+            </button>
+
+            <div class="showcase-art-bar">
+              <span class="art-caption">
+                <strong translate="no">{hero.name}</strong>
+                <span aria-hidden="true">·</span>
+                <span>{hero.title}</span>
+              </span>
+              <button
+                type="button"
+                class="art-zoom-btn"
+                data-open-lightbox
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9" />
+                  <polyline points="9 21 3 21 3 15" />
+                  <line x1="21" y1="3" x2="14" y2="10" />
+                  <line x1="3" y1="21" x2="10" y2="14" />
+                </svg>
+                <span>Perbesar full art</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Papan Profil, Statistik Lv. 1–15, Skill & Pasif, dan Rekomendasi Build -->
+        <div class="stage-panel">
+          <div class="detail-body">
+            <!-- Story + Rating & Statistik Dasar berdampingan -->
+            <div class="profil-top-grid">
+              <div class="detail-block">
+                <div class="block-head">
+                  <h2 class="block-heading">STORY &amp; LATAR BELAKANG</h2>
+                  <span class="region-tag">{hero.region}</span>
+                </div>
+                <p class="story-text">{detail.story}</p>
+                <p class="playstyle-note">
+                  <strong>Fokus Gaya Main:</strong>{' '}
+                  <span>{detail.playstyle}</span>
+                </p>
+              </div>
+
+              <div class="detail-block profil-stats-col">
+                <h2 class="block-heading">RATING &amp; STATISTIK HERO (LV. 1 – 15)</h2>
+
+                <div class="ratings-grid">
+                  <div class="rating-row">
+                    <div class="rating-meta">
+                      <span>Durability</span>
+                      <strong>{hero.ratings.durability}/10</strong>
+                    </div>
+                    <div class="rating-track" aria-hidden="true">
+                      <span class="rating-fill" style={`transform: scaleX(${hero.ratings.durability / 10})`}></span>
+                    </div>
+                  </div>
+
+                  <div class="rating-row">
+                    <div class="rating-meta">
+                      <span>Offense</span>
+                      <strong>{hero.ratings.offense}/10</strong>
+                    </div>
+                    <div class="rating-track" aria-hidden="true">
+                      <span class="rating-fill" style={`transform: scaleX(${hero.ratings.offense / 10})`}></span>
+                    </div>
+                  </div>
+
+                  <div class="rating-row">
+                    <div class="rating-meta">
+                      <span>Control Effect</span>
+                      <strong>{hero.ratings.controlEffect}/10</strong>
+                    </div>
+                    <div class="rating-track" aria-hidden="true">
+                      <span class="rating-fill" style={`transform: scaleX(${hero.ratings.controlEffect / 10})`}></span>
+                    </div>
+                  </div>
+
+                  <div class="rating-row">
+                    <div class="rating-meta">
+                      <span>Difficulty</span>
+                      <strong>{hero.ratings.difficulty}/10</strong>
+                    </div>
+                    <div class="rating-track" aria-hidden="true">
+                      <span class="rating-fill is-gold" style={`transform: scaleX(${hero.ratings.difficulty / 10})`}></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Kontrol Statistik Per Level (Lv. 1 – Lv. 15) -->
+                <div class="level-controls">
+                  <div class="level-header">
+                    <div class="level-badge-group">
+                      <span class="level-badge" data-level-badge>LEVEL 1</span>
+                      <span class="level-hint">Pilih level untuk cek pertumbuhan atribut</span>
+                    </div>
+                    <div class="level-presets" role="group" aria-label="Pilih cepat level hero">
+                      {[1, 4, 8, 12, 15].map((lv) => (
+                        <button
+                          type="button"
+                          class="level-preset-btn"
+                          data-set-level={lv}
+                          aria-pressed={lv === 1 ? 'true' : 'false'}
+                        >
+                          Lv.{lv}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div class="level-slider-row">
+                    <button
+                      type="button"
+                      class="level-step-btn"
+                      data-level-step="-1"
+                      aria-label="Turunkan level hero"
+                      disabled
+                    >
+                      −
+                    </button>
+                    <input
+                      id="hero-level-slider"
+                      type="range"
+                      class="level-slider"
+                      min="1"
+                      max="15"
+                      step="1"
+                      value="1"
+                      aria-label="Level hero (1 sampai 15)"
+                      data-level-slider
+                    />
+                    <button
+                      type="button"
+                      class="level-step-btn"
+                      data-level-step="1"
+                      aria-label="Naikkan level hero"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <dl class="stats-grid">
+                  <div class="stat-cell">
+                    <dt>HP</dt>
+                    <dd data-stat="hp">{calcStatAt(ls.hp, 1, 0)}</dd>
+                    <span class="stat-growth">{calcGrowthLabel(ls.hp, 0)}</span>
+                  </div>
+                  <div class="stat-cell">
+                    <dt>HP Regen</dt>
+                    <dd data-stat="hpRegen">{calcStatAt(ls.hpRegen, 1, 1)}</dd>
+                    <span class="stat-growth">{calcGrowthLabel(ls.hpRegen, 1)}</span>
+                  </div>
+                  <div class="stat-cell">
+                    <dt>Physical Atk</dt>
+                    <dd data-stat="attack">{calcStatAt(ls.attack, 1, 0)}</dd>
+                    <span class="stat-growth">{calcGrowthLabel(ls.attack, 0)}</span>
+                  </div>
+                  <div class="stat-cell">
+                    <dt>Physical Def</dt>
+                    <dd data-stat="physDef">{calcStatAt(ls.physDef, 1, 0)}</dd>
+                    <span class="stat-growth">{calcGrowthLabel(ls.physDef, 0)}</span>
+                  </div>
+                  <div class="stat-cell">
+                    <dt>Magic Def</dt>
+                    <dd data-stat="magicDef">{calcStatAt(ls.magicDef, 1, 0)}</dd>
+                    <span class="stat-growth">{calcGrowthLabel(ls.magicDef, 0)}</span>
+                  </div>
+                  <div class="stat-cell">
+                    <dt>Attack Speed</dt>
+                    <dd data-stat="atkSpd">{calcStatAt(ls.atkSpd, 1, 2)}</dd>
+                    <span class="stat-growth">{calcGrowthLabel(ls.atkSpd, 3)}</span>
+                  </div>
+                  <div class="stat-cell">
+                    <dt>{resourceCell.label}</dt>
+                    <dd data-stat="resource">{resourceCell.value}</dd>
+                    <span class="stat-growth">{resourceCell.growth}</span>
+                  </div>
+                  <div class="stat-cell">
+                    <dt>Move Speed</dt>
+                    <dd>{ls.moveSpd}</dd>
+                    <span class="stat-growth">{moveSub}</span>
+                  </div>
+                </dl>
+
+                <details class="level-table-details">
+                  <summary class="level-table-summary">
+                    <span>Tabel lengkap statistik Lv. 1 – 15</span>
+                    <svg class="level-table-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </summary>
+                  <div class="level-table-wrap">
+                    <table class="level-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Lv</th>
+                          <th scope="col">HP</th>
+                          <th scope="col">HP Reg</th>
+                          <th scope="col">Phys Atk</th>
+                          <th scope="col">Phys Def</th>
+                          <th scope="col">Mag Def</th>
+                          <th scope="col">Atk Spd</th>
+                          <th scope="col">{ls.mana ? hero.resource : 'Mana'}</th>
+                        </tr>
+                      </thead>
+                      <tbody data-level-tbody>
+                        {levelRows.map((row) => (
+                          <tr class={row.lv === 1 ? 'is-active-level' : ''} data-level-row={row.lv}>
+                            <td><strong>Lv.{row.lv}</strong></td>
+                            <td>{row.hp}</td>
+                            <td>{row.hpRegen}</td>
+                            <td>{row.attack}</td>
+                            <td>{row.physDef}</td>
+                            <td>{row.magicDef}</td>
+                            <td>{row.atkSpd}</td>
+                            <td>{row.mana}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- SKILL & PASIF RESMI (Direct SSR — 0ms wait) -->
+            <div class="detail-block block-divider">
+              <div class="block-head">
+                <h2 class="block-heading">SKILL &amp; PASIF</h2>
+                <div class="skills-head-right">
+                  <span class="block-hint">Skala per level skill</span>
+                  <div class="skills-bulk-group" role="group" aria-label="Atur level semua skill">
+                    <button
+                      type="button"
+                      class="skills-bulk-btn"
+                      data-skills-bulk="min"
+                      aria-pressed="true"
+                    >
+                      Lv. 1
+                    </button>
+                    <button
+                      type="button"
+                      class="skills-bulk-btn"
+                      data-skills-bulk="max"
+                      aria-pressed="false"
+                    >
+                      Max Lv
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="skills-grid" data-detail-skills>
+                {skills.map((skill, sIdx) => (
+                  <article class="skill-card" data-skill-idx={sIdx}>
+                    <div class="skill-top">
+                      <img
+                        class="skill-icon"
+                        src={skill.icon}
+                        alt=""
+                        width="48"
+                        height="48"
+                        loading="lazy"
+                        decoding="async"
+                        aria-hidden="true"
+                      />
+                      <div class="skill-head">
+                        <div class="skill-badges">
+                          <span class={`skill-slot${skill.slot.startsWith('Pasif') ? ' is-passive' : skill.slot.startsWith('Ultimate') || skill.slot.startsWith('Kombo') ? ' is-ult' : ''}`}>
+                            {skill.slot}
+                          </span>
+                          {skill.effects.map((eff) => (
+                            <span class="skill-effect-tag">{eff}</span>
+                          ))}
+                        </div>
+                        <h3 class="skill-name" translate="no">{skill.name}</h3>
+                        {(skill.cooldown || skill.cost) && (
+                          <p class="skill-meta" data-skill-meta>
+                            {[skill.cooldown ? `CD ${skill.cooldown}` : '', skill.cost]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <p class="skill-desc">{skill.description}</p>
+                    {skill.scaling && skill.scaling.rows.length > 0 && (
+                      <div class="skill-scaling" data-skill-scaling={skill.scaling.kind}>
+                        <div class="skill-lv-bar">
+                          <span class="skill-lv-label">
+                            {skill.scaling.kind === 'hero' ? 'SKALA LEVEL HERO' : 'LEVEL SKILL'}
+                          </span>
+                          {skill.scaling.kind === 'hero' ? (
+                            <span class="skill-hero-sync" data-hero-sync-badge>Ikuti Lv. 1</span>
+                          ) : (
+                            <div class="skill-lv-pills" role="group" aria-label={`Level skill ${skill.name}`}>
+                              {Array.from({ length: skill.scaling.maxLevel }, (_, i) => i + 1).map((lv) => (
+                                <button
+                                  type="button"
+                                  class="skill-lv-btn"
+                                  data-skill-lv={lv}
+                                  aria-pressed={lv === 1 ? 'true' : 'false'}
+                                >
+                                  Lv.{lv}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <dl class="skill-lv-rows">
+                          {skill.scaling.rows.map((row, rIdx) => (
+                            <div class="skill-lv-row" data-scaling-row={rIdx}>
+                              <dt>{row.label}</dt>
+                              <dd>
+                                <strong class="skill-lv-val" data-lv-val>{row.values[0]}</strong>
+                                {skill.scaling!.kind === 'hero' ? (
+                                  <span class="skill-lv-range">
+                                    Lv.1–15: {row.values[0]} → {row.values[row.values.length - 1]}
+                                  </span>
+                                ) : (
+                                  <span class="skill-lv-strip">
+                                    {row.values.map((val, vIdx) => (
+                                      <span
+                                        class={`skill-lv-step${vIdx === 0 ? ' is-cur' : ''}`}
+                                        data-skill-lv={vIdx + 1}
+                                      >
+                                        {val}
+                                      </span>
+                                    ))}
+                                  </span>
+                                )}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            <!-- REKOMENDASI BUILD, EMBLEM & SPELL DENGAN IKON RESMI -->
+            <div class="detail-block block-divider">
+              <div class="block-head">
+                <h2 class="block-heading">REKOMENDASI BUILD, EMBLEM &amp; SPELL</h2>
+                <span class="block-hint">Build umum 5-stack · sesuaikan kondisi lawan</span>
+              </div>
+
+              <ol class="build-grid">
+                {detail.build.map((itemName, idx) => (
+                  <li class="build-slot">
+                    <span class="build-icon-wrap">
+                      <img
+                        class="build-icon"
+                        src={getItemIcon(itemName)}
+                        alt=""
+                        width="42"
+                        height="42"
+                        loading="lazy"
+                        decoding="async"
+                        aria-hidden="true"
+                      />
+                      <span class="build-num" aria-hidden="true">{idx + 1}</span>
+                    </span>
+                    <span class="build-item-name" translate="no">{itemName}</span>
+                  </li>
+                ))}
+              </ol>
+
+              <div class="loadout-row">
+                <div class="loadout-card loadout-emblem">
+                  <span class="loadout-label">EMBLEM &amp; TALENT</span>
+                  <div class="emblem-loadout-bar">
+                    <div class="emblem-base-chip">
+                      <img
+                        class="emblem-icon"
+                        src={getEmblemIcon(emblemSpec.emblem)}
+                        alt=""
+                        width="34"
+                        height="34"
+                        loading="lazy"
+                        decoding="async"
+                        aria-hidden="true"
+                      />
+                      <strong class="emblem-base-name" translate="no">
+                        {emblemSpec.emblem}
+                      </strong>
+                    </div>
+                    <ul class="talent-chip-list" aria-label="Susunan talent emblem">
+                      {emblemSpec.talents.map((talentName, tIdx) => (
+                        <li class="talent-chip">
+                          <span class={`talent-icon-wrap${tIdx === 2 ? ' is-core' : ''}`}>
+                            <img
+                              class="talent-icon"
+                              src={getTalentIcon(talentName)}
+                              alt=""
+                              width="26"
+                              height="26"
+                              loading="lazy"
+                              decoding="async"
+                              aria-hidden="true"
+                            />
+                          </span>
+                          <span class="talent-name" translate="no">{talentName}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+                <div class="loadout-card loadout-spell">
+                  <img
+                    class="spell-icon"
+                    src={getSpellIcon(detail.spell)}
+                    alt=""
+                    width="38"
+                    height="38"
+                    loading="lazy"
+                    decoding="async"
+                    aria-hidden="true"
+                  />
+                  <div class="spell-copy">
+                    <span class="loadout-label">BATTLE SPELL</span>
+                    <strong class="loadout-value" translate="no">{detail.spell}</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Papan Counter Hero (Langsung di Bawah Build, Tanpa Tab) -->
+        <section id="counter-hero" class="stage-panel counter-panel" aria-labelledby="counter-section-heading">
+          <div class="detail-body counter-detail">
+            <div class="detail-block">
+              <div class="block-head">
+                <h2 id="counter-section-heading" class="block-heading">COUNTER HERO TERBAIK MELAWAN {hero.name.toUpperCase()}</h2>
+                <div class="build-head-right">
+                  <span class="block-hint">Klik hero untuk buka profil &amp; counter-nya</span>
+                  <a href={`/simulasi?enemy=${hero.slug}`} class="open-sim-inline-btn">
+                    Simulasi Draft 5v5 →
+                  </a>
+                </div>
+              </div>
+              <div class="counter-hero-grid">
+                {counterHeroes.map((cHero) => (
+                  <a
+                    class="counter-pick-card"
+                    href={`/hero/${cHero.slug}`}
+                  >
+                    <img
+                      class="counter-pick-avatar"
+                      src={cHero.icon}
+                      alt=""
+                      width="42"
+                      height="42"
+                      loading="lazy"
+                      decoding="async"
+                      aria-hidden="true"
+                    />
+                    <span class="counter-pick-info">
+                      <strong class="counter-pick-name" translate="no">{cHero.name}</strong>
+                      <span class="counter-pick-meta">{cHero.lanes[0] ?? cHero.roles[0]}</span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div class="detail-block block-divider">
+              <h3 class="block-heading">REKOMENDASI ITEM &amp; SPELL COUNTER</h3>
+              <ul class="item-counter-list">
+                {counterItems.map((item) => (
+                  <li class="item-counter-card">
+                    <img
+                      class="counter-item-icon"
+                      src={item.category === 'Battle Spell' ? getSpellIcon(item.name) : getItemIcon(item.name)}
+                      alt=""
+                      width="42"
+                      height="42"
+                      loading="lazy"
+                      decoding="async"
+                      aria-hidden="true"
+                    />
+                    <div class="item-body">
+                      <div class="item-head">
+                        <strong class="item-name" translate="no">{item.name}</strong>
+                        <span class={`item-cat cat-${item.category.toLowerCase().replace(/\s+/g, '-')}`}>
+                          {item.category}
+                        </span>
+                      </div>
+                      <p class="item-effect">{item.effect}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="counter-bottom-grid block-divider">
+              <div class="detail-block">
+                <h3 class="block-heading">TIPS COUNTER DI DRAFT &amp; MATCH</h3>
+                <ul class="tips-list">
+                  {counter.tips.map((tip) => (
+                    <li>{tip}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="detail-block counter-strong-col">
+                <h3 class="block-heading">KUAT MELAWAN</h3>
+                <div class="strong-chip-list">
+                  {strongHeroes.map((target) => (
+                    <a
+                      class="strong-hero-chip"
+                      href={`/hero/${target.slug}`}
+                    >
+                      <img
+                        class="strong-chip-avatar"
+                        src={target.icon}
+                        alt=""
+                        width="24"
+                        height="24"
+                        loading="lazy"
+                        decoding="async"
+                        aria-hidden="true"
+                      />
+                      <span translate="no">{target.name}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Navigasi Hero Sebelumnya / Daftar Semua Hero / Hero Berikutnya -->
+        <nav class="hero-pager" aria-label="Navigasi antar hero">
+          <a href={`/hero/${prevHero.slug}`} class="pager-card is-prev">
+            <img
+              class="pager-avatar"
+              src={prevHero.icon}
+              alt=""
+              width="44"
+              height="44"
+              loading="lazy"
+              decoding="async"
+              aria-hidden="true"
+            />
+            <span class="pager-copy">
+              <span class="pager-dir">← SEBELUMNYA</span>
+              <strong class="pager-name" translate="no">{prevHero.name}</strong>
+              <span class="pager-meta">{prevHero.lanes[0]}</span>
+            </span>
+          </a>
+
+          <a href="/hero" class="pager-dir-btn">
+            Semua {totalHeroes} Hero
+          </a>
+
+          <a href={`/hero/${nextHero.slug}`} class="pager-card is-next">
+            <span class="pager-copy">
+              <span class="pager-dir">BERIKUTNYA →</span>
+              <strong class="pager-name" translate="no">{nextHero.name}</strong>
+              <span class="pager-meta">{nextHero.lanes[0]}</span>
+            </span>
+            <img
+              class="pager-avatar"
+              src={nextHero.icon}
+              alt=""
+              width="44"
+              height="44"
+              loading="lazy"
+              decoding="async"
+              aria-hidden="true"
+            />
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Lightbox Pratinjau Full Art (Native Dialog) -->
+    <dialog
+      id="hero-art-lightbox"
+      class="art-lightbox"
+      aria-labelledby="lightbox-hero-title"
+      data-art-lightbox
+    >
+      <div class="lightbox-frame">
+        <div class="lightbox-bar">
+          <div class="lightbox-meta">
+            <span class="dossier-num">#{String(hero.id).padStart(3, '0')}</span>
+            <h2 id="lightbox-hero-title" class="lightbox-title">
+              <span translate="no">{hero.name}</span>
+              <span class="lightbox-sub">{hero.title}</span>
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="lightbox-close"
+            aria-label="Tutup pratinjau full art"
+            data-close-lightbox
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="lightbox-media">
+          <img
+            class="lightbox-img"
+            src={splashArt}
+            alt={`Full art ${hero.name} (${hero.title})`}
+            width="720"
+            height="405"
+            decoding="async"
+          />
+        </div>
+
+        <div class="lightbox-foot">
+          <span>{hero.region}</span>
+          <span aria-hidden="true">·</span>
+          <span>{hero.roles.join(' / ')}</span>
+          <span aria-hidden="true">·</span>
+          <span>{hero.lanes.join(' · ')}</span>
+        </div>
+      </div>
+    </dialog>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script
+  id="wsp-hero-page-data"
+  type="application/json"
+  set:html={JSON.stringify(clientPayload)}
+></script>
+
+<style>
+  .page-head {
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    border-bottom: 2px solid var(--gold-flood);
+    padding-block: 1rem;
+  }
+
+  .page-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .breadcrumb {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  .breadcrumb a {
+    color: var(--gold-flood);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .breadcrumb a:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .page-top-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .head-nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.34rem 0.8rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-band-elevated);
+    color: var(--color-ink-on-dark);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .head-nav-link.is-accent {
+    border-color: rgba(247, 179, 43, 0.52);
+    background-color: rgba(247, 179, 43, 0.14);
+    color: var(--gold-flood);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .head-nav-link:hover {
+      border-color: var(--gold-flood);
+      color: var(--gold-flood);
+    }
+
+    .head-nav-link.is-accent:hover {
+      background-color: var(--gold-flood);
+      border-color: var(--gold-flood);
+      color: var(--pine-deep);
+    }
+  }
+
+  /* Main Stage */
+  .hero-stage {
+    padding-block: clamp(1.5rem, 3vw, 2.25rem) clamp(3rem, 5vw, 4.5rem);
+    background-color: var(--color-canvas);
+  }
+
+  .stage-stack {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .counter-panel {
+    scroll-margin-top: 5.25rem;
+  }
+
+  /* 1. Split Hero Showcase: Profil & Label Kiri (4.4fr) | Full Art Murni Kanan (7.6fr) */
+  .hero-showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background-color: var(--color-band-bg);
+  }
+
+  .dossier-stub {
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    padding: 1.45rem 1.55rem;
+    border-right: 1.5px dashed var(--color-border-dark-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+    min-width: 0;
+  }
+
+  .dossier-top-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .dossier-num {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-size: 0.74rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .dossier-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-band-elevated);
+    color: var(--color-ink-on-dark);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .dossier-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .dossier-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid var(--gold-flood);
+    background-color: var(--color-band-deep);
+    flex-shrink: 0;
+  }
+
+  .dossier-title-group {
+    display: grid;
+    gap: 0.14rem;
+    min-width: 0;
+  }
+
+  .dossier-kicker {
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    color: var(--gold-flood);
+  }
+
+  .dossier-name {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3vw, 2.75rem);
+    line-height: 0.94;
+    color: var(--color-ink-on-dark);
+  }
+
+  .dossier-subtitle {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  .dossier-specs {
+    margin: 0;
+    display: grid;
+    border-top: 1px solid var(--color-border-dark);
+    border-bottom: 1px solid var(--color-border-dark);
+  }
+
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--color-border-dark);
+  }
+
+  .spec-row:last-child {
+    border-bottom: 0;
+  }
+
+  .spec-row dt {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--gold-flood);
+    flex-shrink: 0;
+  }
+
+  .spec-row dd {
+    margin: 0;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--color-ink-on-dark);
+    text-align: right;
+  }
+
+  .dossier-actions {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .stub-btn-primary,
+  .stub-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .stub-btn-primary {
+    border: 0;
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .stub-btn-secondary {
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: transparent;
+    color: var(--color-ink-on-dark);
+  }
+
+  .stub-btn-primary:active,
+  .stub-btn-secondary:active {
+    transform: scale(0.97);
+  }
+
+  .stub-btn-primary:focus-visible {
+    outline: 2.5px solid var(--ivory-paper);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .stub-btn-primary:hover {
+      background-color: var(--gold-hover);
+    }
+
+    .stub-btn-secondary:hover {
+      border-color: var(--gold-flood);
+      color: var(--gold-flood);
+    }
+  }
+
+  .copy-status {
+    width: 100%;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--gold-stub);
+  }
+
+  /* Pure Full Art Column (Zero Overlay Labels & Zero Hover Zoom) */
+  .showcase-art-col {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-band-deep);
+    min-width: 0;
+  }
+
+  .showcase-art-trigger {
+    position: relative;
+    display: block;
+    width: 100%;
+    flex: 1 1 auto;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border: 0;
+    background-color: var(--color-band-deep);
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+
+  .showcase-art-trigger:focus-visible {
+    outline: 3px solid var(--gold-flood);
+    outline-offset: -3px;
+  }
+
+  .showcase-splash {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    display: block;
+  }
+
+  .showcase-art-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 1.15rem;
+    background-color: var(--color-band-deep);
+    border-top: 1px solid var(--color-border-dark);
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  .art-caption {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .art-caption > span[aria-hidden='true'] {
+    margin-inline: 0.35rem;
+  }
+
+  .art-caption strong {
+    color: var(--color-ink-on-dark);
+    font-weight: 800;
+  }
+
+  .art-zoom-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    min-height: 36px;
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-band-elevated);
+    color: var(--gold-flood);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .art-zoom-btn:focus-visible {
+    outline: 2.5px solid var(--gold-flood);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .art-zoom-btn:hover {
+      background-color: var(--gold-flood);
+      border-color: var(--gold-flood);
+      color: var(--pine-deep);
+    }
+  }
+
+  /* 2. Full-Width Content Boards */
+  .stage-panel {
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .detail-body {
+    padding: 1.65rem 1.85rem;
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  .profil-top-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.5rem 2.25rem;
+    align-items: start;
+  }
+
+  .profil-stats-col {
+    padding-left: 2rem;
+    border-left: 1px solid var(--color-border);
+  }
+
+  .detail-block {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .block-divider {
+    padding-top: 1.3rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .block-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+  }
+
+  .block-heading {
+    font-family: var(--font-display);
+    font-size: 1.42rem;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    color: var(--color-heading);
+  }
+
+  .block-hint {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+  }
+
+  .region-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.16rem 0.58rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .story-text {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--color-ink);
+    max-width: none;
+  }
+
+  .playstyle-note {
+    padding: 0.75rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--gold-flood);
+    background-color: var(--color-canvas);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+    max-width: none;
+  }
+
+  .playstyle-note strong {
+    color: var(--color-heading);
+  }
+
+  /* Skills & Passive Grid */
+  .skills-head-right {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.75rem;
+  }
+
+  .skills-bulk-group {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface-muted);
+    gap: 2px;
+  }
+
+  .skills-bulk-btn {
+    min-height: 28px;
+    padding: 0.14rem 0.6rem;
+    border: 0;
+    border-radius: 4px;
+    background-color: transparent;
+    color: var(--color-ink-muted);
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .skills-bulk-btn[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+  }
+
+  :global(:root[data-theme='dark']) .skills-bulk-btn[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .skill-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    min-width: 0;
+  }
+
+  .skill-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .skill-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--color-rule);
+    background-color: var(--color-band-bg);
+    flex-shrink: 0;
+  }
+
+  .skill-head {
+    display: grid;
+    gap: 0.22rem;
+    min-width: 0;
+  }
+
+  .skill-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .skill-slot {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.44rem;
+    border-radius: 4px;
+    background-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .skill-slot.is-passive {
+    background-color: var(--gold-stub);
+    color: var(--pine-deep);
+  }
+
+  .skill-slot.is-ult {
+    background-color: var(--vermilion-live);
+    color: #ffffff;
+  }
+
+  :global(:root[data-theme='dark']) .skill-slot:not(.is-passive):not(.is-ult) {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .skill-effect-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.08rem 0.4rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink-muted);
+    font-size: 0.64rem;
+    font-weight: 700;
+  }
+
+  .skill-name {
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--color-heading);
+    letter-spacing: -0.01em;
+  }
+
+  .skill-meta {
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-subtle);
+    line-height: 1.2;
+  }
+
+  .skill-desc {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+    white-space: pre-line;
+    max-width: none;
+  }
+
+  /* Per-Level Skill Scaling Panel */
+  .skill-scaling {
+    margin-top: auto;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--color-border-strong);
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .skill-lv-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.5rem;
+  }
+
+  .skill-lv-label {
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-subtle);
+  }
+
+  .skill-hero-sync {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.12rem 0.48rem;
+    border-radius: 4px;
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-heading);
+    font-size: 0.68rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skill-lv-pills {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.22rem;
+  }
+
+  .skill-lv-btn {
+    min-height: 24px;
+    padding: 0.1rem 0.42rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink-muted);
+    font-family: var(--font-body);
+    font-size: 0.68rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .skill-lv-btn[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--gold-flood);
+  }
+
+  :global(:root[data-theme='dark']) .skill-lv-btn[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .skill-lv-btn:hover:not([aria-pressed='true']) {
+      border-color: var(--color-rule);
+      color: var(--color-heading);
+    }
+  }
+
+  .skill-lv-rows {
+    margin: 0;
+    display: grid;
+    gap: 0.28rem;
+  }
+
+  .skill-lv-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.65rem;
+    padding: 0.34rem 0.55rem;
+    border-radius: 5px;
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+  }
+
+  .skill-lv-row dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-ink-muted);
+  }
+
+  .skill-lv-row dd {
+    margin: 0;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0.35rem 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skill-lv-val {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  .skill-lv-range {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+  }
+
+  .skill-lv-strip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.14rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+  }
+
+  .skill-lv-step {
+    padding: 0.04rem 0.24rem;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .skill-lv-step:not(:last-child)::after {
+    content: '/';
+    margin-left: 0.18rem;
+    opacity: 0.45;
+    font-weight: 500;
+  }
+
+  .skill-lv-step.is-cur {
+    color: var(--color-heading);
+    font-weight: 800;
+    background-color: rgba(235, 169, 43, 0.22);
+  }
+
+  .skill-lv-step.is-cur::after {
+    background-color: transparent;
+  }
+
+  /* Build Grid */
+  .build-head-right {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.75rem;
+  }
+
+  .open-sim-inline-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0.2rem 0.65rem;
+    border-radius: 5px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+    font-family: var(--font-body);
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .open-sim-inline-btn:hover {
+      background-color: var(--gold-flood);
+      border-color: var(--gold-flood);
+      color: var(--pine-deep);
+    }
+  }
+
+  :global(:root[data-theme='dark']) .open-sim-inline-btn {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .build-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .build-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.5rem;
+    padding: 0.72rem 0.55rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    min-width: 0;
+  }
+
+  .build-icon-wrap {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+  }
+
+  .build-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--color-rule);
+    background-color: var(--color-band-bg);
+    display: block;
+  }
+
+  .build-num {
+    position: absolute;
+    right: -4px;
+    bottom: -3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+    border: 1.5px solid var(--color-canvas);
+    font-size: 0.64rem;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :global(:root[data-theme='dark']) .build-num {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .build-item-name {
+    font-size: 0.78rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--color-heading);
+    overflow-wrap: break-word;
+  }
+
+  .loadout-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2.35fr) minmax(0, 0.72fr);
+    gap: 0.65rem;
+  }
+
+  .loadout-card {
+    display: grid;
+    gap: 0.42rem;
+    align-content: center;
+    padding: 0.72rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface-muted);
+  }
+
+  .emblem-loadout-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.85rem;
+  }
+
+  .emblem-base-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-right: 0.85rem;
+    border-right: 1px solid var(--color-border-strong);
+    flex-shrink: 0;
+  }
+
+  .emblem-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--color-band-deep);
+    border: 1.5px solid var(--color-rule);
+    flex-shrink: 0;
+  }
+
+  .emblem-base-name {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--color-heading);
+    white-space: nowrap;
+  }
+
+  .talent-chip-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .talent-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.24rem 0.58rem 0.24rem 0.28rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+  }
+
+  .talent-icon-wrap {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--color-band-deep);
+    border: 1.5px solid var(--color-rule);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .talent-icon-wrap.is-core {
+    padding: 0;
+  }
+
+  .talent-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .talent-name {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--color-heading);
+    white-space: nowrap;
+  }
+
+  .loadout-spell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: var(--gold-stub);
+    border-color: var(--color-rule);
+    color: var(--pine-deep);
+  }
+
+  .spell-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--pine-deep);
+    flex-shrink: 0;
+  }
+
+  .spell-copy {
+    display: grid;
+    gap: 0.12rem;
+  }
+
+  .loadout-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-subtle);
+  }
+
+  .loadout-spell .loadout-label {
+    color: rgba(19, 36, 30, 0.74);
+  }
+
+  .loadout-value {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  .loadout-spell .loadout-value {
+    color: var(--pine-deep);
+  }
+
+  /* Ratings & Base Stats */
+  .ratings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem 1.3rem;
+  }
+
+  .rating-row {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .rating-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-ink-muted);
+  }
+
+  .rating-meta strong {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-heading);
+  }
+
+  .rating-track {
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+
+  .rating-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background-color: var(--meter-fill);
+    transform-origin: left center;
+  }
+
+  .rating-fill.is-gold {
+    background-color: var(--gold-flood);
+  }
+
+  /* Per-Level Controls & Stats Grid */
+  .level-controls {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.35rem;
+    padding: 0.72rem 0.85rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface-muted);
+  }
+
+  .level-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.75rem;
+  }
+
+  .level-badge-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .level-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.16rem 0.55rem;
+    border-radius: 4px;
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(:root[data-theme='dark']) .level-badge {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .level-hint {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+  }
+
+  .level-presets {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .level-preset-btn {
+    min-height: 28px;
+    padding: 0.16rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink-muted);
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .level-preset-btn[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--gold-flood);
+  }
+
+  :global(:root[data-theme='dark']) .level-preset-btn[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .level-preset-btn:hover:not([aria-pressed='true']) {
+      border-color: var(--color-rule);
+      color: var(--color-heading);
+    }
+  }
+
+  .level-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .level-step-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .level-step-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .level-slider {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 6px;
+    accent-color: var(--pine-deep);
+    cursor: pointer;
+  }
+
+  :global(:root[data-theme='dark']) .level-slider {
+    accent-color: var(--gold-flood);
+  }
+
+  .stats-grid {
+    margin: 0.1rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background-color: var(--color-canvas);
+  }
+
+  .stat-cell {
+    display: grid;
+    gap: 0.12rem;
+    padding: 0.56rem 0.68rem;
+    border-right: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .stat-cell:nth-child(4n) {
+    border-right: 0;
+  }
+
+  .stat-cell:nth-child(n + 5) {
+    border-bottom: 0;
+  }
+
+  .stat-cell dt {
+    font-size: 0.64rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-subtle);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stat-cell dd {
+    margin: 0;
+    font-size: 0.94rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-heading);
+    line-height: 1.2;
+  }
+
+  .stat-growth {
+    font-size: 0.66rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-subtle);
+  }
+
+  .level-table-details {
+    margin-top: 0.15rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-canvas);
+    overflow: hidden;
+  }
+
+  .level-table-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--color-heading);
+    background-color: var(--color-surface-muted);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .level-table-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .level-table-chevron {
+    flex-shrink: 0;
+    color: var(--color-ink-subtle);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .level-table-details[open] .level-table-chevron {
+    transform: rotate(180deg);
+  }
+
+  .level-table-wrap {
+    overflow-x: auto;
+    border-top: 1px solid var(--color-border);
+    max-height: 290px;
+    overflow-y: auto;
+  }
+
+  .level-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .level-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.44rem 0.55rem;
+    background-color: var(--color-surface-muted);
+    border-bottom: 1px solid var(--color-border-strong);
+    color: var(--color-ink-subtle);
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .level-table th:first-child {
+    text-align: left;
+  }
+
+  .level-table td {
+    padding: 0.4rem 0.55rem;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-ink);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .level-table td:first-child {
+    text-align: left;
+    color: var(--color-heading);
+  }
+
+  .level-table tbody tr {
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .level-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .level-table tbody tr:hover:not(.is-active-level) {
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .level-table tbody tr.is-active-level {
+    background-color: rgba(235, 169, 43, 0.18);
+  }
+
+  .level-table tbody tr.is-active-level td {
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  /* Counter Panel */
+  .counter-hero-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .counter-pick-card {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    min-height: 64px;
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    text-align: left;
+    text-decoration: none;
+    min-width: 0;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .counter-pick-card:active {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .counter-pick-card:hover {
+      border-color: var(--color-rule);
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .counter-pick-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--color-rule);
+    flex-shrink: 0;
+  }
+
+  .counter-pick-info {
+    display: grid;
+    gap: 0.12rem;
+    min-width: 0;
+  }
+
+  .counter-pick-name {
+    font-size: 0.88rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-heading);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .counter-pick-meta {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+    white-space: nowrap;
+  }
+
+  .item-counter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .item-counter-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+  }
+
+  .counter-item-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--color-rule);
+    background-color: var(--color-band-bg);
+    flex-shrink: 0;
+  }
+
+  .item-body {
+    display: grid;
+    gap: 0.28rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+
+  .item-name {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  .item-cat {
+    padding: 0.1rem 0.44rem;
+    border-radius: 4px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .cat-defense {
+    background-color: var(--badge-defense-bg);
+    color: var(--badge-defense-ink);
+  }
+
+  .cat-attack {
+    background-color: var(--badge-attack-bg);
+    color: var(--badge-attack-ink);
+  }
+
+  .cat-magic {
+    background-color: var(--badge-magic-bg);
+    color: var(--badge-magic-ink);
+  }
+
+  .cat-battle-spell {
+    background-color: var(--gold-stub);
+    color: var(--pine-deep);
+  }
+
+  .item-effect {
+    font-size: 0.8rem;
+    line-height: 1.48;
+    color: var(--color-ink-muted);
+    max-width: none;
+  }
+
+  .counter-bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1.5rem 2.25rem;
+    align-items: start;
+  }
+
+  .counter-strong-col {
+    padding-left: 2rem;
+    border-left: 1px solid var(--color-border);
+  }
+
+  .tips-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.48rem;
+    font-size: var(--text-sm);
+    line-height: 1.58;
+    color: var(--color-ink);
+  }
+
+  .tips-list li::marker {
+    color: var(--gold-flood);
+  }
+
+  .strong-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .strong-hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 38px;
+    padding: 0.24rem 0.75rem 0.24rem 0.38rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .strong-hero-chip:hover {
+      border-color: var(--color-rule);
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .strong-chip-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  /* Prev / Directory / Next Hero Pager */
+  .hero-pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 0.35rem;
+  }
+
+  .pager-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.95rem;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    text-decoration: none;
+    min-width: 0;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .pager-card.is-next {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pager-card:hover {
+      border-color: var(--color-rule);
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .pager-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--color-rule);
+    flex-shrink: 0;
+  }
+
+  .pager-copy {
+    display: grid;
+    gap: 0.08rem;
+    min-width: 0;
+  }
+
+  .pager-dir {
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-subtle);
+  }
+
+  .pager-name {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--color-heading);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pager-meta {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-ink-muted);
+  }
+
+  .pager-dir-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.55rem 1.05rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-rule);
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pager-dir-btn:hover {
+      background-color: var(--gold-flood);
+      border-color: var(--gold-flood);
+      color: var(--pine-deep);
+    }
+  }
+
+  :global(:root[data-theme='dark']) .pager-dir-btn {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  /* Native Lightbox Dialog */
+  .art-lightbox {
+    width: min(960px, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 1.5px solid var(--gold-flood);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-band-deep);
+    color: var(--color-ink-on-dark);
+    box-shadow: var(--shadow-dark);
+    overscroll-behavior: contain;
+    overflow: hidden;
+  }
+
+  .art-lightbox::backdrop {
+    background-color: rgba(6, 13, 10, 0.84);
+    backdrop-filter: blur(4px);
+  }
+
+  .lightbox-frame {
+    display: grid;
+  }
+
+  .lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1rem 0.8rem 1.2rem;
+    background-color: var(--color-band-bg);
+    border-bottom: 1px solid var(--color-border-dark);
+  }
+
+  .lightbox-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+
+  .lightbox-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--color-ink-on-dark);
+    line-height: 1.2;
+  }
+
+  .lightbox-sub {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  .lightbox-close {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-band-elevated);
+    color: var(--color-ink-on-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .lightbox-close:focus-visible {
+    outline: 2.5px solid var(--gold-flood);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lightbox-close:hover {
+      border-color: var(--gold-flood);
+      color: var(--gold-flood);
+    }
+  }
+
+  .lightbox-media {
+    background-color: #060d0a;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    max-height: 74dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lightbox-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .lightbox-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.2rem;
+    background-color: var(--color-band-bg);
+    border-top: 1px solid var(--color-border-dark);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .build-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .counter-hero-grid {
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    }
+  }
+
+  @media (max-width: 960px) {
+    .hero-showcase {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .showcase-art-col {
+      order: -1;
+      border-bottom: 1.5px dashed var(--color-border-dark-strong);
+    }
+
+    .dossier-stub {
+      border-right: 0;
+    }
+
+    .profil-top-grid,
+    .counter-bottom-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profil-stats-col,
+    .counter-strong-col {
+      padding-left: 0;
+      padding-top: 1.2rem;
+      border-left: 0;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .skills-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 820px) {
+    .art-zoom-btn,
+    .strong-hero-chip,
+    .head-nav-link {
+      min-height: 44px;
+    }
+
+    .level-preset-btn {
+      min-height: 40px;
+    }
+
+    .level-step-btn {
+      width: 40px;
+      height: 40px;
+    }
+
+    .skill-lv-btn,
+    .skills-bulk-btn {
+      min-height: 36px;
+      padding-inline: 0.55rem;
+    }
+
+    .loadout-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .emblem-base-chip {
+      padding-right: 0;
+      border-right: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .skill-lv-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 0.28rem 0.5rem;
+    }
+
+    .skill-lv-row dd {
+      display: contents;
+    }
+
+    .skill-lv-val {
+      justify-self: end;
+    }
+
+    .skill-lv-strip,
+    .skill-lv-range {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+
+    .dossier-stub,
+    .detail-body {
+      padding: 1.2rem 1.1rem;
+    }
+
+    .showcase-art-bar {
+      padding: 0.6rem 0.85rem;
+      gap: 0.6rem;
+    }
+
+    .build-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .loadout-row,
+    .ratings-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat-cell:nth-child(4n) {
+      border-right: 1px solid var(--color-border);
+    }
+
+    .stat-cell:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .stat-cell:nth-child(n + 5) {
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .stat-cell:nth-child(n + 7) {
+      border-bottom: 0;
+    }
+
+    .counter-hero-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero-pager {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .pager-dir-btn {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+
+    .pager-card {
+      padding: 0.6rem 0.7rem;
+      gap: 0.55rem;
+    }
+
+    .pager-avatar {
+      width: 36px;
+      height: 36px;
+    }
+
+    .stub-btn-primary,
+    .stub-btn-secondary {
+      flex: 1 1 110px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .level-table-chevron {
+      transition: none;
+    }
+
+    .stub-btn-primary:active,
+    .stub-btn-secondary:active,
+    .counter-pick-card:active {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  interface SkillScalingRow {
+    label: string;
+    values: string[];
+  }
+
+  interface SkillScaling {
+    maxLevel: number;
+    kind: 'skill' | 'hero';
+    rows: SkillScalingRow[];
+  }
+
+  interface HeroPagePayload {
+    hero: {
+      slug: string;
+      name: string;
+      lanes: string[];
+      resource: string;
+      levelStats: {
+        hp: [number, number];
+        hpRegen: [number, number];
+        mana: [number, number] | null;
+        manaRegen: [number, number] | null;
+        attack: [number, number];
+        physDef: [number, number];
+        magicDef: [number, number];
+        atkSpd: [number, number];
+        moveSpd: number;
+        range: number | null;
+      };
+    };
+    detail: {
+      build: string[];
+      emblem: string;
+      spell: string;
+    };
+    counterNames: string[];
+    counterItemNames: string[];
+    firstTip: string;
+    skills: Array<{
+      cooldown: string;
+      cost: string;
+      scaling?: SkillScaling;
+    }>;
+    domain: string;
+  }
+
+  const payloadEl = document.getElementById('wsp-hero-page-data');
+  if (payloadEl?.textContent) {
+    const data = JSON.parse(payloadEl.textContent) as HeroPagePayload;
+
+    const copyBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-copy-mode]'));
+    const copyStatusEl = document.querySelector<HTMLElement>('[data-copy-status]');
+
+    // Lightbox elements
+    const lightboxEl = document.querySelector<HTMLDialogElement>('[data-art-lightbox]');
+    const openLightboxBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-open-lightbox]'));
+    const closeLightboxBtn = document.querySelector<HTMLButtonElement>('[data-close-lightbox]');
+    let lastLightboxTrigger: HTMLElement | null = null;
+
+    // Level stats & skill controls
+    const levelBadgeEl = document.querySelector<HTMLElement>('[data-level-badge]');
+    const levelSliderEl = document.querySelector<HTMLInputElement>('[data-level-slider]');
+    const levelPresetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-set-level]'));
+    const levelStepBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-level-step]'));
+    const levelTbodyEl = document.querySelector<HTMLElement>('[data-level-tbody]');
+    const skillsGridEl = document.querySelector<HTMLElement>('[data-detail-skills]');
+    const skillsBulkBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-skills-bulk]'));
+
+    let activeLevel = 1;
+    let activeSkillBulk: 'min' | 'max' | 'custom' = 'min';
+
+    const syncBulkButtons = () => {
+      skillsBulkBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.skillsBulk === activeSkillBulk ? 'true' : 'false');
+      });
+    };
+
+    const applySkillCardLevel = (card: HTMLElement, skillIdx: number, lv: number) => {
+      const skill = data.skills[skillIdx];
+      const sc = skill?.scaling;
+      if (!skill || !sc || sc.rows.length === 0) return;
+
+      const clamped = Math.min(sc.maxLevel, Math.max(1, lv));
+      const idx = clamped - 1;
+
+      card.querySelectorAll<HTMLButtonElement>('[data-skill-lv]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', Number(btn.dataset.skillLv) === clamped ? 'true' : 'false');
+      });
+
+      const syncBadge = card.querySelector<HTMLElement>('[data-hero-sync-badge]');
+      if (syncBadge) syncBadge.textContent = `Ikuti Lv. ${clamped}`;
+
+      sc.rows.forEach((row, rIdx) => {
+        const rowEl = card.querySelector<HTMLElement>(`[data-scaling-row="${rIdx}"]`);
+        if (!rowEl) return;
+        const valEl = rowEl.querySelector<HTMLElement>('[data-lv-val]');
+        if (valEl) valEl.textContent = row.values[idx] ?? row.values[0] ?? '';
+        rowEl.querySelectorAll<HTMLElement>('.skill-lv-step').forEach((stepEl, sIdx) => {
+          stepEl.classList.toggle('is-cur', sIdx === idx);
+        });
+      });
+
+      const metaEl = card.querySelector<HTMLElement>('[data-skill-meta]');
+      if (metaEl && sc.kind === 'skill') {
+        const cdRow = sc.rows.find((r) => r.label === 'Cooldown');
+        const manaRow = sc.rows.find((r) => r.label === 'Biaya Mana');
+        const energyRow = sc.rows.find((r) => r.label === 'Biaya Energy');
+        const hpRow = sc.rows.find((r) => r.label === 'Biaya HP');
+
+        const cdVal = cdRow ? cdRow.values[idx] : skill.cooldown;
+        const costVal = manaRow
+          ? `${manaRow.values[idx]} Mana`
+          : energyRow
+            ? `${energyRow.values[idx]} Energy`
+            : hpRow
+              ? `${hpRow.values[idx]} HP`
+              : skill.cost;
+        const parts = [cdVal ? `CD ${cdVal}` : '', costVal].filter(Boolean);
+        if (parts.length > 0) metaEl.textContent = parts.join(' · ');
+      }
+    };
+
+    const syncHeroScaledPassives = (lv: number) => {
+      if (!skillsGridEl) return;
+      skillsGridEl.querySelectorAll<HTMLElement>('.skill-card').forEach((card) => {
+        const sIdx = Number(card.dataset.skillIdx);
+        if (data.skills[sIdx]?.scaling?.kind === 'hero') {
+          applySkillCardLevel(card, sIdx, lv);
+        }
+      });
+    };
+
+    const statAtLevel = (pair: [number, number], lv: number, decimals = 0): string => {
+      const val = pair[0] + ((pair[1] - pair[0]) * (lv - 1)) / 14;
+      return decimals === 0 ? String(Math.round(val)) : val.toFixed(decimals);
+    };
+
+    const setActiveLevel = (lv: number) => {
+      const clamped = Math.min(15, Math.max(1, Math.round(lv)));
+      activeLevel = clamped;
+      const ls = data.hero.levelStats;
+
+      const setStat = (key: string, val: string) => {
+        const el = document.querySelector<HTMLElement>(`[data-stat="${key}"]`);
+        if (el) el.textContent = val;
+      };
+
+      setStat('hp', statAtLevel(ls.hp, clamped, 0));
+      setStat('hpRegen', statAtLevel(ls.hpRegen, clamped, 1));
+      setStat('attack', statAtLevel(ls.attack, clamped, 0));
+      setStat('physDef', statAtLevel(ls.physDef, clamped, 0));
+      setStat('magicDef', statAtLevel(ls.magicDef, clamped, 0));
+      setStat('atkSpd', statAtLevel(ls.atkSpd, clamped, 2));
+
+      if (ls.mana) {
+        setStat('resource', statAtLevel(ls.mana, clamped, 0));
+      } else if (ls.manaRegen) {
+        setStat('resource', `${statAtLevel(ls.manaRegen, clamped, 1)}/dtk`);
+      }
+
+      if (levelBadgeEl) levelBadgeEl.textContent = `LEVEL ${clamped}`;
+      if (levelSliderEl) levelSliderEl.value = String(clamped);
+      levelPresetBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', Number(btn.dataset.setLevel) === clamped ? 'true' : 'false');
+      });
+      levelStepBtns.forEach((btn) => {
+        const delta = Number(btn.dataset.levelStep);
+        btn.disabled = (delta < 0 && clamped <= 1) || (delta > 0 && clamped >= 15);
+      });
+      levelTbodyEl?.querySelectorAll<HTMLTableRowElement>('[data-level-row]').forEach((row) => {
+        row.classList.toggle('is-active-level', Number(row.dataset.levelRow) === clamped);
+      });
+      syncHeroScaledPassives(clamped);
+    };
+
+    // Per-level stat controls
+    levelSliderEl?.addEventListener('input', () => {
+      setActiveLevel(Number(levelSliderEl.value));
+    });
+
+    levelPresetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActiveLevel(Number(btn.dataset.setLevel || 1));
+      });
+    });
+
+    levelStepBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActiveLevel(activeLevel + Number(btn.dataset.levelStep || 0));
+      });
+    });
+
+    levelTbodyEl?.addEventListener('click', (event) => {
+      const row = (event.target as HTMLElement | null)?.closest<HTMLTableRowElement>('[data-level-row]');
+      if (row) setActiveLevel(Number(row.dataset.levelRow || 1));
+    });
+
+    // Per-skill level selection + bulk toggle
+    skillsGridEl?.addEventListener('click', (event) => {
+      const lvTarget = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-skill-lv]');
+      if (!lvTarget) return;
+      const card = lvTarget.closest<HTMLElement>('.skill-card');
+      if (!card) return;
+      const sIdx = Number(card.dataset.skillIdx);
+      if (!data.skills[sIdx]?.scaling) return;
+      activeSkillBulk = 'custom';
+      syncBulkButtons();
+      applySkillCardLevel(card, sIdx, Number(lvTarget.dataset.skillLv || 1));
+    });
+
+    skillsBulkBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.skillsBulk === 'max' ? 'max' : 'min';
+        activeSkillBulk = mode;
+        syncBulkButtons();
+        if (!skillsGridEl) return;
+        skillsGridEl.querySelectorAll<HTMLElement>('.skill-card').forEach((card) => {
+          const sIdx = Number(card.dataset.skillIdx);
+          const sc = data.skills[sIdx]?.scaling;
+          if (sc && sc.kind === 'skill') {
+            applySkillCardLevel(card, sIdx, mode === 'max' ? sc.maxLevel : 1);
+          }
+        });
+      });
+    });
+
+    // Lightbox open/close
+    openLightboxBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!lightboxEl) return;
+        lastLightboxTrigger = btn;
+        lightboxEl.showModal();
+        closeLightboxBtn?.focus();
+      });
+    });
+
+    closeLightboxBtn?.addEventListener('click', () => {
+      lightboxEl?.close();
+    });
+
+    lightboxEl?.addEventListener('click', (event) => {
+      if (event.target === lightboxEl) lightboxEl.close();
+    });
+
+    lightboxEl?.addEventListener('close', () => {
+      lastLightboxTrigger?.focus();
+    });
+
+    // Copy build / copy counter buttons
+    copyBtns.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const mode = btn.dataset.copyMode === 'counter' ? 'counter' : 'build';
+        const h = data.hero;
+        const d = data.detail;
+        const text =
+          mode === 'counter'
+            ? [
+                `[Counter Hero WSP] Lawan: ${h.name} (${h.lanes.join(' / ')})`,
+                `Counter Hero: ${data.counterNames.join(', ')}`,
+                `Item/Spell Counter: ${data.counterItemNames.join(', ')}`,
+                `Tips: ${data.firstTip}`,
+                `Detail: https://${data.domain}/hero/${h.slug}#counter-hero`,
+              ].join('\n')
+            : [
+                `[Build Hero WSP] ${h.name} (${h.lanes.join(' / ')})`,
+                `Build: ${d.build.join(' → ')}`,
+                `Emblem: ${d.emblem}`,
+                `Battle Spell: ${d.spell}`,
+                `Detail: https://${data.domain}/hero/${h.slug}`,
+              ].join('\n');
+
+        try {
+          await navigator.clipboard.writeText(text);
+          if (copyStatusEl) {
+            copyStatusEl.textContent =
+              mode === 'counter' ? 'Info counter tersalin ✓' : 'Info build tersalin ✓';
+          }
+        } catch {
+          if (copyStatusEl) copyStatusEl.textContent = 'Gagal menyalin otomatis';
+        }
+      });
+    });
+
+    // Legacy ?tab=counter deep-link scrolls smoothly to #counter-hero
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'counter') {
+      const counterEl = document.getElementById('counter-hero');
+      counterEl?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
+  }
+</script>

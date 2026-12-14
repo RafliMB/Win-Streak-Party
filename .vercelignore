@@ -1,0 +1,7 @@
+/.impeccable/
+/assets/
+/dist/
+/.astro/
+node_modules/
+.git/
+*.log
