@@ -174,16 +174,20 @@ const bootstrapPayload = authenticated
             </div>
 
             <div class="studio-util-actions">
-              <button type="button" class="util-btn" data-export-json>
-                Export JSON
-              </button>
-              <label class="util-btn util-import-label">
-                <span>Import JSON</span>
-                <input type="file" accept="application/json,.json" hidden data-import-json />
-              </label>
-              <a href="/hero" class="util-btn">
-                ← Website
-              </a>
+              <div class="studio-desktop-actions">
+                <button type="button" class="util-btn" data-export-json>
+                  Export JSON
+                </button>
+                <label for="admin-import-file" class="util-btn util-import-label">
+                  <span>Import JSON</span>
+                </label>
+                <a href="/hero" class="util-btn">
+                  ← Website
+                </a>
+              </div>
+
+              <input id="admin-import-file" type="file" accept="application/json,.json" hidden data-import-json />
+
               <button
                 type="button"
                 class="admin-theme-toggle"
@@ -207,9 +211,70 @@ const bootstrapPayload = authenticated
                   <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
                 </svg>
               </button>
-              <button type="button" class="util-btn is-danger" data-admin-logout>
+
+              <button type="button" class="util-btn is-danger studio-desktop-logout" data-admin-logout>
                 Keluar
               </button>
+
+              <!-- Mobile Compact Overflow Menu (⋯) -->
+              <div class="studio-mobile-menu-wrap" data-mobile-menu-wrap>
+                <button
+                  type="button"
+                  class="mobile-more-btn"
+                  aria-label="Menu lainnya"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="studio-mobile-menu"
+                  data-mobile-menu-btn
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="5" cy="12" r="2" />
+                    <circle cx="12" cy="12" r="2" />
+                    <circle cx="19" cy="12" r="2" />
+                  </svg>
+                </button>
+
+                <div
+                  id="studio-mobile-menu"
+                  class="mobile-more-menu"
+                  role="menu"
+                  hidden
+                  data-mobile-menu
+                >
+                  <button type="button" class="mobile-menu-item" role="menuitem" data-export-json>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>Export JSON</span>
+                  </button>
+                  <label for="admin-import-file" class="mobile-menu-item" role="menuitem" tabindex="0" data-mobile-menu-close>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    <span>Import JSON</span>
+                  </label>
+                  <a href="/hero" class="mobile-menu-item" role="menuitem">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="19" y1="12" x2="5" y2="12" />
+                      <polyline points="12 19 5 12 12 5" />
+                    </svg>
+                    <span>Kembali ke Website</span>
+                  </a>
+                  <hr class="mobile-menu-divider" />
+                  <button type="button" class="mobile-menu-item is-danger" role="menuitem" data-admin-logout>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <polyline points="16 17 21 12 16 7" />
+                      <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    <span>Keluar</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </header>
@@ -493,7 +558,9 @@ const bootstrapPayload = authenticated
 
             <!-- Sticky Bottom Save Reminder (mobile / long scroll) -->
             <div class="sticky-save-bar" data-sticky-save hidden>
-              <span class="sticky-save-text">Perubahan belum disimpan (<kbd>Ctrl+S</kbd>)</span>
+              <span class="sticky-save-text">
+                Perubahan belum disimpan<span class="kbd-hint"> (<kbd>Ctrl+S</kbd>)</span>
+              </span>
               <div class="sticky-save-actions">
                 <button type="button" class="ed-btn ed-btn-ghost" data-ed-discard>Batalkan</button>
                 <button type="button" class="ed-btn ed-btn-primary" data-ed-save-sticky>Simpan Sekarang</button>
@@ -1009,6 +1076,101 @@ const bootstrapPayload = authenticated
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  .studio-desktop-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .studio-mobile-menu-wrap {
+    display: none;
+    position: relative;
+  }
+
+  .mobile-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: transparent;
+    color: var(--color-ink-on-dark);
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms var(--ease-out);
+  }
+
+  .mobile-more-btn:active {
+    transform: scale(0.94);
+  }
+
+  .mobile-more-btn[aria-expanded='true'] {
+    background-color: var(--color-surface-dark-hover);
+    border-color: var(--gold-flood);
+    color: var(--gold-flood);
+  }
+
+  .mobile-more-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 60;
+    min-width: 215px;
+    padding: 0.42rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-band-bg);
+    border: 1.5px solid var(--gold-flood);
+    box-shadow: 0 20px 44px -14px rgba(5, 12, 9, 0.72);
+    display: grid;
+    gap: 0.22rem;
+    transform-origin: top right;
+  }
+
+  .mobile-more-menu[hidden] {
+    display: none;
+  }
+
+  .mobile-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    min-height: 42px;
+    padding: 0.45rem 0.72rem;
+    border-radius: var(--radius-xs);
+    border: 0;
+    background-color: transparent;
+    color: var(--color-ink-on-dark);
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 130ms ease, color 130ms ease;
+  }
+
+  .mobile-menu-item:active {
+    background-color: var(--color-surface-dark-hover);
+  }
+
+  .mobile-menu-item.is-danger {
+    background-color: rgba(220, 38, 38, 0.2);
+    color: #fecaca;
+  }
+
+  .mobile-menu-item.is-danger:active {
+    background-color: #dc2626;
+    color: #ffffff;
+  }
+
+  .mobile-menu-divider {
+    border: 0;
+    border-top: 1px solid var(--color-border-dark-strong);
+    margin: 0.2rem 0.25rem;
   }
 
   .util-btn {
@@ -2415,11 +2577,13 @@ const bootstrapPayload = authenticated
   }
 
   /* ==================== RESPONSIVE ==================== */
-  @media (max-width: 1080px) {
-    .studio-topbar {
-      position: static;
+  @media (hover: none) and (pointer: coarse) {
+    .kbd-hint {
+      display: none;
     }
+  }
 
+  @media (max-width: 1080px) {
     .studio-layout {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -2442,6 +2606,35 @@ const bootstrapPayload = authenticated
 
     .emblem-picker-row {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .studio-topbar {
+      padding-block: 0.65rem;
+    }
+
+    .studio-topbar-inner {
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+    }
+
+    .studio-desktop-actions,
+    .studio-desktop-logout {
+      display: none;
+    }
+
+    .studio-mobile-menu-wrap {
+      display: block;
+    }
+
+    .studio-topbar .admin-theme-toggle {
+      width: 40px;
+      height: 40px;
+    }
+
+    .kbd-hint {
+      display: none;
     }
   }
 
@@ -3964,8 +4157,45 @@ const bootstrapPayload = authenticated
       });
     });
 
-    // Export & Import JSON
-    q<HTMLButtonElement>('[data-export-json]')?.addEventListener('click', () => {
+    // Mobile compact overflow menu (⋯)
+    const mobileMenuWrap = q<HTMLElement>('[data-mobile-menu-wrap]');
+    const mobileMenuBtn = q<HTMLButtonElement>('[data-mobile-menu-btn]');
+    const mobileMenuEl = q<HTMLElement>('[data-mobile-menu]');
+
+    const closeMobileMenu = (restoreFocus = false) => {
+      if (!mobileMenuEl || mobileMenuEl.hidden) return;
+      mobileMenuEl.hidden = true;
+      mobileMenuBtn?.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) mobileMenuBtn?.focus();
+    };
+
+    mobileMenuBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!mobileMenuEl) return;
+      const willOpen = mobileMenuEl.hidden;
+      mobileMenuEl.hidden = !willOpen;
+      mobileMenuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (mobileMenuWrap && !mobileMenuWrap.contains(e.target as Node)) {
+        closeMobileMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileMenuEl && !mobileMenuEl.hidden) {
+        closeMobileMenu(true);
+      }
+    });
+
+    qa<HTMLElement>('[data-mobile-menu-close]').forEach((el) =>
+      el.addEventListener('click', () => closeMobileMenu())
+    );
+
+    // Export & Import JSON (wired to both desktop & mobile menu buttons)
+    const handleExportJson = () => {
+      closeMobileMenu();
       const stamp = new Date().toISOString().slice(0, 10);
       const blob = new Blob([JSON.stringify({ overrides }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3975,9 +4205,14 @@ const bootstrapPayload = authenticated
       a.click();
       URL.revokeObjectURL(url);
       showToast(`Backup JSON diunduh (${Object.keys(overrides).length} hero kustom).`);
-    });
+    };
+
+    qa<HTMLButtonElement>('[data-export-json]').forEach((btn) =>
+      btn.addEventListener('click', handleExportJson)
+    );
 
     q<HTMLInputElement>('[data-import-json]')?.addEventListener('change', async (e) => {
+      closeMobileMenu();
       const input = e.currentTarget as HTMLInputElement;
       const file = input.files?.[0];
       if (!file) return;
@@ -4014,8 +4249,9 @@ const bootstrapPayload = authenticated
       }
     });
 
-    // Logout
-    q<HTMLButtonElement>('[data-admin-logout]')?.addEventListener('click', async () => {
+    // Logout (wired to both desktop & mobile menu buttons)
+    const handleLogout = async () => {
+      closeMobileMenu();
       if (isDirty()) {
         const curName = heroBySlug.get(activeSlug)?.name || activeSlug;
         const decision = await askUnsavedDecision(
@@ -4029,10 +4265,25 @@ const bootstrapPayload = authenticated
       }
       await fetch('/api/admin/logout', { method: 'POST' });
       window.location.reload();
-    });
+    };
 
-    // Global Keyboard Shortcuts: Ctrl/Cmd+S to save, / to search hero
+    qa<HTMLButtonElement>('[data-admin-logout]').forEach((btn) =>
+      btn.addEventListener('click', handleLogout)
+    );
+
+    // Hilangkan petunjuk & shortcut keyboard di perangkat mobile / sentuh
+    const mobileTouchMq = window.matchMedia('(max-width: 768px), (hover: none) and (pointer: coarse)');
+    const syncKeyboardHints = () => {
+      if (rosterSearchEl) {
+        rosterSearchEl.placeholder = mobileTouchMq.matches ? 'Cari hero…' : 'Cari hero… (tekan /)';
+      }
+    };
+    syncKeyboardHints();
+    mobileTouchMq.addEventListener?.('change', syncKeyboardHints);
+
+    // Global Keyboard Shortcuts (desktop only): Ctrl/Cmd+S to save, / to search hero
     window.addEventListener('keydown', (e) => {
+      if (mobileTouchMq.matches) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         saveCurrentHero();
