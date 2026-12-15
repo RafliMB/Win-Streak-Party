@@ -1,7 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
 import { getConfiguredAdminPassword, isAdminRequestAuthenticated } from '../lib/admin-auth';
 import { getAllHeroOverrides, getStorageBackend, type HeroOverridesMap } from '../lib/hero-overrides';
 import { mlbbHeroes, heroLanes } from '../data/heroes';
@@ -37,11 +35,33 @@ const bootstrapPayload = authenticated
   description="Panel admin Win Streak Party untuk mengelola build item, emblem, talent, battle spell, counter hero, dan tips semua 133 hero Mobile Legends."
   noindex={true}
 >
-  <Header />
-
   <main id="konten-utama" class="admin-main">
     {!authenticated ? (
       <section class="login-stage" aria-labelledby="admin-login-title">
+        <button
+          type="button"
+          class="admin-theme-toggle is-floating"
+          aria-label="Ubah ke mode gelap"
+          aria-pressed="false"
+          title="Ganti tema terang atau gelap"
+          data-admin-theme-toggle
+        >
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2" />
+            <line x1="12" y1="2.5" x2="12" y2="4.5" />
+            <line x1="12" y1="19.5" x2="12" y2="21.5" />
+            <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+            <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+            <line x1="2.5" y1="12" x2="4.5" y2="12" />
+            <line x1="19.5" y1="12" x2="21.5" y2="12" />
+            <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+            <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+
         <div class="wrap login-wrap">
           <div class="login-card">
             <div class="login-head">
@@ -85,6 +105,8 @@ const bootstrapPayload = authenticated
                     class="login-input"
                     placeholder="Masukkan password admin…"
                     autocomplete="current-password"
+                    aria-describedby="admin-login-error"
+                    aria-invalid="false"
                     required
                     disabled={!password}
                   />
@@ -93,9 +115,19 @@ const bootstrapPayload = authenticated
                     class="pass-toggle-btn"
                     id="pass-toggle-btn"
                     aria-label="Tampilkan password"
+                    aria-pressed="false"
                     title="Tampilkan / sembunyikan password"
                   >
-                    Lihat
+                    <svg class="eye-ico eye-show" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <svg class="eye-ico eye-hide" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+                      <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+                      <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+                      <path d="m2 2 20 20" />
+                    </svg>
                   </button>
                 </div>
                 <p class="login-error" id="admin-login-error" role="alert" hidden></p>
@@ -112,43 +144,36 @@ const bootstrapPayload = authenticated
             </form>
 
             <div class="login-foot">
-              <a href="/hero" class="login-back-link">← Kembali ke Daftar Hero</a>
+              <a href="/" class="login-back-link">← Kembali ke Website</a>
+              <a href="/hero" class="login-back-link">Daftar Hero →</a>
             </div>
           </div>
         </div>
       </section>
     ) : (
       <div class="studio-shell" data-admin-studio>
-        <!-- Top Utility Bar -->
-        <section class="studio-topbar">
+        <!-- Dedicated Sticky Admin Studio Topbar -->
+        <header class="studio-topbar">
           <div class="wrap studio-topbar-inner">
             <div class="studio-title-group">
-              <span class="studio-badge">ADMIN STUDIO</span>
-              <h1 class="studio-h1">KELOLA BUILD, COUNTER &amp; TIPS HERO</h1>
+              <a
+                href="/"
+                class="studio-logo-link"
+                aria-label="Kembali ke Beranda Win Streak Party"
+                title="Kembali ke Website Win Streak Party"
+              >
+                <img
+                  src="/images/brand/wsp-logo-white.png"
+                  alt=""
+                  width="32"
+                  height="28"
+                  aria-hidden="true"
+                />
+              </a>
+              <h1 class="studio-badge">ADMIN STUDIO</h1>
             </div>
 
             <div class="studio-util-actions">
-              <span
-                class={`storage-pill is-${storage}`}
-                data-storage-pill
-                title={
-                  storage === 'redis'
-                    ? 'Terhubung ke Upstash Redis / Vercel Storage (simpan langsung live)'
-                    : storage === 'local-file'
-                      ? 'Menyimpan ke file lokal data/hero-overrides.json'
-                      : 'Penyimpanan Vercel Storage / Upstash Redis belum dihubungkan'
-                }
-              >
-                <span class="storage-dot" aria-hidden="true"></span>
-                <span>
-                  {storage === 'redis'
-                    ? 'Redis Live'
-                    : storage === 'local-file'
-                      ? 'Penyimpanan Lokal'
-                      : 'Perlu Setup Redis'}
-                </span>
-              </span>
-
               <button type="button" class="util-btn" data-export-json>
                 Export JSON
               </button>
@@ -156,12 +181,38 @@ const bootstrapPayload = authenticated
                 <span>Import JSON</span>
                 <input type="file" accept="application/json,.json" hidden data-import-json />
               </label>
+              <a href="/hero" class="util-btn">
+                ← Website
+              </a>
+              <button
+                type="button"
+                class="admin-theme-toggle"
+                aria-label="Ubah ke mode gelap"
+                aria-pressed="false"
+                title="Ganti tema terang atau gelap"
+                data-admin-theme-toggle
+              >
+                <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.2" />
+                  <line x1="12" y1="2.5" x2="12" y2="4.5" />
+                  <line x1="12" y1="19.5" x2="12" y2="21.5" />
+                  <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+                  <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+                  <line x1="2.5" y1="12" x2="4.5" y2="12" />
+                  <line x1="19.5" y1="12" x2="21.5" y2="12" />
+                  <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+                  <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+                </svg>
+                <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              </button>
               <button type="button" class="util-btn is-danger" data-admin-logout>
                 Keluar
               </button>
             </div>
           </div>
-        </section>
+        </header>
 
         {storage === 'unconfigured' && (
           <div class="wrap">
@@ -228,7 +279,7 @@ const bootstrapPayload = authenticated
           <!-- Right Workspace: Visual Hero Editor -->
           <section class="editor-panel" aria-label="Editor Build, Counter, dan Tips Hero">
             <!-- Sticky Hero Header & Save Bar -->
-            <header class="editor-head">
+            <header class="editor-head" data-ed-hero-head>
               <div class="editor-hero-id">
                 <img
                   class="editor-hero-avatar"
@@ -268,12 +319,14 @@ const bootstrapPayload = authenticated
             </header>
 
             <!-- Section Navigation Tabs -->
-            <nav class="editor-tabs" role="tablist" aria-label="Bagian editor hero">
+            <nav class="editor-tabs" role="tablist" aria-label="Bagian editor hero" data-ed-tablist>
               <button
                 type="button"
+                id="ed-tab-build"
                 class="ed-tab"
                 role="tab"
                 aria-selected="true"
+                aria-controls="ed-panel-build"
                 data-ed-tab="build"
               >
                 <span>1. Build, Emblem &amp; Spell</span>
@@ -281,9 +334,12 @@ const bootstrapPayload = authenticated
               </button>
               <button
                 type="button"
+                id="ed-tab-counter"
                 class="ed-tab"
                 role="tab"
                 aria-selected="false"
+                aria-controls="ed-panel-counter"
+                tabindex="-1"
                 data-ed-tab="counter"
               >
                 <span>2. Counter Hero &amp; Item</span>
@@ -291,9 +347,12 @@ const bootstrapPayload = authenticated
               </button>
               <button
                 type="button"
+                id="ed-tab-tips"
                 class="ed-tab"
                 role="tab"
                 aria-selected="false"
+                aria-controls="ed-panel-tips"
+                tabindex="-1"
                 data-ed-tab="tips"
               >
                 <span>3. Tips &amp; Gaya Main</span>
@@ -302,7 +361,13 @@ const bootstrapPayload = authenticated
             </nav>
 
             <!-- TAB 1: BUILD, EMBLEM, TALENT, SPELL -->
-            <div class="ed-panel" data-ed-panel="build">
+            <div
+              id="ed-panel-build"
+              class="ed-panel"
+              role="tabpanel"
+              aria-labelledby="ed-tab-build"
+              data-ed-panel="build"
+            >
               <div class="ed-card">
                 <div class="ed-card-head">
                   <div>
@@ -311,6 +376,7 @@ const bootstrapPayload = authenticated
                   </div>
                 </div>
                 <div class="build-slots-grid" data-build-slots></div>
+                <p class="build-dup-warn" data-build-dup-warn role="status" hidden></p>
               </div>
 
               <div class="ed-card">
@@ -338,7 +404,14 @@ const bootstrapPayload = authenticated
             </div>
 
             <!-- TAB 2: COUNTER HERO & ITEM COUNTER -->
-            <div class="ed-panel" data-ed-panel="counter" hidden>
+            <div
+              id="ed-panel-counter"
+              class="ed-panel"
+              role="tabpanel"
+              aria-labelledby="ed-tab-counter"
+              data-ed-panel="counter"
+              hidden
+            >
               <div class="ed-card">
                 <div class="ed-card-head">
                   <div>
@@ -378,16 +451,24 @@ const bootstrapPayload = authenticated
             </div>
 
             <!-- TAB 3: TIPS & GAYA MAIN -->
-            <div class="ed-panel" data-ed-panel="tips" hidden>
+            <div
+              id="ed-panel-tips"
+              class="ed-panel"
+              role="tabpanel"
+              aria-labelledby="ed-tab-tips"
+              data-ed-panel="tips"
+              hidden
+            >
               <div class="ed-card">
                 <div class="ed-card-head">
                   <div>
-                    <h3 class="ed-card-title">FOKUS GAYA MAIN HERO</h3>
+                    <h3 class="ed-card-title"><label for="admin-playstyle-input">FOKUS GAYA MAIN HERO</label></h3>
                     <p class="ed-card-sub">Panduan singkat cara memainkan hero ini dengan efektif di tim (tampil di kotak Story &amp; Profil Hero).</p>
                   </div>
                   <span class="char-counter" data-playstyle-counter>0 / 500</span>
                 </div>
                 <textarea
+                  id="admin-playstyle-input"
                   class="ed-textarea"
                   rows="3"
                   maxlength="500"
@@ -506,6 +587,37 @@ const bootstrapPayload = authenticated
           </div>
         </dialog>
 
+        <!-- In-App Unsaved Changes Confirmation Dialog -->
+        <dialog class="studio-dialog is-compact" data-confirm-dialog aria-labelledby="confirm-dialog-title">
+          <div class="dialog-box">
+            <div class="dialog-head">
+              <div>
+                <h3 id="confirm-dialog-title" class="dialog-title">PERUBAHAN BELUM DISIMPAN</h3>
+                <p class="dialog-sub" data-confirm-dialog-desc>
+                  Ada perubahan yang belum tersimpan. Simpan dulu atau buang perubahan?
+                </p>
+              </div>
+              <button type="button" class="dialog-close" data-confirm-cancel aria-label="Batal">✕</button>
+            </div>
+            <div class="confirm-dialog-body">
+              <p class="confirm-dialog-note" data-confirm-dialog-note>
+                Perubahan yang disimpan akan langsung tampil live di halaman detail hero dan simulator draft 5v5.
+              </p>
+            </div>
+            <div class="dialog-foot confirm-dialog-foot">
+              <button type="button" class="ed-btn ed-btn-ghost" data-confirm-cancel>Batal</button>
+              <div class="confirm-dialog-right">
+                <button type="button" class="ed-btn ed-btn-danger-ghost" data-confirm-discard>
+                  Buang Perubahan
+                </button>
+                <button type="button" class="ed-btn ed-btn-primary" data-confirm-save>
+                  Simpan &amp; Lanjut
+                </button>
+              </div>
+            </div>
+          </div>
+        </dialog>
+
         <!-- Sonner-style Floating Toast -->
         <div class="toast-region" aria-live="polite" aria-atomic="true">
           <div class="studio-toast" data-studio-toast data-open="false" role="status">
@@ -522,19 +634,112 @@ const bootstrapPayload = authenticated
       </div>
     )}
   </main>
-
-  <Footer />
 </BaseLayout>
 
 <style>
   .admin-main {
+    --studio-bar-h: 64px;
     background-color: var(--color-canvas);
-    min-height: calc(100svh - var(--header-h) - 180px);
+    min-height: 100dvh;
+    scroll-padding-bottom: 6rem;
+  }
+
+  .admin-main :is(button, a, input, textarea, [tabindex]) {
+    touch-action: manipulation;
+  }
+
+  .admin-main :is(button, a, input, textarea, label.util-import-label):focus-visible {
+    outline: 2.5px solid var(--gold-flood);
+    outline-offset: 2px;
+  }
+
+  .admin-main :global(button:focus-visible),
+  .admin-main :global(textarea:focus-visible),
+  .admin-main :global(input:focus-visible) {
+    outline: 2.5px solid var(--gold-flood);
+    outline-offset: 2px;
   }
 
   /* ==================== LOGIN GATE ==================== */
   .login-stage {
-    padding-block: clamp(3rem, 7vw, 5.5rem);
+    position: relative;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .admin-theme-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: transparent;
+    color: var(--color-ink-on-dark);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms var(--ease-out);
+  }
+
+  .admin-theme-toggle.is-floating {
+    position: fixed;
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+    z-index: 30;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-heading);
+    box-shadow: 0 8px 22px -12px rgba(10, 20, 16, 0.35);
+  }
+
+  .admin-theme-toggle:active {
+    transform: scale(0.94);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .admin-theme-toggle:hover {
+      border-color: var(--gold-flood);
+      color: var(--gold-flood);
+      background-color: var(--color-surface-dark-hover);
+    }
+
+    .admin-theme-toggle.is-floating:hover {
+      background-color: var(--color-surface-muted);
+      color: var(--color-heading);
+    }
+  }
+
+  .admin-theme-toggle svg {
+    position: absolute;
+    transition: opacity 260ms var(--ease-out), transform 360ms var(--ease-out);
+  }
+
+  .admin-theme-toggle .icon-sun {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  .admin-theme-toggle .icon-moon {
+    opacity: 0;
+    transform: scale(0.45) rotate(90deg);
+    color: var(--gold-flood);
+  }
+
+  :global(:root[data-theme='dark']) .admin-theme-toggle .icon-sun {
+    opacity: 0;
+    transform: scale(0.45) rotate(-90deg);
+  }
+
+  :global(:root[data-theme='dark']) .admin-theme-toggle .icon-moon {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
   }
 
   .login-wrap {
@@ -632,15 +837,16 @@ const bootstrapPayload = authenticated
   }
 
   .login-pass-wrap {
+    position: relative;
     display: flex;
-    gap: 0.5rem;
+    align-items: center;
   }
 
   .login-input {
-    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
     min-height: 46px;
-    padding: 0.6rem 0.9rem;
+    padding: 0.6rem 3.1rem 0.6rem 0.9rem;
     border-radius: var(--radius-sm);
     border: 1.5px solid var(--color-border-strong);
     background-color: var(--color-canvas);
@@ -652,21 +858,50 @@ const bootstrapPayload = authenticated
     border-color: var(--color-rule);
   }
 
+  .login-input[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
   .pass-toggle-btn {
-    min-height: 46px;
-    padding-inline: 0.9rem;
-    border-radius: var(--radius-sm);
-    border: 1.5px solid var(--color-border-strong);
-    background-color: var(--color-canvas);
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: var(--radius-xs);
+    border: 0;
+    background-color: transparent;
     color: var(--color-ink-muted);
-    font-size: var(--text-xs);
-    font-weight: 700;
     cursor: pointer;
-    transition: transform 140ms var(--ease-out), background-color 140ms ease;
+    transition: transform 140ms var(--ease-out), background-color 140ms ease, color 140ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pass-toggle-btn:hover {
+      background-color: var(--color-surface-muted);
+      color: var(--color-heading);
+    }
   }
 
   .pass-toggle-btn:active {
-    transform: scale(0.97);
+    transform: translateY(-50%) scale(0.94);
+  }
+
+  .pass-toggle-btn .eye-hide {
+    display: none;
+  }
+
+  .pass-toggle-btn[aria-pressed='true'] .eye-show {
+    display: none;
+  }
+
+  .pass-toggle-btn[aria-pressed='true'] .eye-hide {
+    display: block;
   }
 
   .login-error {
@@ -685,6 +920,10 @@ const bootstrapPayload = authenticated
   }
 
   .login-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     padding: 0.9rem 1.65rem 1.35rem;
     border-top: 1px solid var(--color-border);
   }
@@ -696,16 +935,44 @@ const bootstrapPayload = authenticated
     text-decoration: none;
   }
 
+  @media (hover: hover) and (pointer: fine) {
+    .login-back-link:hover {
+      color: var(--color-heading);
+    }
+  }
+
   /* ==================== STUDIO TOPBAR ==================== */
   .studio-shell {
     padding-bottom: 4.5rem;
   }
 
   .studio-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
     background-color: var(--color-band-bg);
     color: var(--color-ink-on-dark);
     border-bottom: 2px solid var(--gold-flood);
-    padding-block: 1.15rem;
+    padding-block: 0.85rem;
+  }
+
+  .studio-logo-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.2rem;
+    border-radius: var(--radius-xs);
+    transition: opacity 140ms ease, transform 140ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .studio-logo-link:hover {
+      opacity: 0.85;
+    }
+  }
+
+  .studio-logo-link:active {
+    transform: scale(0.95);
   }
 
   .studio-topbar-inner {
@@ -726,21 +993,15 @@ const bootstrapPayload = authenticated
   .studio-badge {
     display: inline-flex;
     align-items: center;
-    padding: 0.18rem 0.52rem;
-    border-radius: 3px;
+    padding: 0.24rem 0.62rem;
+    border-radius: 4px;
     background-color: var(--gold-flood);
     color: var(--pine-deep);
-    font-size: 0.68rem;
+    font-family: var(--font-body);
+    font-size: 0.72rem;
     font-weight: 800;
+    line-height: 1.2;
     letter-spacing: 0.06em;
-  }
-
-  .studio-h1 {
-    font-family: var(--font-display);
-    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
-    line-height: 1;
-    letter-spacing: 0.03em;
-    color: var(--color-ink-on-dark);
   }
 
   .studio-util-actions {
@@ -750,40 +1011,11 @@ const bootstrapPayload = authenticated
     gap: 0.5rem;
   }
 
-  .storage-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 34px;
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
-    border: 1px solid var(--color-border-dark-strong);
-    background-color: var(--color-band-elevated);
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--color-ink-on-dark);
-  }
-
-  .storage-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: #4ade80;
-  }
-
-  .storage-pill.is-local-file .storage-dot {
-    background-color: var(--gold-flood);
-  }
-
-  .storage-pill.is-unconfigured .storage-dot {
-    background-color: #f87171;
-  }
-
   .util-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 34px;
+    min-height: 36px;
     padding: 0.25rem 0.72rem;
     border-radius: var(--radius-xs);
     border: 1px solid var(--color-border-dark-strong);
@@ -791,8 +1023,15 @@ const bootstrapPayload = authenticated
     color: var(--color-ink-on-dark);
     font-size: 0.76rem;
     font-weight: 700;
+    text-decoration: none;
     cursor: pointer;
-    transition: transform 140ms var(--ease-out), background-color 140ms ease, border-color 140ms ease;
+    transition: transform 140ms var(--ease-out), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .util-btn.is-danger {
+    background-color: rgba(220, 38, 38, 0.22);
+    border-color: rgba(248, 113, 113, 0.72);
+    color: #fecaca;
   }
 
   .util-btn:active {
@@ -806,8 +1045,9 @@ const bootstrapPayload = authenticated
     }
 
     .util-btn.is-danger:hover {
-      border-color: #f87171;
-      color: #fca5a5;
+      background-color: #dc2626;
+      border-color: #ef4444;
+      color: #ffffff;
     }
   }
 
@@ -843,8 +1083,8 @@ const bootstrapPayload = authenticated
   /* Left Roster Panel */
   .roster-panel {
     position: sticky;
-    top: calc(var(--header-h) + 1rem);
-    max-height: calc(100svh - var(--header-h) - 2rem);
+    top: calc(var(--studio-bar-h) + 1rem);
+    max-height: calc(100dvh - var(--studio-bar-h) - 2rem);
     display: flex;
     flex-direction: column;
     background-color: var(--color-surface);
@@ -896,13 +1136,13 @@ const bootstrapPayload = authenticated
 
   .roster-pill,
   .lane-chip {
-    min-height: 28px;
-    padding: 0.16rem 0.52rem;
+    min-height: 32px;
+    padding: 0.22rem 0.58rem;
     border-radius: var(--radius-xs);
     border: 1px solid var(--color-border-strong);
     background-color: var(--color-canvas);
     color: var(--color-ink-muted);
-    font-size: 0.71rem;
+    font-size: 0.72rem;
     font-weight: 700;
     cursor: pointer;
     transition: transform 140ms var(--ease-out), background-color 140ms ease, color 140ms ease, border-color 140ms ease;
@@ -929,9 +1169,10 @@ const bootstrapPayload = authenticated
 
   .roster-list {
     overflow-y: auto;
-    padding: 0.4rem;
+    overscroll-behavior: contain;
+    padding: 0.45rem;
     display: grid;
-    gap: 0.22rem;
+    gap: 0.28rem;
     align-content: start;
   }
 
@@ -1032,6 +1273,7 @@ const bootstrapPayload = authenticated
     background-color: var(--color-surface);
     border: 1.5px solid var(--color-rule);
     border-radius: var(--radius-md);
+    scroll-margin-top: calc(var(--studio-bar-h) + 0.75rem);
   }
 
   .editor-hero-id {
@@ -1088,9 +1330,13 @@ const bootstrapPayload = authenticated
   }
 
   .ed-dirty-pill {
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 800;
-    color: #d97706;
+    color: #9a3412;
+  }
+
+  :global(:root[data-theme='dark']) .ed-dirty-pill {
+    color: #fbbf24;
   }
 
   .ed-dirty-pill[hidden] {
@@ -1282,6 +1528,7 @@ const bootstrapPayload = authenticated
   }
 
   .studio-shell :global(.build-slot-card) {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1291,7 +1538,39 @@ const bootstrapPayload = authenticated
     border: 1.5px solid var(--color-border-strong);
     background-color: var(--color-canvas);
     text-align: center;
-    transition: border-color 140ms ease, background-color 140ms ease;
+    transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .studio-shell :global(.build-slot-card:hover) {
+      border-color: var(--gold-flood);
+      box-shadow: 0 6px 16px -10px rgba(10, 20, 16, 0.35);
+    }
+  }
+
+  .studio-shell :global(.build-slot-card.is-dup) {
+    border-color: #d97706;
+  }
+
+  .build-dup-warn {
+    padding: 0.58rem 0.8rem;
+    border-radius: var(--radius-xs);
+    background-color: rgba(251, 176, 59, 0.14);
+    border: 1px solid rgba(180, 83, 9, 0.45);
+    color: #9a3412;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  :global(:root[data-theme='dark']) .build-dup-warn {
+    background-color: rgba(251, 191, 36, 0.12);
+    border-color: rgba(251, 191, 36, 0.42);
+    color: #fcd34d;
+  }
+
+  .build-dup-warn[hidden] {
+    display: none;
   }
 
   .studio-shell :global(.build-slot-trigger) {
@@ -1341,20 +1620,25 @@ const bootstrapPayload = authenticated
 
   .studio-shell :global(.build-slot-move) {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.38rem;
     margin-top: auto;
   }
 
   .studio-shell :global(.slot-move-btn) {
-    width: 28px;
-    height: 24px;
-    border-radius: 4px;
+    min-width: 34px;
+    min-height: 30px;
+    border-radius: 5px;
     border: 1px solid var(--color-border-strong);
     background-color: var(--color-surface);
     color: var(--color-ink-muted);
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     font-weight: 800;
     cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, transform 120ms var(--ease-out);
+  }
+
+  .studio-shell :global(.slot-move-btn:active:not(:disabled)) {
+    transform: scale(0.94);
   }
 
   .studio-shell :global(.slot-move-btn:disabled) {
@@ -1370,6 +1654,7 @@ const bootstrapPayload = authenticated
   }
 
   .studio-shell :global(.emblem-opt) {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1392,6 +1677,17 @@ const bootstrapPayload = authenticated
   .studio-shell :global(.emblem-opt[aria-checked='true']) {
     background-color: var(--gold-stub);
     border-color: var(--pine-deep);
+    color: var(--pine-deep);
+    box-shadow: inset 0 0 0 1px var(--pine-deep);
+  }
+
+  .studio-shell :global(.emblem-opt[aria-checked='true']::after) {
+    content: '✓';
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 0.68rem;
+    font-weight: 900;
     color: var(--pine-deep);
   }
 
@@ -1497,6 +1793,15 @@ const bootstrapPayload = authenticated
     background-color: var(--gold-stub);
     border-color: var(--pine-deep);
     color: var(--pine-deep);
+    box-shadow: inset 0 0 0 1px var(--pine-deep);
+  }
+
+  .studio-shell :global(.spell-opt[aria-checked='true']::after) {
+    content: '✓';
+    margin-left: auto;
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: var(--pine-deep);
   }
 
   .studio-shell :global(.spell-opt-ico) {
@@ -1536,18 +1841,30 @@ const bootstrapPayload = authenticated
   }
 
   .studio-shell :global(.hero-chip-rm) {
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
     border: 0;
     background-color: rgba(185, 28, 28, 0.14);
     color: var(--color-error);
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     font-weight: 800;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    transition: background-color 130ms ease, color 130ms ease, transform 120ms var(--ease-out);
+  }
+
+  .studio-shell :global(.hero-chip-rm:active) {
+    transform: scale(0.92);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .studio-shell :global(.hero-chip-rm:hover) {
+      background-color: var(--color-error);
+      color: #ffffff;
+    }
   }
 
   .studio-shell :global(.empty-inline-hint) {
@@ -1571,10 +1888,11 @@ const bootstrapPayload = authenticated
   }
 
   .studio-shell :global(.citem-opt) {
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: 0.6rem;
-    padding: 0.6rem 0.72rem;
+    padding: 0.62rem 1.8rem 0.62rem 0.72rem;
     border-radius: var(--radius-xs);
     border: 1.5px solid var(--color-border-strong);
     background-color: var(--color-canvas);
@@ -1591,6 +1909,17 @@ const bootstrapPayload = authenticated
   .studio-shell :global(.citem-opt[aria-pressed='true']) {
     background-color: var(--gold-stub);
     border-color: var(--pine-deep);
+    color: var(--pine-deep);
+    box-shadow: inset 0 0 0 1px var(--pine-deep);
+  }
+
+  .studio-shell :global(.citem-opt[aria-pressed='true']::after) {
+    content: '✓';
+    position: absolute;
+    top: 0.55rem;
+    right: 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 900;
     color: var(--pine-deep);
   }
 
@@ -1705,19 +2034,24 @@ const bootstrapPayload = authenticated
   .studio-shell :global(.tip-actions) {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.38rem;
   }
 
   .studio-shell :global(.tip-act-btn) {
-    width: 30px;
-    height: 26px;
-    border-radius: 4px;
+    width: 34px;
+    height: 32px;
+    border-radius: 5px;
     border: 1px solid var(--color-border-strong);
     background-color: var(--color-surface);
     color: var(--color-ink-muted);
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     font-weight: 800;
     cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, transform 120ms var(--ease-out);
+  }
+
+  .studio-shell :global(.tip-act-btn:active:not(:disabled)) {
+    transform: scale(0.94);
   }
 
   .studio-shell :global(.tip-act-btn.is-del) {
@@ -1777,8 +2111,33 @@ const bootstrapPayload = authenticated
     background: transparent;
     max-width: 780px;
     width: calc(100vw - 2rem);
-    max-height: min(84svh, 740px);
+    max-height: min(84dvh, 740px);
     margin: auto;
+  }
+
+  .studio-dialog.is-compact {
+    max-width: 500px;
+  }
+
+  .confirm-dialog-body {
+    padding: 1.15rem 1.25rem;
+  }
+
+  .confirm-dialog-note {
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+    line-height: 1.55;
+  }
+
+  .confirm-dialog-foot {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .confirm-dialog-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   .studio-dialog::backdrop {
@@ -1835,16 +2194,24 @@ const bootstrapPayload = authenticated
   }
 
   .dialog-close {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     border-radius: var(--radius-xs);
     border: 1px solid var(--color-border-dark-strong);
     background-color: transparent;
     color: var(--color-ink-on-dark);
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     font-weight: 800;
     cursor: pointer;
     flex-shrink: 0;
+    transition: background-color 130ms ease, border-color 130ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dialog-close:hover {
+      background-color: var(--color-surface-dark-hover);
+      border-color: var(--gold-flood);
+    }
   }
 
   .dialog-toolbar {
@@ -1873,13 +2240,13 @@ const bootstrapPayload = authenticated
   }
 
   .dialog-pill {
-    min-height: 30px;
-    padding: 0.18rem 0.62rem;
+    min-height: 34px;
+    padding: 0.24rem 0.68rem;
     border-radius: var(--radius-xs);
     border: 1px solid var(--color-border-strong);
     background-color: var(--color-canvas);
     color: var(--color-ink-muted);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
   }
@@ -1899,6 +2266,7 @@ const bootstrapPayload = authenticated
   .picker-grid {
     padding: 0.95rem 1.25rem;
     overflow-y: auto;
+    overscroll-behavior: contain;
     display: grid;
     gap: 0.5rem;
   }
@@ -1996,10 +2364,15 @@ const bootstrapPayload = authenticated
   /* ==================== SONNER-STYLE TOAST ==================== */
   .toast-region {
     position: fixed;
-    right: 1.25rem;
-    bottom: 1.25rem;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
     z-index: 120;
     pointer-events: none;
+    transition: bottom 180ms var(--ease-out);
+  }
+
+  .studio-shell[data-dirty='true'] .toast-region {
+    bottom: calc(5.2rem + env(safe-area-inset-bottom));
   }
 
   .studio-toast {
@@ -2043,13 +2416,24 @@ const bootstrapPayload = authenticated
 
   /* ==================== RESPONSIVE ==================== */
   @media (max-width: 1080px) {
+    .studio-topbar {
+      position: static;
+    }
+
     .studio-layout {
       grid-template-columns: minmax(0, 1fr);
     }
 
     .roster-panel {
       position: static;
-      max-height: 290px;
+      max-height: none;
+    }
+
+    .roster-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-height: min(46dvh, 360px);
+      gap: 0.35rem;
+      padding: 0.55rem;
     }
 
     .build-slots-grid {
@@ -2062,6 +2446,33 @@ const bootstrapPayload = authenticated
   }
 
   @media (max-width: 680px) {
+    .roster-controls {
+      padding: 0.72rem;
+      gap: 0.48rem;
+    }
+
+    .roster-lane-row {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .roster-lane-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .roster-lane-row .lane-chip {
+      flex-shrink: 0;
+    }
+
+    .roster-list {
+      grid-template-columns: minmax(0, 1fr);
+      max-height: min(50dvh, 360px);
+      padding: 0.5rem;
+    }
+
     .editor-tabs {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -2084,6 +2495,54 @@ const bootstrapPayload = authenticated
 
     .editor-head-actions .ed-btn {
       flex: 1 1 auto;
+      min-height: 44px;
+    }
+
+    .roster-search,
+    .dialog-search,
+    .ed-textarea,
+    .studio-shell :global(.tip-textarea) {
+      font-size: 16px;
+    }
+
+    .roster-pill,
+    .lane-chip,
+    .dialog-pill {
+      min-height: 38px;
+      padding-inline: 0.68rem;
+    }
+
+    .studio-shell :global(.slot-move-btn) {
+      min-width: 38px;
+      min-height: 36px;
+    }
+
+    .studio-shell :global(.tip-act-btn) {
+      width: 38px;
+      height: 36px;
+    }
+
+    .studio-shell :global(.hero-chip-rm) {
+      width: 32px;
+      height: 32px;
+    }
+
+    .dialog-close {
+      width: 44px;
+      height: 44px;
+    }
+
+    .sticky-save-bar {
+      bottom: max(0.65rem, env(safe-area-inset-bottom));
+    }
+
+    .toast-region {
+      left: max(0.85rem, env(safe-area-inset-left));
+      right: max(0.85rem, env(safe-area-inset-right));
+    }
+
+    .studio-toast {
+      width: 100%;
     }
   }
 
@@ -2091,13 +2550,32 @@ const bootstrapPayload = authenticated
     .ed-btn,
     .util-btn,
     .ed-tab,
-    .studio-toast {
-      transition: none;
+    .studio-toast,
+    .toast-region,
+    .pass-toggle-btn,
+    .roster-pill,
+    .lane-chip,
+    .dialog-close,
+    .studio-dialog[open] .dialog-box,
+    .studio-shell :global(.roster-item),
+    .studio-shell :global(.build-slot-card),
+    .studio-shell :global(.build-slot-img),
+    .studio-shell :global(.slot-move-btn),
+    .studio-shell :global(.emblem-opt),
+    .studio-shell :global(.talent-slot-btn),
+    .studio-shell :global(.spell-opt),
+    .studio-shell :global(.hero-chip-rm),
+    .studio-shell :global(.citem-opt),
+    .studio-shell :global(.tip-act-btn),
+    .studio-shell :global(.pick-card) {
+      transition: none !important;
+      animation: none !important;
     }
   }
 </style>
 
 <script>
+  import { initThemeWaveToggle } from '../scripts/theme-wave';
   import {
     META_HERO_RANKING,
     heroBySlug,
@@ -2120,6 +2598,12 @@ const bootstrapPayload = authenticated
   } from '../data/mlbb-catalog';
   import type { HeroOverrideRecord, HeroOverridesMap } from '../lib/hero-overrides';
 
+  // ==================== 0. STUDIO THEME TOGGLE ====================
+  const adminThemeBtn = document.querySelector<HTMLButtonElement>('[data-admin-theme-toggle]');
+  if (adminThemeBtn) {
+    initThemeWaveToggle(adminThemeBtn);
+  }
+
   // ==================== 1. LOGIN PAGE SCRIPT ====================
   const loginForm = document.getElementById('admin-login-form') as HTMLFormElement | null;
   if (loginForm) {
@@ -2132,18 +2616,29 @@ const bootstrapPayload = authenticated
       if (!passInput) return;
       const show = passInput.type === 'password';
       passInput.type = show ? 'text' : 'password';
-      toggleBtn.textContent = show ? 'Sembunyi' : 'Lihat';
+      toggleBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+    });
+
+    passInput?.addEventListener('input', () => {
+      passInput.setAttribute('aria-invalid', 'false');
+      if (errEl && !errEl.hidden) {
+        errEl.hidden = true;
+        errEl.textContent = '';
+      }
     });
 
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!passInput || !submitBtn) return;
       const password = passInput.value.trim();
+      passInput.setAttribute('aria-invalid', 'false');
       if (errEl) {
         errEl.hidden = true;
         errEl.textContent = '';
       }
       if (!password) {
+        passInput.setAttribute('aria-invalid', 'true');
         if (errEl) {
           errEl.textContent = 'Masukkan password admin terlebih dahulu.';
           errEl.hidden = false;
@@ -2167,12 +2662,14 @@ const bootstrapPayload = authenticated
           window.location.reload();
           return;
         }
+        passInput.setAttribute('aria-invalid', 'true');
         if (errEl) {
           errEl.textContent = data.error || 'Password admin salah.';
           errEl.hidden = false;
         }
         passInput.select();
       } catch {
+        passInput.setAttribute('aria-invalid', 'true');
         if (errEl) {
           errEl.textContent = 'Gagal terhubung ke server. Coba lagi.';
           errEl.hidden = false;
@@ -2289,6 +2786,7 @@ const bootstrapPayload = authenticated
     const rosterLaneBtns = qa<HTMLButtonElement>('[data-roster-lane]');
     const rosterListEl = q<HTMLElement>('[data-roster-list]');
 
+    const edHeroHeadEl = q<HTMLElement>('[data-ed-hero-head]');
     const edAvatarEl = q<HTMLImageElement>('[data-ed-avatar]');
     const edNameEl = q<HTMLElement>('[data-ed-name]');
     const edStatusEl = q<HTMLElement>('[data-ed-status]');
@@ -2301,6 +2799,7 @@ const bootstrapPayload = authenticated
     const edDiscardBtn = q<HTMLButtonElement>('[data-ed-discard]');
     const stickySaveBar = q<HTMLElement>('[data-sticky-save]');
 
+    const tabListEl = q<HTMLElement>('[data-ed-tablist]');
     const tabBtns = qa<HTMLButtonElement>('[data-ed-tab]');
     const tabPanels = qa<HTMLElement>('[data-ed-panel]');
     const tabCountBuild = q<HTMLElement>('[data-tab-count-build]');
@@ -2308,6 +2807,7 @@ const bootstrapPayload = authenticated
     const tabCountTips = q<HTMLElement>('[data-tab-count-tips]');
 
     const buildSlotsEl = q<HTMLElement>('[data-build-slots]');
+    const buildDupWarnEl = q<HTMLElement>('[data-build-dup-warn]');
     const emblemPickerEl = q<HTMLElement>('[data-emblem-picker]');
     const talentSlotsEl = q<HTMLElement>('[data-talent-slots]');
     const spellPickerEl = q<HTMLElement>('[data-spell-picker]');
@@ -2342,6 +2842,45 @@ const bootstrapPayload = authenticated
     const heroPickerGridEl = q<HTMLElement>('[data-hero-picker-grid]');
     const heroDialogCount = q<HTMLElement>('[data-hero-dialog-count]');
 
+    const confirmDialog = q<HTMLDialogElement>('[data-confirm-dialog]');
+    const confirmDialogDesc = q<HTMLElement>('[data-confirm-dialog-desc]');
+    const confirmSaveBtn = q<HTMLButtonElement>('[data-confirm-save]');
+    const confirmDiscardBtn = q<HTMLButtonElement>('[data-confirm-discard]');
+    const confirmCancelBtns = qa<HTMLButtonElement>('[data-confirm-cancel]');
+    let lastDialogTrigger: HTMLElement | null = null;
+
+    const askUnsavedDecision = (descText: string): Promise<'save' | 'discard' | 'cancel'> => {
+      if (!confirmDialog) {
+        return Promise.resolve(window.confirm(descText) ? 'discard' : 'cancel');
+      }
+      lastDialogTrigger = document.activeElement as HTMLElement | null;
+      if (confirmDialogDesc) confirmDialogDesc.textContent = descText;
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = (choice: 'save' | 'discard' | 'cancel') => {
+          if (settled) return;
+          settled = true;
+          confirmSaveBtn?.removeEventListener('click', onSave);
+          confirmDiscardBtn?.removeEventListener('click', onDiscard);
+          confirmCancelBtns.forEach((b) => b.removeEventListener('click', onCancel));
+          confirmDialog.removeEventListener('close', onClose);
+          if (confirmDialog.open) confirmDialog.close();
+          resolve(choice);
+        };
+        const onSave = () => finish('save');
+        const onDiscard = () => finish('discard');
+        const onCancel = () => finish('cancel');
+        const onClose = () => finish('cancel');
+
+        confirmSaveBtn?.addEventListener('click', onSave);
+        confirmDiscardBtn?.addEventListener('click', onDiscard);
+        confirmCancelBtns.forEach((b) => b.addEventListener('click', onCancel));
+        confirmDialog.addEventListener('close', onClose);
+        confirmDialog.showModal();
+        confirmSaveBtn?.focus();
+      });
+    };
+
     // Toast
     const toastEl = q<HTMLElement>('[data-studio-toast]');
     const toastMsgEl = q<HTMLElement>('[data-toast-msg]');
@@ -2362,6 +2901,7 @@ const bootstrapPayload = authenticated
 
     const syncDirtyUi = () => {
       const dirty = isDirty();
+      studioRoot.dataset.dirty = dirty ? 'true' : 'false';
       if (edDirtyEl) edDirtyEl.hidden = !dirty;
       if (stickySaveBar) stickySaveBar.hidden = !dirty;
       if (tabCountBuild) tabCountBuild.textContent = `${draft.build.length} Item`;
@@ -2457,7 +2997,9 @@ const bootstrapPayload = authenticated
           btn.append(tag);
         }
 
-        btn.addEventListener('click', () => switchHero(h.slug));
+        btn.addEventListener('click', () => {
+          void switchHero(h.slug, false, true);
+        });
         rosterListEl.append(btn);
       });
     };
@@ -2465,16 +3007,33 @@ const bootstrapPayload = authenticated
     // ==================== RENDER BUILD, EMBLEM, TALENT, SPELL ====================
     const renderBuildSlots = () => {
       if (!buildSlotsEl) return;
+      const counts = new Map<string, number>();
+      draft.build.forEach((nm) => counts.set(nm, (counts.get(nm) ?? 0) + 1));
+      const duplicates = Array.from(counts.entries()).filter(([, c]) => c > 1);
+
+      if (buildDupWarnEl) {
+        if (duplicates.length > 0) {
+          const summary = duplicates.map(([nm, c]) => `${nm} (${c}×)`).join(', ');
+          buildDupWarnEl.textContent = `Catatan: ${summary} dipasang di lebih dari satu slot — pasif unik item MLBB tidak menumpuk.`;
+          buildDupWarnEl.hidden = false;
+        } else {
+          buildDupWarnEl.hidden = true;
+          buildDupWarnEl.textContent = '';
+        }
+      }
+
       buildSlotsEl.replaceChildren();
       draft.build.forEach((itemName, idx) => {
+        const isDup = (counts.get(itemName) ?? 0) > 1;
         const card = document.createElement('div');
-        card.className = 'build-slot-card';
+        card.className = `build-slot-card${isDup ? ' is-dup' : ''}`;
 
         const trigger = document.createElement('button');
         trigger.type = 'button';
         trigger.className = 'build-slot-trigger';
         trigger.dataset.editBuildSlot = String(idx);
         trigger.title = `Klik untuk ganti item Slot ${idx + 1}`;
+        trigger.setAttribute('aria-label', `Slot ${idx + 1}: ${itemName}. Klik untuk mengganti item`);
 
         const num = document.createElement('span');
         num.className = 'build-slot-num';
@@ -2483,7 +3042,8 @@ const bootstrapPayload = authenticated
         const img = document.createElement('img');
         img.className = 'build-slot-img';
         img.src = getItemIcon(itemName);
-        img.alt = itemName;
+        img.alt = '';
+        img.setAttribute('aria-hidden', 'true');
         img.width = 52;
         img.height = 52;
 
@@ -2770,6 +3330,7 @@ const bootstrapPayload = authenticated
         ta.rows = 2;
         ta.maxLength = 320;
         ta.placeholder = 'Tulis tips praktis menghadapi hero ini…';
+        ta.setAttribute('aria-label', `Tips menghadapi hero nomor ${idx + 1}`);
         ta.value = tipText;
 
         const meta = document.createElement('div');
@@ -2859,20 +3420,46 @@ const bootstrapPayload = authenticated
       syncDirtyUi();
     };
 
-    const switchHero = (slug: string, force = false) => {
+    const scrollActiveRosterIntoView = () => {
+      const selectedBtn = rosterListEl?.querySelector<HTMLElement>('[aria-selected="true"]');
+      selectedBtn?.scrollIntoView({ block: 'nearest' });
+    };
+
+    const switchHero = async (slug: string, force = false, fromUserClick = false) => {
       if (slug === activeSlug && !force) return;
       if (!force && isDirty()) {
         const curName = heroBySlug.get(activeSlug)?.name || activeSlug;
-        const ok = window.confirm(
-          `Ada perubahan belum disimpan pada ${curName}. Pindah hero dan buang perubahan?`
+        const nextName = heroBySlug.get(slug)?.name || slug;
+        const decision = await askUnsavedDecision(
+          `Perubahan pada ${curName} belum disimpan. Simpan dulu sebelum pindah ke ${nextName}?`
         );
-        if (!ok) return;
+        if (decision === 'cancel') return;
+        if (decision === 'save') {
+          const savedOk = await saveCurrentHero();
+          if (!savedOk) return;
+        }
       }
       activeSlug = slug;
       draft = buildEffectiveState(slug);
       savedSnapshot = serializeState(draft);
+
+      // Sinkronkan URL ?hero=<slug> agar deep-link & refresh tetap di hero yang sama
+      try {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('hero', slug);
+        window.history.replaceState(null, '', nextUrl.toString());
+      } catch {}
+
       renderRoster();
       renderEditor();
+      scrollActiveRosterIntoView();
+
+      if (fromUserClick && window.innerWidth <= 1080) {
+        edHeroHeadEl?.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
     };
 
     // ==================== VISUAL ITEM PICKER MODAL ====================
@@ -2934,6 +3521,7 @@ const bootstrapPayload = authenticated
     };
 
     const openItemPicker = (slotIdx: number) => {
+      lastDialogTrigger = document.activeElement as HTMLElement | null;
       activeBuildSlotIdx = slotIdx;
       itemCatFilter = slotIdx === 0 ? 'Sepatu & Roam' : 'all';
       if (itemSearchInput) itemSearchInput.value = '';
@@ -2996,6 +3584,7 @@ const bootstrapPayload = authenticated
     };
 
     const openTalentPicker = (slotIdx: 0 | 1 | 2) => {
+      lastDialogTrigger = document.activeElement as HTMLElement | null;
       activeTalentSlotIdx = slotIdx;
       talentFilterMode = 'matched';
       if (talentDialogTitle) {
@@ -3101,6 +3690,7 @@ const bootstrapPayload = authenticated
     };
 
     const openHeroPicker = (key: 'counteredBy' | 'strongAgainst') => {
+      lastDialogTrigger = document.activeElement as HTMLElement | null;
       activeHeroListKey = key;
       heroPickerLane = 'all';
       const heroName = heroBySlug.get(activeSlug)?.name || activeSlug;
@@ -3126,7 +3716,7 @@ const bootstrapPayload = authenticated
     };
 
     // ==================== SAVE / RESET / IMPORT / EXPORT ====================
-    const saveCurrentHero = async () => {
+    const saveCurrentHero = async (): Promise<boolean> => {
       const heroName = heroBySlug.get(activeSlug)?.name || activeSlug;
       const cleanTips = draft.tips.map((t) => t.trim()).filter(Boolean);
       const payload: HeroOverrideRecord = {
@@ -3159,7 +3749,7 @@ const bootstrapPayload = authenticated
         };
         if (!res.ok || !data.ok) {
           showToast(data.error || 'Gagal menyimpan perubahan hero.', true);
-          return;
+          return false;
         }
         overrides[activeSlug] = data.override ?? payload;
         draft = buildEffectiveState(activeSlug);
@@ -3167,8 +3757,10 @@ const bootstrapPayload = authenticated
         renderRoster();
         renderEditor();
         showToast(`Perubahan ${heroName} tersimpan & langsung live!`);
+        return true;
       } catch {
         showToast('Koneksi bermasalah saat menyimpan perubahan.', true);
+        return false;
       } finally {
         if (edSaveBtn) {
           edSaveBtn.disabled = false;
@@ -3250,16 +3842,43 @@ const bootstrapPayload = authenticated
       })
     );
 
+    const activateTab = (next: 'build' | 'counter' | 'tips', focusBtn = false) => {
+      activeTab = next;
+      tabBtns.forEach((b) => {
+        const active = b.dataset.edTab === next;
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.tabIndex = active ? 0 : -1;
+        if (active && focusBtn) b.focus();
+      });
+      tabPanels.forEach((p) => {
+        p.hidden = p.dataset.edPanel !== next;
+      });
+    };
+
     tabBtns.forEach((btn) =>
       btn.addEventListener('click', () => {
         const next = (btn.dataset.edTab as 'build' | 'counter' | 'tips') || 'build';
-        activeTab = next;
-        tabBtns.forEach((b) => b.setAttribute('aria-selected', b.dataset.edTab === next ? 'true' : 'false'));
-        tabPanels.forEach((p) => {
-          p.hidden = p.dataset.edPanel !== next;
-        });
+        activateTab(next);
       })
     );
+
+    tabListEl?.addEventListener('keydown', (e) => {
+      const order: Array<'build' | 'counter' | 'tips'> = ['build', 'counter', 'tips'];
+      const curIdx = order.indexOf(activeTab);
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        activateTab(order[(curIdx + 1) % order.length], true);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        activateTab(order[(curIdx - 1 + order.length) % order.length], true);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        activateTab(order[0], true);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        activateTab(order[order.length - 1], true);
+      }
+    });
 
     playstyleInput?.addEventListener('input', () => {
       draft.playstyle = playstyleInput.value;
@@ -3333,11 +3952,17 @@ const bootstrapPayload = authenticated
         btn.closest('dialog')?.close();
       })
     );
-    [itemDialog, talentDialog, heroDialog].forEach((dlg) =>
+    [itemDialog, talentDialog, heroDialog, confirmDialog].forEach((dlg) => {
       dlg?.addEventListener('click', (e) => {
         if (e.target === dlg) dlg.close();
-      })
-    );
+      });
+      dlg?.addEventListener('close', () => {
+        if (lastDialogTrigger && document.contains(lastDialogTrigger)) {
+          lastDialogTrigger.focus();
+          lastDialogTrigger = null;
+        }
+      });
+    });
 
     // Export & Import JSON
     q<HTMLButtonElement>('[data-export-json]')?.addEventListener('click', () => {
@@ -3391,7 +4016,17 @@ const bootstrapPayload = authenticated
 
     // Logout
     q<HTMLButtonElement>('[data-admin-logout]')?.addEventListener('click', async () => {
-      if (isDirty() && !window.confirm('Ada perubahan belum disimpan. Tetap keluar?')) return;
+      if (isDirty()) {
+        const curName = heroBySlug.get(activeSlug)?.name || activeSlug;
+        const decision = await askUnsavedDecision(
+          `Perubahan pada ${curName} belum disimpan. Simpan dulu sebelum keluar dari Admin Studio?`
+        );
+        if (decision === 'cancel') return;
+        if (decision === 'save') {
+          const savedOk = await saveCurrentHero();
+          if (!savedOk) return;
+        }
+      }
       await fetch('/api/admin/logout', { method: 'POST' });
       window.location.reload();
     });
@@ -3420,6 +4055,6 @@ const bootstrapPayload = authenticated
     });
 
     // Initial render
-    switchHero(activeSlug, true);
+    void switchHero(activeSlug, true);
   }
 </script>
