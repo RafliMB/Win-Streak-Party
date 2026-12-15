@@ -6,6 +6,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { communityInfo } from '../../data/community';
 import {
+  getHeroMetaRank,
   heroBySlug,
   heroCounterProfiles,
   heroDetailProfiles,
@@ -58,6 +59,7 @@ const siteOrigin = (Astro.site ?? new URL('https://winstreakparty.my.id')).toStr
 const detail = heroDetailProfiles[hero.slug];
 const counter = heroCounterProfiles[hero.slug];
 const splashArt = getHeroSplashArt(hero.slug);
+const metaRank = getHeroMetaRank(hero.slug);
 
 const counterHeroes = counter.counteredBy
   .map((slug) => heroBySlug.get(slug))
@@ -215,6 +217,9 @@ const heroPageSchemas = [
           <div class="dossier-stub">
             <div class="dossier-top-badges">
               <span class="dossier-num">#{String(hero.id).padStart(3, '0')}</span>
+              {metaRank && (
+                <span class="dossier-meta-badge">META #{metaRank}</span>
+              )}
               <span class="dossier-pill">{hero.damageType}</span>
               <span class="dossier-pill">{hero.attackType}</span>
               <span class="dossier-pill">{hero.resource}</span>
@@ -337,7 +342,7 @@ const heroPageSchemas = [
                 <p class="story-text">{detail.story}</p>
                 <p class="playstyle-note">
                   <strong>Fokus Gaya Main:</strong>{' '}
-                  <span>{detail.playstyle}</span>
+                  <span data-live-playstyle>{detail.playstyle}</span>
                 </p>
               </div>
 
@@ -644,10 +649,10 @@ const heroPageSchemas = [
             <div class="detail-block block-divider">
               <div class="block-head">
                 <h2 class="block-heading">REKOMENDASI BUILD, EMBLEM &amp; SPELL</h2>
-                <span class="block-hint">Build umum 5-stack · sesuaikan kondisi lawan</span>
+                <span class="block-hint">Build umum tim · sesuaikan kondisi lawan</span>
               </div>
 
-              <ol class="build-grid">
+              <ol class="build-grid" data-live-build>
                 {detail.build.map((itemName, idx) => (
                   <li class="build-slot">
                     <span class="build-icon-wrap">
@@ -675,6 +680,7 @@ const heroPageSchemas = [
                     <div class="emblem-base-chip">
                       <img
                         class="emblem-icon"
+                        data-live-emblem-icon
                         src={getEmblemIcon(emblemSpec.emblem)}
                         alt=""
                         width="34"
@@ -683,11 +689,11 @@ const heroPageSchemas = [
                         decoding="async"
                         aria-hidden="true"
                       />
-                      <strong class="emblem-base-name" translate="no">
+                      <strong class="emblem-base-name" data-live-emblem-name translate="no">
                         {emblemSpec.emblem}
                       </strong>
                     </div>
-                    <ul class="talent-chip-list" aria-label="Susunan talent emblem">
+                    <ul class="talent-chip-list" data-live-talents aria-label="Susunan talent emblem">
                       {emblemSpec.talents.map((talentName, tIdx) => (
                         <li class="talent-chip">
                           <span class={`talent-icon-wrap${tIdx === 2 ? ' is-core' : ''}`}>
@@ -711,6 +717,7 @@ const heroPageSchemas = [
                 <div class="loadout-card loadout-spell">
                   <img
                     class="spell-icon"
+                    data-live-spell-icon
                     src={getSpellIcon(detail.spell)}
                     alt=""
                     width="38"
@@ -721,7 +728,7 @@ const heroPageSchemas = [
                   />
                   <div class="spell-copy">
                     <span class="loadout-label">BATTLE SPELL</span>
-                    <strong class="loadout-value" translate="no">{detail.spell}</strong>
+                    <strong class="loadout-value" data-live-spell-name translate="no">{detail.spell}</strong>
                   </div>
                 </div>
               </div>
@@ -742,7 +749,7 @@ const heroPageSchemas = [
                   </a>
                 </div>
               </div>
-              <div class="counter-hero-grid">
+              <div class="counter-hero-grid" data-live-counter-by>
                 {counterHeroes.map((cHero) => (
                   <a
                     class="counter-pick-card"
@@ -769,7 +776,7 @@ const heroPageSchemas = [
 
             <div class="detail-block block-divider">
               <h3 class="block-heading">REKOMENDASI ITEM &amp; SPELL COUNTER</h3>
-              <ul class="item-counter-list">
+              <ul class="item-counter-list" data-live-counter-items>
                 {counterItems.map((item) => (
                   <li class="item-counter-card">
                     <img
@@ -799,7 +806,7 @@ const heroPageSchemas = [
             <div class="counter-bottom-grid block-divider">
               <div class="detail-block">
                 <h3 class="block-heading">TIPS COUNTER DI DRAFT &amp; MATCH</h3>
-                <ul class="tips-list">
+                <ul class="tips-list" data-live-tips>
                   {counter.tips.map((tip) => (
                     <li>{tip}</li>
                   ))}
@@ -808,7 +815,7 @@ const heroPageSchemas = [
 
               <div class="detail-block counter-strong-col">
                 <h3 class="block-heading">KUAT MELAWAN</h3>
-                <div class="strong-chip-list">
+                <div class="strong-chip-list" data-live-strong-against>
                   {strongHeroes.map((target) => (
                     <a
                       class="strong-hero-chip"
@@ -1089,6 +1096,19 @@ const heroPageSchemas = [
     color: var(--color-ink-on-dark);
     font-size: 0.72rem;
     font-weight: 700;
+  }
+
+  .dossier-meta-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
   }
 
   .dossier-identity {
@@ -3261,5 +3281,229 @@ const heroPageSchemas = [
         block: 'start',
       });
     }
+
+    // Hydrate admin overrides live (keeps static prerender fast while reflecting /admin edits instantly)
+    interface ResolvedHeroOverride {
+      buildItems?: Array<{ name: string; icon: string }>;
+      emblemSpec?: {
+        raw: string;
+        emblem: string;
+        emblemIcon: string;
+        talents: Array<{ name: string; icon: string }>;
+      };
+      spellInfo?: { name: string; icon: string };
+      playstyle?: string;
+      counteredByHeroes?: Array<{ slug: string; name: string; icon: string; meta: string }>;
+      strongAgainstHeroes?: Array<{ slug: string; name: string; icon: string }>;
+      counterItemsList?: Array<{ id: string; name: string; category: string; effect: string; icon: string }>;
+      tips?: string[];
+    }
+
+    const buildGridEl = document.querySelector<HTMLOListElement>('[data-live-build]');
+    const astroScopeAttr = (() => {
+      const probe = buildGridEl ?? document.querySelector<HTMLElement>('[data-live-counter-by]');
+      if (!probe) return null;
+      for (const attr of Array.from(probe.attributes)) {
+        if (attr.name.startsWith('data-astro-cid-')) return attr.name;
+      }
+      return null;
+    })();
+
+    const makeScoped = <K extends keyof HTMLElementTagNameMap>(
+      tag: K,
+      className?: string
+    ): HTMLElementTagNameMap[K] => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (astroScopeAttr) node.setAttribute(astroScopeAttr, '');
+      return node;
+    };
+
+    const applyLiveOverride = (resolved: ResolvedHeroOverride) => {
+      if (resolved.playstyle !== undefined) {
+        const playstyleEl = document.querySelector<HTMLElement>('[data-live-playstyle]');
+        if (playstyleEl) playstyleEl.textContent = resolved.playstyle;
+      }
+
+      if (resolved.buildItems && resolved.buildItems.length === 6 && buildGridEl) {
+        buildGridEl.replaceChildren();
+        resolved.buildItems.forEach((item, idx) => {
+          const li = makeScoped('li', 'build-slot');
+          const wrap = makeScoped('span', 'build-icon-wrap');
+          const img = makeScoped('img', 'build-icon');
+          img.src = item.icon;
+          img.alt = '';
+          img.width = 42;
+          img.height = 42;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.setAttribute('aria-hidden', 'true');
+          const num = makeScoped('span', 'build-num');
+          num.setAttribute('aria-hidden', 'true');
+          num.textContent = String(idx + 1);
+          wrap.append(img, num);
+          const nameEl = makeScoped('span', 'build-item-name');
+          nameEl.translate = false;
+          nameEl.textContent = item.name;
+          li.append(wrap, nameEl);
+          buildGridEl.append(li);
+        });
+        data.detail.build = resolved.buildItems.map((it) => it.name);
+      }
+
+      if (resolved.emblemSpec) {
+        const embIconEl = document.querySelector<HTMLImageElement>('[data-live-emblem-icon]');
+        const embNameEl = document.querySelector<HTMLElement>('[data-live-emblem-name]');
+        const talentsEl = document.querySelector<HTMLUListElement>('[data-live-talents]');
+        if (embIconEl) embIconEl.src = resolved.emblemSpec.emblemIcon;
+        if (embNameEl) embNameEl.textContent = resolved.emblemSpec.emblem;
+        if (talentsEl && resolved.emblemSpec.talents.length > 0) {
+          talentsEl.replaceChildren();
+          resolved.emblemSpec.talents.forEach((talent, tIdx) => {
+            const li = makeScoped('li', 'talent-chip');
+            const wrap = makeScoped('span', `talent-icon-wrap${tIdx === 2 ? ' is-core' : ''}`);
+            const img = makeScoped('img', 'talent-icon');
+            img.src = talent.icon;
+            img.alt = '';
+            img.width = 26;
+            img.height = 26;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.setAttribute('aria-hidden', 'true');
+            wrap.append(img);
+            const nm = makeScoped('span', 'talent-name');
+            nm.translate = false;
+            nm.textContent = talent.name;
+            li.append(wrap, nm);
+            talentsEl.append(li);
+          });
+        }
+        data.detail.emblem = resolved.emblemSpec.raw;
+      }
+
+      if (resolved.spellInfo) {
+        const spellIconEl = document.querySelector<HTMLImageElement>('[data-live-spell-icon]');
+        const spellNameEl = document.querySelector<HTMLElement>('[data-live-spell-name]');
+        if (spellIconEl) spellIconEl.src = resolved.spellInfo.icon;
+        if (spellNameEl) spellNameEl.textContent = resolved.spellInfo.name;
+        data.detail.spell = resolved.spellInfo.name;
+      }
+
+      if (resolved.counteredByHeroes !== undefined) {
+        const gridEl = document.querySelector<HTMLElement>('[data-live-counter-by]');
+        if (gridEl) {
+          gridEl.replaceChildren();
+          resolved.counteredByHeroes.forEach((cHero) => {
+            const a = makeScoped('a', 'counter-pick-card');
+            a.href = `/hero/${cHero.slug}`;
+            const img = makeScoped('img', 'counter-pick-avatar');
+            img.src = cHero.icon;
+            img.alt = '';
+            img.width = 42;
+            img.height = 42;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.setAttribute('aria-hidden', 'true');
+            const info = makeScoped('span', 'counter-pick-info');
+            const nm = makeScoped('strong', 'counter-pick-name');
+            nm.translate = false;
+            nm.textContent = cHero.name;
+            const meta = makeScoped('span', 'counter-pick-meta');
+            meta.textContent = cHero.meta;
+            info.append(nm, meta);
+            a.append(img, info);
+            gridEl.append(a);
+          });
+        }
+        data.counterNames = resolved.counteredByHeroes.map((h) => h.name);
+      }
+
+      if (resolved.counterItemsList !== undefined) {
+        const listEl = document.querySelector<HTMLUListElement>('[data-live-counter-items]');
+        if (listEl) {
+          listEl.replaceChildren();
+          resolved.counterItemsList.forEach((item) => {
+            const li = makeScoped('li', 'item-counter-card');
+            const img = makeScoped('img', 'counter-item-icon');
+            img.src = item.icon;
+            img.alt = '';
+            img.width = 42;
+            img.height = 42;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.setAttribute('aria-hidden', 'true');
+            const body = makeScoped('div', 'item-body');
+            const head = makeScoped('div', 'item-head');
+            const nm = makeScoped('strong', 'item-name');
+            nm.translate = false;
+            nm.textContent = item.name;
+            const cat = makeScoped(
+              'span',
+              `item-cat cat-${item.category.toLowerCase().replace(/\s+/g, '-')}`
+            );
+            cat.textContent = item.category;
+            head.append(nm, cat);
+            const eff = makeScoped('p', 'item-effect');
+            eff.textContent = item.effect;
+            body.append(head, eff);
+            li.append(img, body);
+            listEl.append(li);
+          });
+        }
+        data.counterItemNames = resolved.counterItemsList.map((it) => it.name);
+      }
+
+      if (resolved.tips !== undefined) {
+        const tipsEl = document.querySelector<HTMLUListElement>('[data-live-tips]');
+        if (tipsEl) {
+          tipsEl.replaceChildren();
+          resolved.tips.forEach((tip) => {
+            const li = makeScoped('li');
+            li.textContent = tip;
+            tipsEl.append(li);
+          });
+        }
+        data.firstTip = resolved.tips[0] ?? '';
+      }
+
+      if (resolved.strongAgainstHeroes !== undefined) {
+        const strongEl = document.querySelector<HTMLElement>('[data-live-strong-against]');
+        if (strongEl) {
+          strongEl.replaceChildren();
+          resolved.strongAgainstHeroes.forEach((target) => {
+            const a = makeScoped('a', 'strong-hero-chip');
+            a.href = `/hero/${target.slug}`;
+            const img = makeScoped('img', 'strong-chip-avatar');
+            img.src = target.icon;
+            img.alt = '';
+            img.width = 24;
+            img.height = 24;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.setAttribute('aria-hidden', 'true');
+            const nm = makeScoped('span');
+            nm.translate = false;
+            nm.textContent = target.name;
+            a.append(img, nm);
+            strongEl.append(a);
+          });
+        }
+      }
+    };
+
+    void (async () => {
+      try {
+        const res = await fetch(`/api/hero-overrides?slug=${encodeURIComponent(data.hero.slug)}`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const json = (await res.json()) as { ok?: boolean; resolved?: ResolvedHeroOverride | null };
+        if (json.ok && json.resolved) {
+          applyLiveOverride(json.resolved);
+        }
+      } catch {
+        // Static build fallback stays visible on network failure
+      }
+    })();
   }
 </script>

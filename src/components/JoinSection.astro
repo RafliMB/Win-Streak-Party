@@ -1,5 +1,5 @@
 ---
-import { communityInfo, formPlaystyles, formRoles, formTiers } from '../data/community';
+import { communityInfo, formRoles, formTierOptions } from '../data/community';
 import RoleIcon from './RoleIcon.astro';
 ---
 
@@ -31,7 +31,7 @@ import RoleIcon from './RoleIcon.astro';
             </span>
             <div>
               <h3 class="channel-title">Server Discord</h3>
-              <p class="channel-desc">Kanal voice push rank, antrean party 5-stack, dan koordinasi internal scrim. Tautan undangan <code>discord.gg/winstreakparty</code> masih berupa alamat contoh; minta undangan aktif lewat grup WhatsApp resmi.</p>
+              <p class="channel-desc">Kanal voice push rank, antrean mabar tim, pengumuman event internal, dan koordinasi klaim reward bersama admin. Gabung langsung lewat <code>{communityInfo.channels.discordDisplay}</code> atau isi formulir di samping agar biodatamu otomatis masuk ke channel pendaftaran Discord.</p>
             </div>
           </div>
 
@@ -127,14 +127,14 @@ import RoleIcon from './RoleIcon.astro';
         </div>
 
         <div class="field-group">
-          <label for="member-contact" class="field-label">Nomor WhatsApp atau username Discord</label>
+          <label for="member-contact" class="field-label">Username Discord</label>
           <input
             id="member-contact"
             name="contact"
             type="text"
             class="field-input"
-            placeholder="Contoh: @raka.gg atau 08xx-xxxx-xxxx…"
-            autocomplete="tel"
+            placeholder="Contoh: @raka.gg atau raka#1234…"
+            autocomplete="username"
             spellcheck="false"
             required
             aria-describedby="err-contact"
@@ -143,7 +143,9 @@ import RoleIcon from './RoleIcon.astro';
         </div>
 
         <fieldset class="field-group field-set" id="fieldset-roles">
-          <legend class="field-label">Role utama di Mobile Legends</legend>
+          <legend class="field-label">
+            Role utama di Mobile Legends <span class="field-label-note">(maks. 4 role)</span>
+          </legend>
           <div class="game-checks">
             {formRoles.map((role, idx) => (
               <label class="game-check">
@@ -164,36 +166,103 @@ import RoleIcon from './RoleIcon.astro';
           <p class="field-error" id="err-roles" role="alert" hidden></p>
         </fieldset>
 
-        <div class="field-row-two">
-          <div class="field-group">
-            <label for="member-tier" class="field-label">Tier saat ini</label>
-            <select id="member-tier" name="tier" class="field-input field-select">
-              {formTiers.map((tier) => (
-                <option value={tier}>{tier}</option>
-              ))}
-            </select>
-          </div>
-
-          <div class="field-group">
-            <label for="member-style" class="field-label">Fokus kegiatan yang dicari</label>
-            <select id="member-style" name="playstyle" class="field-input field-select">
-              {formPlaystyles.map((style) => (
-                <option value={style}>{style}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
         <div class="field-group">
-          <label for="member-note" class="field-label">Hero andalan atau catatan singkat (opsional)</label>
-          <textarea
-            id="member-note"
-            name="note"
-            rows="3"
-            maxlength="300"
-            class="field-input field-textarea"
-            placeholder="Misalnya: hero comfort Arlott & Chou, biasa aktif push rank malam setelah jam 20.00 WIB…"
-          ></textarea>
+          <label id="member-tier-label" for="member-tier" class="field-label">Tier saat ini</label>
+          <div class="tier-select" data-tier-select>
+            <input
+              type="hidden"
+              id="member-tier-value"
+              name="tier"
+              value={formTierOptions[0].value}
+              data-tier-input
+            />
+            <button
+              type="button"
+              id="member-tier"
+              class="field-input tier-trigger"
+              role="combobox"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="member-tier-listbox"
+              aria-labelledby="member-tier-label member-tier-text"
+              data-tier-trigger
+            >
+              <span class="tier-trigger-value">
+                <img
+                  src={formTierOptions[0].icon}
+                  alt=""
+                  width="26"
+                  height="26"
+                  class="tier-option-icon"
+                  decoding="async"
+                  data-tier-trigger-icon
+                />
+                <span id="member-tier-text" class="tier-trigger-text" data-tier-trigger-text>
+                  {formTierOptions[0].value}
+                </span>
+              </span>
+              <svg
+                class="tier-chevron"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+
+            <ul
+              id="member-tier-listbox"
+              class="tier-menu"
+              role="listbox"
+              aria-labelledby="member-tier-label"
+              hidden
+              data-tier-menu
+            >
+              {formTierOptions.map((item, idx) => (
+                <li
+                  role="option"
+                  class="tier-option"
+                  tabindex="-1"
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-tier-option
+                  data-value={item.value}
+                  data-icon={item.icon}
+                >
+                  <img
+                    src={item.icon}
+                    alt=""
+                    width="26"
+                    height="26"
+                    class="tier-option-icon"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="tier-option-label">{item.value}</span>
+                  <svg
+                    class="tier-option-check"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <p class="field-error form-alert" id="err-form" role="alert" hidden></p>
@@ -416,12 +485,6 @@ import RoleIcon from './RoleIcon.astro';
     min-width: 0;
   }
 
-  .field-row-two {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1rem;
-  }
-
   .field-set {
     border: 0;
     padding: 0;
@@ -432,6 +495,11 @@ import RoleIcon from './RoleIcon.astro';
     font-size: var(--text-sm);
     font-weight: 700;
     color: var(--color-ink);
+  }
+
+  .field-label-note {
+    font-weight: 500;
+    color: var(--color-ink-subtle);
   }
 
   .field-input {
@@ -459,15 +527,121 @@ import RoleIcon from './RoleIcon.astro';
     background-color: var(--color-error-bg);
   }
 
-  .field-select option {
-    background-color: var(--color-surface);
-    color: var(--color-ink);
+  .tier-select {
+    position: relative;
   }
 
-  .field-textarea {
-    min-height: 92px;
-    resize: vertical;
-    line-height: 1.5;
+  .tier-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+    padding-inline: 0.85rem;
+    cursor: pointer;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .tier-trigger[aria-expanded='true'] {
+    border-color: var(--color-rule);
+  }
+
+  .tier-trigger-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .tier-trigger-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tier-option-icon {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 2px rgba(10, 20, 16, 0.25));
+  }
+
+  .tier-chevron {
+    flex-shrink: 0;
+    color: var(--color-ink-subtle);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .tier-trigger[aria-expanded='true'] .tier-chevron {
+    transform: rotate(180deg);
+  }
+
+  .tier-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 40;
+    margin: 0;
+    padding: 0.35rem;
+    list-style: none;
+    display: grid;
+    gap: 0.2rem;
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 16px 34px -10px rgba(10, 20, 16, 0.28);
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .tier-menu[hidden] {
+    display: none;
+  }
+
+  .tier-option {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 42px;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--radius-xs);
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--color-ink);
+    cursor: pointer;
+    outline: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .tier-option:hover,
+  .tier-option:focus-visible {
+    background-color: var(--color-surface-muted);
+  }
+
+  .tier-option[aria-selected='true'] {
+    background-color: var(--gold-stub);
+    color: var(--pine-deep);
+    font-weight: 700;
+  }
+
+  .tier-option-label {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .tier-option-check {
+    flex-shrink: 0;
+    opacity: 0;
+    color: var(--pine-deep);
+  }
+
+  .tier-option[aria-selected='true'] .tier-option-check {
+    opacity: 1;
   }
 
   .game-checks {
@@ -518,6 +692,11 @@ import RoleIcon from './RoleIcon.astro';
 
   .game-check:has(input:checked) .check-role-icon {
     color: var(--pine-deep);
+  }
+
+  .game-check:has(input:disabled) {
+    opacity: 0.48;
+    cursor: not-allowed;
   }
 
   .hp-field {
@@ -703,10 +882,6 @@ import RoleIcon from './RoleIcon.astro';
   }
 
   @media (max-width: 540px) {
-    .field-row-two {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .channel-actions,
     .success-actions {
       display: grid;
@@ -810,27 +985,34 @@ import RoleIcon from './RoleIcon.astro';
     return lines;
   };
 
-  const loadLogoImage = () =>
+  const loadImage = (src: string) =>
     new Promise<HTMLImageElement | null>((resolve) => {
+      if (!src) {
+        resolve(null);
+        return;
+      }
       const img = new Image();
       img.onload = () => resolve(img);
       img.onerror = () => resolve(null);
-      img.src = '/images/brand/wsp-logo-white.png';
+      img.src = src;
     });
 
   const renderMemberCard = async (payload: {
     nickname: string;
+    contact: string;
     roles: string[];
     tier: string;
-    playstyle: string;
-    note: string;
+    tierIcon: string;
   }) => {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     await document.fonts.ready;
-    const logoImg = await loadLogoImage();
+    const [logoImg, tierImg] = await Promise.all([
+      loadImage('/images/brand/wsp-logo-white.png'),
+      loadImage(payload.tierIcon),
+    ]);
 
     const colPine = '#13241e';
     const colPineDeep = '#0c1713';
@@ -910,14 +1092,25 @@ import RoleIcon from './RoleIcon.astro';
 
     ctx.fillStyle = colIvory;
     ctx.font = '800 34px "Asta Sans", sans-serif';
-    ctx.fillText(payload.tier, 76, metaY + 48);
-
-    const roleLines = wrapLines(ctx, payload.roles.join(', '), 464, 2);
-    roleLines.forEach((line, idx) => {
-      ctx.fillText(line, 540, metaY + 48 + idx * 44);
+    if (tierImg) {
+      ctx.drawImage(tierImg, 74, metaY + 14, 54, 54);
+    }
+    const tierTextX = tierImg ? 142 : 76;
+    const tierMaxW = tierImg ? 380 : 446;
+    const tierLines = wrapLines(ctx, payload.tier, tierMaxW, 2);
+    tierLines.forEach((line, idx) => {
+      ctx.fillText(line, tierTextX, metaY + 52 + idx * 42);
     });
 
-    // Gold ticket stub panel for notes
+    const isManyRoles = payload.roles.length >= 3;
+    ctx.font = isManyRoles ? '800 28px "Asta Sans", sans-serif' : '800 34px "Asta Sans", sans-serif';
+    const roleLines = wrapLines(ctx, payload.roles.join(', '), 464, 3);
+    const roleStepY = isManyRoles ? 36 : 42;
+    roleLines.forEach((line, idx) => {
+      ctx.fillText(line, 540, metaY + 52 + idx * roleStepY);
+    });
+
+    // Gold ticket stub panel for Discord & status
     const boxY = Math.max(metaY + 136, 712);
     drawRoundedRect(ctx, 76, boxY, W - 152, 192, 16);
     ctx.fillStyle = colStub;
@@ -925,15 +1118,16 @@ import RoleIcon from './RoleIcon.astro';
 
     ctx.fillStyle = colPine;
     ctx.font = '800 22px "Asta Sans", sans-serif';
-    ctx.fillText('FOKUS & CATATAN MAIN', 108, boxY + 50);
+    ctx.fillText('USERNAME DISCORD', 108, boxY + 52);
 
     ctx.fillStyle = colPine;
-    ctx.font = '600 27px "Asta Sans", sans-serif';
-    const noteText = payload.note ? `${payload.playstyle} — ${payload.note}` : payload.playstyle;
-    const noteLines = wrapLines(ctx, noteText, W - 216, 3);
-    noteLines.forEach((line, idx) => {
-      ctx.fillText(line, 108, boxY + 96 + idx * 38);
-    });
+    ctx.font = '800 34px "Asta Sans", sans-serif';
+    const contactLines = wrapLines(ctx, payload.contact, W - 216, 1);
+    ctx.fillText(contactLines[0] || payload.contact, 108, boxY + 104);
+
+    ctx.fillStyle = 'rgba(19, 36, 30, 0.78)';
+    ctx.font = '600 24px "Asta Sans", sans-serif';
+    ctx.fillText('Anggota Resmi Divisi Mobile Legends · Win Streak Party', 108, boxY + 150);
 
     // Bottom footer strip
     ctx.fillStyle = colMuted;
@@ -956,6 +1150,103 @@ import RoleIcon from './RoleIcon.astro';
     const errorSummaryEl = document.getElementById('form-error-summary');
     const errorSummaryListEl = document.getElementById('form-error-summary-list');
 
+    // Custom accessible Tier dropdown with official MLBB rank emblems
+    const tierSelectRoot = form.querySelector<HTMLElement>('[data-tier-select]');
+    const tierInput = tierSelectRoot?.querySelector<HTMLInputElement>('[data-tier-input]') ?? null;
+    const tierTrigger = tierSelectRoot?.querySelector<HTMLButtonElement>('[data-tier-trigger]') ?? null;
+    const tierTriggerIcon = tierSelectRoot?.querySelector<HTMLImageElement>('[data-tier-trigger-icon]') ?? null;
+    const tierTriggerText = tierSelectRoot?.querySelector<HTMLElement>('[data-tier-trigger-text]') ?? null;
+    const tierMenu = tierSelectRoot?.querySelector<HTMLUListElement>('[data-tier-menu]') ?? null;
+    const tierOptions = Array.from(tierSelectRoot?.querySelectorAll<HTMLLIElement>('[data-tier-option]') ?? []);
+    const defaultTierOption = tierOptions[0] ?? null;
+
+    let selectedTierIcon = defaultTierOption?.dataset.icon || '';
+
+    const setTierOpen = (open: boolean) => {
+      if (!tierTrigger || !tierMenu) return;
+      tierTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      tierMenu.hidden = !open;
+    };
+
+    const selectTierOption = (option: HTMLLIElement, closeAfter = true) => {
+      const val = option.dataset.value || '';
+      const icon = option.dataset.icon || '';
+      if (tierInput) tierInput.value = val;
+      if (tierTriggerText) tierTriggerText.textContent = val;
+      if (tierTriggerIcon && icon) tierTriggerIcon.src = icon;
+      selectedTierIcon = icon;
+      tierOptions.forEach((opt) => {
+        opt.setAttribute('aria-selected', opt === option ? 'true' : 'false');
+      });
+      if (closeAfter) {
+        setTierOpen(false);
+        tierTrigger?.focus();
+      }
+    };
+
+    const resetTierSelect = () => {
+      if (defaultTierOption) {
+        selectTierOption(defaultTierOption, false);
+      }
+      setTierOpen(false);
+    };
+
+    tierTrigger?.addEventListener('click', () => {
+      const isOpen = tierTrigger.getAttribute('aria-expanded') === 'true';
+      setTierOpen(!isOpen);
+      if (!isOpen) {
+        const current = tierOptions.find((opt) => opt.getAttribute('aria-selected') === 'true') ?? tierOptions[0];
+        current?.focus();
+      }
+    });
+
+    tierTrigger?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setTierOpen(true);
+        const current = tierOptions.find((opt) => opt.getAttribute('aria-selected') === 'true') ?? tierOptions[0];
+        current?.focus();
+      } else if (e.key === 'Escape') {
+        setTierOpen(false);
+      }
+    });
+
+    tierOptions.forEach((option, index) => {
+      option.addEventListener('click', () => {
+        selectTierOption(option, true);
+      });
+      option.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          tierOptions[(index + 1) % tierOptions.length]?.focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          tierOptions[(index - 1 + tierOptions.length) % tierOptions.length]?.focus();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          tierOptions[0]?.focus();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          tierOptions[tierOptions.length - 1]?.focus();
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectTierOption(option, true);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          setTierOpen(false);
+          tierTrigger?.focus();
+        } else if (e.key === 'Tab') {
+          setTierOpen(false);
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (tierSelectRoot && !tierSelectRoot.contains(e.target as Node)) {
+        setTierOpen(false);
+      }
+    });
+
     const hideErrorSummary = () => {
       if (errorSummaryEl) errorSummaryEl.hidden = true;
       if (errorSummaryListEl) errorSummaryListEl.replaceChildren();
@@ -973,8 +1264,45 @@ import RoleIcon from './RoleIcon.astro';
       }
     });
 
+    const ALL_ROLE_VALUE = 'All Role / Flex';
+    const MAX_ROLES = 4;
+
+    const syncRoleCheckboxStates = () => {
+      // Semua checkbox tetap aktif agar user bisa memilih role ke-5 untuk beralih otomatis ke All Role / Flex
+      roleCheckboxes.forEach((cb) => {
+        cb.disabled = false;
+      });
+    };
+
+    syncRoleCheckboxStates();
+
     roleCheckboxes.forEach((checkbox) => {
       checkbox.addEventListener('change', () => {
+        const isAllRole = checkbox.value === ALL_ROLE_VALUE;
+        const allRoleBox = Array.from(roleCheckboxes).find((cb) => cb.value === ALL_ROLE_VALUE);
+        const specificBoxes = Array.from(roleCheckboxes).filter((cb) => cb.value !== ALL_ROLE_VALUE);
+
+        if (isAllRole && checkbox.checked) {
+          specificBoxes.forEach((cb) => {
+            cb.checked = false;
+          });
+          announce('All Role / Flex dipilih; pilihan role lainnya otomatis dibatalkan.');
+        } else if (!isAllRole && checkbox.checked) {
+          if (allRoleBox?.checked) {
+            allRoleBox.checked = false;
+          }
+          const checkedSpecific = specificBoxes.filter((cb) => cb.checked);
+          if (checkedSpecific.length > MAX_ROLES) {
+            specificBoxes.forEach((cb) => {
+              cb.checked = false;
+            });
+            if (allRoleBox) allRoleBox.checked = true;
+            announce('Memilih semua 5 role otomatis dialihkan ke All Role / Flex.');
+          }
+        }
+
+        syncRoleCheckboxStates();
+
         const checkedCount = form.querySelectorAll('input[name="roles"]:checked').length;
         if (checkedCount > 0 && errRolesEl) {
           errRolesEl.textContent = '';
@@ -990,8 +1318,6 @@ import RoleIcon from './RoleIcon.astro';
       const contact = String(data.get('contact') || '').trim();
       const roles = data.getAll('roles').map((v) => String(v));
       const tier = String(data.get('tier') || '');
-      const playstyle = String(data.get('playstyle') || '');
-      const note = String(data.get('note') || '').trim();
       const website = String(data.get('website') || '').trim();
 
       if (errFormEl) {
@@ -1012,7 +1338,7 @@ import RoleIcon from './RoleIcon.astro';
       }
 
       if (contact.length < 3) {
-        const msg = 'Masukkan nomor WhatsApp atau username Discord yang bisa dihubungi.';
+        const msg = 'Masukkan username Discord yang bisa dihubungi.';
         setFieldError('member-contact', 'err-contact', msg);
         validationErrors.push({ fieldId: 'member-contact', message: msg });
       } else {
@@ -1021,6 +1347,13 @@ import RoleIcon from './RoleIcon.astro';
 
       if (roles.length === 0) {
         const msg = 'Pilih setidaknya satu role utama yang sering kamu mainkan.';
+        if (errRolesEl) {
+          errRolesEl.textContent = msg;
+          errRolesEl.hidden = false;
+        }
+        validationErrors.push({ fieldId: 'member-role-first', message: msg });
+      } else if (roles.length > MAX_ROLES) {
+        const msg = 'Maksimal pilih 4 role utama Mobile Legends, atau pilih All Role / Flex.';
         if (errRolesEl) {
           errRolesEl.textContent = msg;
           errRolesEl.hidden = false;
@@ -1074,8 +1407,6 @@ import RoleIcon from './RoleIcon.astro';
             contact,
             roles,
             tier,
-            playstyle,
-            note,
             website,
           }),
         });
@@ -1122,14 +1453,10 @@ import RoleIcon from './RoleIcon.astro';
       latestSummary = [
         'Halo Win Streak Party, perkenalkan member baru Mobile Legends:',
         `Nickname / ID MLBB: ${nickname}`,
-        `Kontak: ${contact}`,
+        `Username Discord: ${contact}`,
         `Role utama: ${roles.join(', ')}`,
         `Tier saat ini: ${tier}`,
-        `Fokus kegiatan: ${playstyle}`,
-        note ? `Catatan / Hero andalan: ${note}` : null,
-      ]
-        .filter(Boolean)
-        .join('\n');
+      ].join('\n');
 
       previewEl.textContent = latestSummary;
 
@@ -1149,7 +1476,7 @@ import RoleIcon from './RoleIcon.astro';
       form.hidden = true;
       successBox.hidden = false;
       isDirty = false;
-      await renderMemberCard({ nickname, roles, tier, playstyle, note });
+      await renderMemberCard({ nickname, contact, roles, tier, tierIcon: selectedTierIcon });
       announce(
         discordSent
           ? 'Biodata terkirim ke Discord dan kartu member berhasil dibuat.'
@@ -1188,8 +1515,7 @@ import RoleIcon from './RoleIcon.astro';
     form.addEventListener('input', () => {
       const nick = (form.querySelector<HTMLInputElement>('#member-name')?.value || '').trim();
       const cont = (form.querySelector<HTMLInputElement>('#member-contact')?.value || '').trim();
-      const noteVal = (form.querySelector<HTMLTextAreaElement>('#member-note')?.value || '').trim();
-      isDirty = Boolean(nick || cont || noteVal);
+      isDirty = Boolean(nick || cont);
     });
 
     window.addEventListener('beforeunload', (event) => {
@@ -1201,6 +1527,8 @@ import RoleIcon from './RoleIcon.astro';
 
     resetFormBtn?.addEventListener('click', () => {
       form.reset();
+      syncRoleCheckboxStates();
+      resetTierSelect();
       isDirty = false;
       hideErrorSummary();
       form.hidden = false;

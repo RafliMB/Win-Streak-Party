@@ -80,17 +80,15 @@ export const communityInfo = {
   shortName: 'WSP',
   domain: 'winstreakparty.my.id',
   eventTheme: 'Road to Rank Immortal (S43)',
-  tagline: 'Komunitas Mobile Legends untuk mabar 5-stack rutin, push rank solid, dan event internal member.',
+  tagline: 'Komunitas Mobile Legends untuk mabar tim rutin, push rank solid, dan event internal member.',
   heroHeading: 'Main bareng serius, menang bareng tanpa drama.',
   heroLead:
     'Win Streak Party adalah rumah mabar online Mobile Legends bagi pemain kasual hingga Mythical Immortal yang mencari party komunikasi aktif, push rank rapi, dan event internal seru.',
   channels: {
-    // Ganti tautan Discord & nomor WhatsApp admin placeholder berikut dengan data resmi komunitas Anda
-    discordUrl: 'https://discord.gg/winstreakparty',
-    discordDisplay: 'discord.gg/winstreakparty',
+    discordUrl: 'https://discord.gg/xbS5Uph4yr',
+    discordDisplay: 'discord.gg/xbS5Uph4yr',
     whatsappUrl: 'https://chat.whatsapp.com/BqTa9sYNuk06h5tEfM6LXf?s=cl&p=a&iam=2',
     whatsappDisplay: 'Grup WhatsApp Win Streak Party',
-    // Format internasional tanpa tanda + atau spasi (contoh: 6281234567890)
     whatsappAdminPhone: '6281200000000',
     instagramUrl: 'https://instagram.com/winstreakparty.id',
     instagramDisplay: '@winstreakparty.id',
@@ -107,7 +105,7 @@ export const activeRoles = [
 
 export const pillars: CommunityPillar[] = [
   {
-    title: 'Party 5-stack tanpa toxic',
+    title: 'Main tim tanpa toxic',
     body: 'Kalah atau menang dibahas bareng dengan kepala dingin. Tidak ada saling menyalahkan saat miss objektif atau salah rotasi, sehingga pemain baru bisa langsung nyaman ikut lobi.',
   },
   {
@@ -302,12 +300,12 @@ export const activities: ActivityProgram[] = [
   {
     id: 'mabar',
     tabLabel: 'Mabar & Push Rank',
-    title: 'Lobi party 5-stack terjadwal tiap pekan',
+    title: 'Lobi mabar tim terjadwal tiap pekan',
     summary:
-      'Tidak perlu lagi antre solo bertemu rekan acak atau rebutan lane. Anggota langsung masuk kanal voice sesuai rentang tier untuk menyusun party lima orang yang kompak.',
-    format: 'Party 5-stack Ranked & Classic online di Discord, bagi lane sebelum mulai',
+      'Tidak perlu lagi antre solo bertemu rekan acak atau rebutan lane. Anggota langsung masuk kanal voice sesuai rentang tier untuk menyusun tim lima orang yang kompak.',
+    format: 'Mabar tim Ranked & Classic online di Discord, bagi lane sebelum mulai',
     focus: ['Epic – Legend', 'Mythic – Honor', 'Glory – Immortal'],
-    howToJoin: 'Pilih role lane di Discord atau grup WA lalu absen di kanal lobi sebelum mulai.',
+    howToJoin: 'Pilih role lane di Discord lalu absen di kanal lobi sebelum mulai.',
   },
   {
     id: 'scrim',
@@ -317,7 +315,7 @@ export const activities: ActivityProgram[] = [
       'Sesi mabar custom room internal untuk anggota yang ingin melatih komunikasi voice, pembagian objektif Turtle dan Lord, serta strategi ban-pick sesama anggota WSP.',
     format: 'Custom Draft Pick 5v5 online dilanjutkan diskusi evaluasi singkat di voice',
     focus: ['Ban & Pick Strategy', 'Kontrol Turtle & Lord', 'Rotasi & Teamfight'],
-    howToJoin: 'Daftar individu atau bareng party di grup WA/Discord agar admin membagi dua tim seimbang.',
+    howToJoin: 'Daftar individu atau bareng tim di server Discord agar admin membagi dua tim seimbang.',
   },
   {
     id: 'event-internal',
@@ -338,7 +336,7 @@ export const weeklySchedule: ScheduleItem[] = [
     id: 'selasa',
     day: 'Selasa',
     time: '20.00 – 22.30 WIB',
-    activity: 'Push Rank Party 5-Stack',
+    activity: 'Push Rank Tim',
     mode: 'online',
     modeLabel: 'Online via Discord',
     focus: 'Epic hingga Mythical Immortal',
@@ -385,7 +383,7 @@ export const communityRulesFaq: CommunityRuleFaq[] = [
   {
     question: 'Bagaimana aturan pembagian lane supaya tidak rebutan role?',
     answer:
-      'Setiap anggota memilih role utama dan satu role cadangan saat masuk lobi Discord atau grup WA. Kapten sesi menyusun susunan 5-stack sebelum masuk room, dan anggota bergantian fleksibel jika ada dua pemain dengan role sama.',
+      'Setiap anggota memilih role utama dan satu role cadangan saat masuk lobi Discord. Kapten sesi menyusun susunan tim sebelum masuk room, dan anggota bergantian fleksibel jika ada dua pemain dengan role sama.',
   },
   {
     question: 'Apa aturan soal perilaku toxic, AFK, atau menyalahkan rekan setim?',
@@ -395,7 +393,7 @@ export const communityRulesFaq: CommunityRuleFaq[] = [
   {
     question: 'Apakah wajib punya skuad 5 orang untuk ikut mabar atau event internal?',
     answer:
-      'Tidak wajib. Kamu bisa bergabung sebagai pemain solo; admin akan membantu memasangkan pendaftar ke party 5-stack sesuai role yang masih kosong, dan untuk event push rank seperti Road to Rank Immortal kamu bisa bermain solo maupun mabar bareng member WSP.',
+      'Tidak wajib. Kamu bisa bergabung sebagai pemain solo; admin akan membantu memasangkan pendaftar ke tim mabar sesuai role yang masih kosong, dan untuk event push rank seperti Road to Rank Immortal kamu bisa bermain solo maupun mabar bareng member WSP.',
   },
   {
     question: 'Apakah ada biaya pendaftaran anggota komunitas atau event internal?',
@@ -411,7 +409,7 @@ export const communityEvents: CommunityEvent[] = [
     category: 'Event MLBB · S43',
     status: 'Segera Dibuka',
     featured: true,
-    dateLabel: '15 Desember 2026 – 15 Februari 2027',
+    dateLabel: '17 Desember 2026 – 17 Februari 2027',
     format: 'Push Rank Season 43 — Capai Bintang 100 (1 WDP) & Bintang 200 (+1 WDP)',
     location: 'Online · Divisi Mobile Legends: Bang Bang WSP ID',
     quota: 'Khusus anggota resmi WSP ID dengan marga (... Berbahaya.)',
@@ -422,7 +420,7 @@ export const communityEvents: CommunityEvent[] = [
       'Ganti IGN kamu memakai marga (... Berbahaya.).',
       'Capai bintang 100 untuk mendapatkan 1 WDP, dan dapatkan 1 WDP lagi saat mencapai bintang 200.',
       'Kirim screenshot (SS) bukti naik rank dan tag admin.',
-      'Event berlangsung 2 bulan penuh (15 Desember 2026 – 15 Februari 2027).',
+      'Event berlangsung 2 bulan penuh (17 Desember 2026 – 17 Februari 2027).',
     ],
     ctaLabel: 'Daftar jadi anggota WSP',
     ctaHref: '/#gabung',
@@ -444,18 +442,18 @@ export const formRoles = [
   'All Role / Flex',
 ];
 
-export const formTiers = [
-  'Mythical Immortal',
-  'Mythical Glory',
-  'Mythical Honor',
-  'Mythic',
-  'Legend',
-  'Epic ke bawah / Santai',
+export interface FormTierOption {
+  value: string;
+  icon: string;
+}
+
+export const formTierOptions: FormTierOption[] = [
+  { value: 'Mythical Immortal', icon: '/images/ranks/mythical-immortal.webp' },
+  { value: 'Mythical Glory', icon: '/images/ranks/mythical-glory.webp' },
+  { value: 'Mythical Honor', icon: '/images/ranks/mythical-honor.webp' },
+  { value: 'Mythic', icon: '/images/ranks/mythic.webp' },
+  { value: 'Legend', icon: '/images/ranks/legend.webp' },
+  { value: 'Epic ke bawah / Santai', icon: '/images/ranks/epic.webp' },
 ];
 
-export const formPlaystyles = [
-  'Kasual dan cari teman mabar santai',
-  'Push rank 5-stack dengan komunikasi voice',
-  'Ikut event internal (Road to Rank Immortal)',
-  'Latihan custom room dan bedah draft',
-];
+export const formTiers = formTierOptions.map((item) => item.value);

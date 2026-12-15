@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import {
   activeRoles,
   communityEvents,
@@ -12,23 +11,23 @@ import Picture from './Picture.astro';
 
 const featuredEvent = communityEvents.find((ev) => ev.featured) ?? communityEvents[0];
 const previewLeaders = communityLeaders.slice(0, 3);
-const recentPosts = (await getCollection('kegiatan'))
-  .sort((a, b) => b.data.date.localeCompare(a.data.date))
-  .slice(0, 2);
 
-const shortRecapTitle = (id: string, title: string) => {
-  if (id.includes('road-to-rank-immortal')) return 'Panduan Event Road to Rank Immortal (S43)';
-  if (id.includes('rekap-mabar')) return 'Rekap Mabar 5-Stack Awal Musim';
-  if (id.includes('internal-scrim')) return 'Panduan Custom Room Draft Pick';
-  return title;
-};
-
-const shortRecapDate = (iso: string) =>
-  new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(iso));
+const quickFeatures = [
+  {
+    href: '/hero',
+    category: 'ENSIKLOPEDIA',
+    meta: '133 Hero Resmi',
+    title: 'Daftar Hero, Skill, Build & Counter MLBB',
+    summary: 'Cek statistik Lv. 1–15, skala skill per-level, build item, emblem, dan daftar counter tiap hero.',
+  },
+  {
+    href: '/simulasi',
+    category: 'DRAFT 5V5',
+    meta: 'MPL · VS Bot AI',
+    title: 'Simulasi Draft Pick & Counter 5v5',
+    summary: 'Latihan Ban & Pick 20 tahap melawan Bot Standar/Pro lengkap dengan cek TB, CC, dan item counter.',
+  },
+];
 
 const shortTime = (time: string) => {
   const start = time.split('–')[0]?.trim() ?? time;
@@ -36,7 +35,7 @@ const shortTime = (time: string) => {
 };
 
 const shortActivity = (activity: string) => {
-  if (activity.includes('Push Rank')) return 'Push Rank 5-Stack';
+  if (activity.includes('Push Rank')) return 'Push Rank Tim';
   if (activity.includes('Custom Room')) return 'Custom Room & Draft';
   if (activity.includes('Event S43')) return 'Push Bintang Event S43';
   if (activity.includes('Mabar Santai')) return 'Mabar Santai & Classic';
@@ -51,7 +50,7 @@ const shortMode = (modeLabel: string) => {
 
 const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = {
   'EXP Laner': {
-    focus: 'Prioritas lane offlane untuk push rank 5-stack, custom room draft, dan sesi kejar bintang Event S43.',
+    focus: 'Prioritas lane offlane untuk push rank tim, custom room draft, dan sesi kejar bintang Event S43.',
     sessions: ['selasa', 'kamis', 'sabtu'],
   },
   Jungler: {
@@ -59,11 +58,11 @@ const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = 
     sessions: ['selasa', 'kamis', 'sabtu'],
   },
   'Mid Laner': {
-    focus: 'Rotasi cepat & clear wave bersama Roamer di seluruh lobi push rank 5-stack dan event internal.',
+    focus: 'Rotasi cepat & clear wave bersama Roamer di seluruh lobi push rank tim dan event internal.',
     sessions: ['selasa', 'kamis', 'sabtu'],
   },
   'Gold Laner': {
-    focus: 'Late-game carry dengan perlindungan 5-stack penuh tanpa rebutan lane.',
+    focus: 'Late-game carry dengan perlindungan tim penuh tanpa rebutan lane.',
     sessions: ['selasa', 'kamis', 'sabtu', 'minggu'],
   },
   Roamer: {
@@ -129,7 +128,7 @@ const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = 
             <dl class="ticket-specs">
               <div class="ticket-spec-row">
                 <dt>PERIODE EVENT (2 BULAN)</dt>
-                <dd>15 DES 2026 – 15 FEB 2027</dd>
+                <dd>17 DES 2026 – 17 FEB 2027</dd>
               </div>
               <div class="ticket-spec-row">
                 <dt>HADIAH REWARD</dt>
@@ -196,7 +195,7 @@ const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = 
     </div>
   </div>
 
-  <!-- 3. Pita bawah stadium-pine penuh: Pengurus Komunitas & Rekap Terbaru -->
+  <!-- 3. Pita bawah stadium-pine penuh: Pengurus Komunitas & Fitur MLBB -->
   <div class="club-strip" aria-labelledby="club-strip-title">
     <div class="wrap club-strip-inner">
       <div class="club-strip-leaders">
@@ -224,32 +223,26 @@ const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = 
         </ol>
       </div>
 
-      <div class="club-strip-recaps-col" aria-labelledby="club-recaps-title">
+      <div class="club-strip-recaps-col" aria-labelledby="club-features-title">
         <div class="club-col-head">
-          <h2 id="club-recaps-title" class="club-strip-heading heading-ivory">
-            REKAP TERBARU
+          <h2 id="club-features-title" class="club-strip-heading heading-ivory">
+            FITUR MLBB KOMUNITAS
           </h2>
-          <a class="club-col-link" href="/kegiatan">Semua rekap →</a>
+          <a class="club-col-link" href="/hero">Buka 133 Hero →</a>
         </div>
 
-        <div class={`club-strip-recaps${recentPosts.length === 1 ? ' is-single' : ''}`}>
-          {recentPosts.map((post) => (
-            <a class="recap-quick-card" href={`/kegiatan/${post.id}`}>
+        <div class="club-strip-recaps">
+          {quickFeatures.map((feat) => (
+            <a class="recap-quick-card" href={feat.href}>
               <span class="recap-quick-meta">
-                <span class="recap-quick-cat">{post.data.category}</span>
-                <time class="recap-quick-date" datetime={post.data.date}>
-                  {shortRecapDate(post.data.date)}
-                </time>
+                <span class="recap-quick-cat">{feat.category}</span>
+                <span class="recap-quick-date">{feat.meta}</span>
               </span>
               <span class="recap-quick-foot">
-                <span class="recap-quick-title">
-                  {recentPosts.length === 1 ? post.data.title : shortRecapTitle(post.id, post.data.title)}
-                </span>
+                <span class="recap-quick-title">{feat.title}</span>
                 <span class="recap-quick-arrow" aria-hidden="true">→</span>
               </span>
-              {recentPosts.length === 1 && (
-                <span class="recap-quick-summary">{post.data.summary}</span>
-              )}
+              <span class="recap-quick-summary">{feat.summary}</span>
             </a>
           ))}
         </div>
@@ -260,7 +253,7 @@ const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = 
   <div class="matchday-disclaimer-bar">
     <div class="wrap">
       <p class="matchday-disclaimer">
-        Catatan: Jadwal mabar mingguan dan tautan Discord (<code>discord.gg/winstreakparty</code>) di papan ini masih berupa data contoh — untuk info event resmi <strong>Road to Rank Immortal (S43)</strong> &amp; konfirmasi lobi aktif, cek grup WhatsApp resmi.
+        Catatan: Jadwal mabar mingguan di papan ini masih bersifat contoh — untuk info event resmi <strong>Road to Rank Immortal (S43)</strong>, cek halaman Pengumuman Event, server Discord, atau grup WhatsApp resmi WSP.
       </p>
     </div>
   </div>
@@ -757,7 +750,7 @@ const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = 
     border-color: var(--color-rule);
   }
 
-  /* 3. Club Strip: Pengurus Komunitas & Rekap Terbaru */
+  /* 3. Club Strip: Pengurus Komunitas & Fitur MLBB */
   .club-strip {
     background-color: var(--color-band-bg);
     color: var(--color-ink-on-dark);

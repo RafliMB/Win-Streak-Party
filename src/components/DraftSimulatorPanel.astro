@@ -72,7 +72,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     </div>
   </div>
 
-  <!-- KONSOL GILIRAN DRAFT PICK ASLI (20 TAHAP: BAN → PICK BERGANTIAN) -->
+  <!-- KONSOL GILIRAN DRAFT PICK ASLI (BANNER GILIRAN + STATUS BOT) -->
   <section class="draft-turn-console" aria-label="Kontrol Giliran Draft Pick" data-turn-console>
     <div class="turn-banner is-ally" data-turn-banner>
       <div class="turn-banner-info">
@@ -102,11 +102,6 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       </div>
     </div>
 
-    <!-- Timeline 20 Langkah Ban & Pick -->
-    <div class="turn-timeline-scroll" aria-label="Urutan 20 tahap Ban dan Pick">
-      <div class="turn-timeline" data-turn-timeline></div>
-    </div>
-
     <!-- Catatan Langkah Terbaru Bot AI -->
     <div class="turn-bot-log" role="status" aria-live="polite" data-turn-bot-log hidden></div>
 
@@ -122,57 +117,6 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       <button type="button" class="draft-btn" data-bot-instant>
         Langsung Kunci →
       </button>
-    </div>
-
-    <!-- Pemilih Hero Inline & Tombol Kunci Ban / Pick -->
-    <div class="turn-picker" data-turn-picker>
-      <!-- Baris Saran Cerdas untuk Giliran Ini -->
-      <div class="turn-recs">
-        <span class="turn-recs-label" data-turn-rec-label>SARAN BAN PRIORITAS (1 KLIK KUNCI)</span>
-        <div class="turn-recs-list" data-turn-rec-list></div>
-      </div>
-
-      <!-- Dock Kandidat & Kunci Ban / Pick -->
-      <div class="turn-lock-dock">
-        <div class="turn-selected-preview" data-turn-selected-preview>
-          <span class="turn-selected-empty">
-            Klik hero di daftar bawah untuk memilih, lalu tekan tombol Kunci (klik 2× langsung kunci).
-          </span>
-        </div>
-
-        <div class="turn-lock-controls">
-          <label class="turn-lane-select-wrap" data-turn-lane-wrap hidden>
-            <span>Lane</span>
-            <select class="turn-lane-select" aria-label="Pilih lane penempatan hero" data-turn-lane-select></select>
-          </label>
-          <button type="button" class="turn-confirm-btn" data-turn-confirm disabled>
-            Kunci Ban
-          </button>
-        </div>
-      </div>
-
-      <!-- Cari + Filter Lane + Grid 133 Hero -->
-      <div class="turn-grid-toolbar">
-        <input
-          type="search"
-          class="turn-search"
-          placeholder="Cari nama hero, role, atau lane: Fanny, Khufra, Zhuxin…"
-          autocomplete="off"
-          spellcheck="false"
-          aria-label="Cari hero untuk giliran draft saat ini"
-          data-turn-search
-        />
-        <div class="turn-lane-pills" role="group" aria-label="Filter lane daftar hero draft">
-          <button type="button" class="turn-lane-pill" data-turn-lane-filter="all" aria-pressed="true">Semua</button>
-          {DRAFT_LANES.map((d) => (
-            <button type="button" class="turn-lane-pill" data-turn-lane-filter={d.lane} aria-pressed="false">
-              {d.short}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div class="turn-hero-grid" data-turn-hero-grid></div>
     </div>
   </section>
 
@@ -286,6 +230,58 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         </div>
       ))}
     </div>
+  </div>
+
+  <!-- Pemilih Hero Inline & Tombol Kunci Ban / Pick (di bawah papan matchup 5v5) -->
+  <div class="turn-picker" data-turn-picker>
+    <!-- Baris Saran Cerdas untuk Giliran Ini -->
+    <div class="turn-recs">
+      <span class="turn-recs-label" data-turn-rec-label>SARAN BAN PRIORITAS (1 KLIK KUNCI)</span>
+      <div class="turn-recs-list" data-turn-rec-list></div>
+    </div>
+
+    <!-- Dock Kandidat & Kunci Ban / Pick -->
+    <div class="turn-lock-dock">
+      <div class="turn-selected-preview" data-turn-selected-preview>
+        <span class="turn-selected-empty">
+          Klik hero di daftar bawah untuk memilih, lalu tekan tombol Kunci (klik 2× langsung kunci).
+        </span>
+      </div>
+
+      <div class="turn-lock-controls">
+        <label class="turn-lane-select-wrap" data-turn-lane-wrap hidden>
+          <span>Lane</span>
+          <select class="turn-lane-select" aria-label="Pilih lane penempatan hero" data-turn-lane-select></select>
+        </label>
+        <button type="button" class="turn-confirm-btn" data-turn-confirm disabled>
+          Kunci Ban
+        </button>
+      </div>
+    </div>
+
+    <!-- Cari + Filter Lane + Grid 133 Hero -->
+    <div class="turn-grid-toolbar">
+      <input
+        type="search"
+        class="turn-search"
+        placeholder="Cari nama hero, role, atau lane: Fanny, Khufra, Zhuxin…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Cari hero untuk giliran draft saat ini"
+        data-turn-search
+      />
+      <div class="turn-lane-pills" role="group" aria-label="Filter lane daftar hero draft">
+        <button type="button" class="turn-lane-pill" data-turn-lane-filter="all" aria-pressed="true">Semua</button>
+        <button type="button" class="turn-lane-pill" data-turn-lane-filter="meta" aria-pressed="false">Meta</button>
+        {DRAFT_LANES.map((d) => (
+          <button type="button" class="turn-lane-pill" data-turn-lane-filter={d.lane} aria-pressed="false">
+            {d.short}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="turn-hero-grid" data-turn-hero-grid></div>
   </div>
 
   <!-- Papan Skor Keunggulan Draft 5v5 -->
@@ -419,6 +415,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         />
         <div class="dp-lanes" role="group" aria-label="Filter lane di pemilih hero">
           <button type="button" class="dp-lane-btn" data-dp-lane="all" aria-pressed="true">Semua</button>
+          <button type="button" class="dp-lane-btn" data-dp-lane="meta" aria-pressed="false">Meta</button>
           {DRAFT_LANES.map((d) => (
             <button type="button" class="dp-lane-btn" data-dp-lane={d.lane} aria-pressed="false">
               {d.short}
@@ -2556,6 +2553,12 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     color: #6ee7b7;
   }
 
+  .draft-body :global(.turn-grid-badge.is-meta),
+  .draft-body :global(.draft-tag.is-meta) {
+    background-color: var(--gold-stub);
+    color: var(--pine-deep);
+  }
+
   .draft-body :global(.turn-grid-badge.is-locked) {
     background-color: rgba(239, 68, 68, 0.15);
     color: #b91c1c;
@@ -2748,7 +2751,13 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 </style>
 
 <script>
-  import { mlbbHeroes, type HeroLane, type MlbbHero } from '../data/heroes';
+  import {
+    getHeroMetaRank,
+    heroCounterProfiles,
+    mlbbHeroes,
+    type HeroLane,
+    type MlbbHero,
+  } from '../data/heroes';
   import {
     buildDraftSequence,
     buildSampleDraftForHero,
@@ -2815,7 +2824,6 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     const turnSkipBtn = q<HTMLButtonElement>('[data-turn-skip]');
     const turnAutoOneBtn = q<HTMLButtonElement>('[data-turn-auto-one]');
     const turnAutoAllBtn = q<HTMLButtonElement>('[data-turn-auto-all]');
-    const turnTimelineEl = q<HTMLElement>('[data-turn-timeline]');
     const turnBotLogEl = q<HTMLElement>('[data-turn-bot-log]');
     const turnBotThinkingEl = q<HTMLElement>('[data-turn-bot-thinking]');
     const botThinkTitleEl = q<HTMLElement>('[data-bot-think-title]');
@@ -2896,7 +2904,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     let botTimerId: number | null = null;
     let selectedHeroSlug: string | null = null;
     let selectedLaneIdx: number | null = null;
-    let turnLaneFilter: HeroLane | 'all' = 'all';
+    let turnLaneFilter: HeroLane | 'all' | 'meta' = 'all';
 
     const getBotLabel = (): string => (botMode === 'pro' ? 'Bot Pro' : 'Bot Standar');
 
@@ -2909,7 +2917,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
     let recLaneFilter: HeroLane | 'all' = 'all';
     let pickerTarget: { group: 'ally' | 'enemy' | 'allyBan' | 'enemyBan'; idx: number } | null = null;
-    let pickerLaneFilter: HeroLane | 'all' = 'all';
+    let pickerLaneFilter: HeroLane | 'all' | 'meta' = 'all';
     let lastPickerTrigger: HTMLElement | null = null;
 
     const getCurrentStep = (): DraftTurnStep | null =>
@@ -2958,6 +2966,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       if (guidedControlsEl) guidedControlsEl.hidden = mode !== 'guided';
       if (freeControlsEl) freeControlsEl.hidden = mode !== 'free';
       if (turnConsoleEl) turnConsoleEl.hidden = mode !== 'guided';
+      if (turnPickerEl && mode !== 'guided') turnPickerEl.hidden = true;
     };
 
     const resetGuidedDraft = () => {
@@ -3315,14 +3324,25 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
       const list = allHeroes
         .filter((h) => {
-          const laneOk = turnLaneFilter === 'all' || h.lanes.includes(turnLaneFilter);
+          const laneOk =
+            turnLaneFilter === 'all' ||
+            (turnLaneFilter === 'meta'
+              ? getHeroMetaRank(h.slug) !== null
+              : h.lanes.includes(turnLaneFilter));
           const txt = `${h.name} ${h.roles.join(' ')} ${h.lanes.join(' ')} ${h.damageType}`.toLowerCase();
           return laneOk && (!term || txt.includes(term));
         })
         .map((h) => {
           let score = 0;
-          let badgeText = h.lanes[0] ? DRAFT_LANES[getLaneIndex(h.lanes[0])].short : h.roles[0];
+          const metaRank = getHeroMetaRank(h.slug);
+          let badgeText =
+            turnLaneFilter === 'meta' && metaRank !== null
+              ? `META #${metaRank}`
+              : h.lanes[0]
+                ? DRAFT_LANES[getLaneIndex(h.lanes[0])].short
+                : h.roles[0];
           let badgeGood = false;
+          let badgeMeta = turnLaneFilter === 'meta' && metaRank !== null;
 
           if (step.action === 'pick' && oppSlugs.length > 0) {
             let hits = 0;
@@ -3334,6 +3354,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
             if (hits > 0) {
               badgeText = `Counter ${hits}`;
               badgeGood = true;
+              badgeMeta = false;
             }
           } else if (step.action === 'ban' && mySlugs.length > 0) {
             let threats = 0;
@@ -3345,20 +3366,22 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
             if (threats > 0) {
               badgeText = `Ancam ${threats}`;
               badgeGood = true;
+              badgeMeta = false;
             }
           }
-          return { hero: h, score, badgeText, badgeGood };
+          return { hero: h, score, metaRank: metaRank ?? 999, badgeText, badgeGood, badgeMeta };
         })
         .sort((a, b) => {
           const aStatus = getHeroStatusInDraft(a.hero.slug) ? 1 : 0;
           const bStatus = getHeroStatusInDraft(b.hero.slug) ? 1 : 0;
           if (aStatus !== bStatus) return aStatus - bStatus;
+          if (turnLaneFilter === 'meta' && a.metaRank !== b.metaRank) return a.metaRank - b.metaRank;
           if (!term && a.score !== b.score) return b.score - a.score;
           return a.hero.name.localeCompare(b.hero.name);
         });
 
       turnHeroGridEl.replaceChildren();
-      list.forEach(({ hero, badgeText, badgeGood }) => {
+      list.forEach(({ hero, badgeText, badgeGood, badgeMeta }) => {
         const status = getHeroStatusInDraft(hero.slug);
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -3382,7 +3405,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         nm.textContent = hero.name;
 
         const bdg = document.createElement('span');
-        bdg.className = `turn-grid-badge${status ? ' is-locked' : badgeGood ? ' is-good' : ''}`;
+        bdg.className = `turn-grid-badge${status ? ' is-locked' : badgeGood ? ' is-good' : badgeMeta ? ' is-meta' : ''}`;
         bdg.textContent = status ?? badgeText;
 
         btn.append(img, nm, bdg);
@@ -3473,7 +3496,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         botThinkSubEl.textContent =
           botMode === 'pro'
             ? 'Menganalisis hard counter hero kita, kebutuhan TB/CC, dan keseimbangan Physical/Magic lawan.'
-            : 'Memilih hero meta yang cocok mengisi lane kosong tim lawan.';
+            : 'Menyeimbangkan proporsi tim (TB/CC/Damage) serta counter terhadap hero yang sudah dipilih.';
       }
 
       // Render Catatan Langkah Terbaru Bot AI
@@ -3514,64 +3537,6 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           turnBotLogEl.hidden = true;
           turnBotLogEl.replaceChildren();
         }
-      }
-
-      // Render 20-step grouped timeline
-      if (turnTimelineEl) {
-        turnTimelineEl.replaceChildren();
-        const groups: Array<{ label: string; steps: DraftTurnStep[] }> = [];
-        sequence.forEach((s) => {
-          const lastGrp = groups[groups.length - 1];
-          if (lastGrp && lastGrp.label === s.phaseLabel) {
-            lastGrp.steps.push(s);
-          } else {
-            groups.push({ label: s.phaseLabel, steps: [s] });
-          }
-        });
-
-        const histByIdx = new Map<number, TurnHistoryEntry>(turnHistory.map((h) => [h.stepIndex, h]));
-
-        groups.forEach((grp) => {
-          const box = document.createElement('div');
-          box.className = 'turn-phase-group';
-
-          const lbl = document.createElement('span');
-          lbl.className = 'turn-phase-lbl';
-          lbl.textContent = grp.label;
-
-          const row = document.createElement('div');
-          row.className = 'turn-phase-steps';
-
-          grp.steps.forEach((s) => {
-            const hist = histByIdx.get(s.stepIndex);
-            const pill = document.createElement('span');
-            const isCur = !isDone && s.stepIndex === currentStepIndex;
-            const isStepDone = s.stepIndex < currentStepIndex;
-            pill.className = `turn-step-pill is-${s.side}${isCur ? ' is-current' : isStepDone ? ' is-done' : ''}`;
-            const lockedHero = hist?.heroSlug ? heroMap.get(hist.heroSlug) ?? null : null;
-            pill.title = `${s.stepNum}. ${s.side === 'ally' ? 'Tim Kita' : 'Tim Lawan'} ${s.action.toUpperCase()} ${s.orderInSide}${
-              lockedHero ? `: ${lockedHero.name}` : hist?.skipped ? ': Dilewati' : ''
-            }`;
-
-            if (lockedHero) {
-              const ico = document.createElement('img');
-              ico.className = 'turn-step-ico';
-              ico.src = lockedHero.icon;
-              ico.alt = '';
-              ico.width = 16;
-              ico.height = 16;
-              ico.setAttribute('aria-hidden', 'true');
-              pill.append(ico);
-            }
-            const txt = document.createElement('span');
-            txt.textContent = hist?.skipped ? '—' : s.shortLabel;
-            pill.append(txt);
-            row.append(pill);
-          });
-
-          box.append(lbl, row);
-          turnTimelineEl.append(box);
-        });
       }
 
       if (isDone || isBotTurn) return;
@@ -4165,7 +4130,11 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
       const filtered = allHeroes
         .filter((h) => {
-          const laneOk = pickerLaneFilter === 'all' || h.lanes.includes(pickerLaneFilter);
+          const laneOk =
+            pickerLaneFilter === 'all' ||
+            (pickerLaneFilter === 'meta'
+              ? getHeroMetaRank(h.slug) !== null
+              : h.lanes.includes(pickerLaneFilter));
           const txt = `${h.name} ${h.roles.join(' ')} ${h.lanes.join(' ')} ${h.damageType}`.toLowerCase();
           const txtOk = !term || txt.includes(term);
           return laneOk && txtOk;
@@ -4178,17 +4147,18 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
             if (pair.allyCountersEnemy) counterCount += 1;
             counterScore += pair.score;
           });
-          return { hero: h, counterCount, counterScore };
+          return { hero: h, counterCount, counterScore, metaRank: getHeroMetaRank(h.slug) ?? 999 };
         })
         .sort(
           (a, b) =>
+            (pickerLaneFilter === 'meta' ? a.metaRank - b.metaRank : 0) ||
             b.counterScore - a.counterScore ||
             b.counterCount - a.counterCount ||
             a.hero.name.localeCompare(b.hero.name)
         );
 
       dpGrid.replaceChildren();
-      filtered.forEach(({ hero, counterCount }) => {
+      filtered.forEach(({ hero, counterCount, metaRank }) => {
         const status = hero.slug === currentVal ? null : getHeroStatusInDraft(hero.slug);
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -4226,6 +4196,11 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           ct.className = 'draft-tag is-good';
           ct.textContent = `Counter ${counterCount}`;
           top.append(ct);
+        } else if (metaRank < 999) {
+          const mt = document.createElement('span');
+          mt.className = 'draft-tag is-meta';
+          mt.textContent = `META #${metaRank}`;
+          top.append(mt);
         }
 
         const sub = document.createElement('span');
@@ -4493,7 +4468,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     });
     turnLaneFilterBtns.forEach((b) =>
       b.addEventListener('click', () => {
-        turnLaneFilter = (b.dataset.turnLaneFilter as HeroLane | 'all') || 'all';
+        turnLaneFilter = (b.dataset.turnLaneFilter as HeroLane | 'all' | 'meta') || 'all';
         turnLaneFilterBtns.forEach((x) =>
           x.setAttribute('aria-pressed', x.dataset.turnLaneFilter === turnLaneFilter ? 'true' : 'false')
         );
@@ -4505,7 +4480,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     dpSearch?.addEventListener('input', renderPickerGrid);
     dpLaneBtns.forEach((b) =>
       b.addEventListener('click', () => {
-        pickerLaneFilter = (b.dataset.dpLane as HeroLane | 'all') || 'all';
+        pickerLaneFilter = (b.dataset.dpLane as HeroLane | 'all' | 'meta') || 'all';
         dpLaneBtns.forEach((x) =>
           x.setAttribute('aria-pressed', x.dataset.dpLane === pickerLaneFilter ? 'true' : 'false')
         );
@@ -4626,5 +4601,52 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       mode = 'guided';
       resetGuidedDraft();
     }
+
+    // Hydrate admin counter overrides live into heroCounterProfiles so 5v5 matchup, recommendations & Bot AI reflect /admin edits
+    void (async () => {
+      try {
+        const res = await fetch('/api/hero-overrides', { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          ok?: boolean;
+          overrides?: Record<
+            string,
+            {
+              counteredBy?: string[];
+              strongAgainst?: string[];
+              counterItems?: string[];
+              tips?: string[];
+            }
+          >;
+        };
+        if (!json.ok || !json.overrides) return;
+        let touched = false;
+        for (const [slug, ov] of Object.entries(json.overrides)) {
+          const base = heroCounterProfiles[slug];
+          if (!base || !ov) continue;
+          if (Array.isArray(ov.counteredBy)) {
+            base.counteredBy = [...ov.counteredBy];
+            touched = true;
+          }
+          if (Array.isArray(ov.strongAgainst)) {
+            base.strongAgainst = [...ov.strongAgainst];
+            touched = true;
+          }
+          if (Array.isArray(ov.counterItems)) {
+            base.counterItems = [...ov.counterItems];
+            touched = true;
+          }
+          if (Array.isArray(ov.tips)) {
+            base.tips = [...ov.tips];
+            touched = true;
+          }
+        }
+        if (touched) {
+          renderDraft();
+        }
+      } catch {
+        // Static counter profiles remain intact on network failure
+      }
+    })();
   }
 </script>

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { communityInfo, formPlaystyles, formRoles, formTiers } from '../../data/community';
+import { communityInfo, formRoles, formTiers } from '../../data/community';
 
 export const prerender = false;
 
@@ -8,8 +8,6 @@ interface JoinPayload {
   contact?: unknown;
   roles?: unknown;
   tier?: unknown;
-  playstyle?: unknown;
-  note?: unknown;
   website?: unknown;
 }
 
@@ -80,12 +78,10 @@ export const POST: APIRoute = async ({ request }) => {
   const nickname = typeof body.nickname === 'string' ? body.nickname.trim() : '';
   const contact = typeof body.contact === 'string' ? body.contact.trim() : '';
   const tier = typeof body.tier === 'string' ? body.tier.trim() : '';
-  const playstyle = typeof body.playstyle === 'string' ? body.playstyle.trim() : '';
-  const note = typeof body.note === 'string' ? body.note.trim() : '';
   const rawRoles = Array.isArray(body.roles) ? body.roles : [];
-  const roles = rawRoles
-    .filter((r): r is string => typeof r === 'string' && formRoles.includes(r))
-    .slice(0, formRoles.length);
+  const roles = Array.from(
+    new Set(rawRoles.filter((r): r is string => typeof r === 'string' && formRoles.includes(r)))
+  );
 
   if (nickname.length < 2 || nickname.length > 60) {
     return jsonResponse(
@@ -96,7 +92,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (contact.length < 3 || contact.length > 60) {
     return jsonResponse(
-      { ok: false, code: 'VALIDATION_ERROR', error: 'Kontak WhatsApp atau Discord harus 3–60 karakter.' },
+      { ok: false, code: 'VALIDATION_ERROR', error: 'Username Discord harus 3–60 karakter.' },
       400
     );
   }
@@ -108,16 +104,23 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  if (!formTiers.includes(tier) || !formPlaystyles.includes(playstyle)) {
+  if (roles.includes('All Role / Flex') && roles.length > 1) {
     return jsonResponse(
-      { ok: false, code: 'VALIDATION_ERROR', error: 'Pilihan tier atau fokus kegiatan tidak valid.' },
+      { ok: false, code: 'VALIDATION_ERROR', error: 'Pilihan All Role / Flex tidak dapat digabung dengan role lain.' },
       400
     );
   }
 
-  if (note.length > 300) {
+  if (roles.length > 4) {
     return jsonResponse(
-      { ok: false, code: 'VALIDATION_ERROR', error: 'Catatan singkat maksimal 300 karakter.' },
+      { ok: false, code: 'VALIDATION_ERROR', error: 'Maksimal pilih 4 role utama Mobile Legends, atau pilih All Role / Flex.' },
+      400
+    );
+  }
+
+  if (!formTiers.includes(tier)) {
+    return jsonResponse(
+      { ok: false, code: 'VALIDATION_ERROR', error: 'Pilihan tier tidak valid.' },
       400
     );
   }
@@ -150,14 +153,9 @@ export const POST: APIRoute = async ({ request }) => {
   const fields = [
     { name: 'Nickname / ID MLBB', value: nickname, inline: true },
     { name: 'Tier Saat Ini', value: tier, inline: true },
-    { name: 'Kontak', value: contact, inline: true },
+    { name: 'Username Discord', value: contact, inline: true },
     { name: 'Role Utama', value: roles.join(', '), inline: false },
-    { name: 'Fokus Kegiatan', value: playstyle, inline: false },
   ];
-
-  if (note) {
-    fields.push({ name: 'Hero Andalan / Catatan', value: note, inline: false });
-  }
 
   const discordPayload = {
     username: `${communityInfo.name} — Pendaftaran`,

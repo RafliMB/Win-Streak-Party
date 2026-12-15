@@ -89,6 +89,33 @@ export const heroLanes: readonly HeroLane[] = [
   'Roamer',
 ];
 
+/** Daftar Hero Meta prioritas Win Streak Party sesuai urutan peringkat (#1 tertinggi – #16). */
+export const META_HERO_RANKING: readonly string[] = [
+  'nolan',
+  'hirara',
+  'obsidia',
+  'freya',
+  'masha',
+  'kalea',
+  'aulus',
+  'carmilla',
+  'belerick',
+  'brody',
+  'eudora',
+  'xavier',
+  'selena',
+  'sun',
+  'angela',
+  'paquito',
+];
+
+const metaRankLookup = new Map<string, number>(
+  META_HERO_RANKING.map((slug, idx) => [slug, idx + 1])
+);
+
+export const getHeroMetaRank = (slug: string): number | null =>
+  metaRankLookup.get(slug) ?? null;
+
 export const mlbbHeroes: MlbbHero[] = [
   {
     id: 1,

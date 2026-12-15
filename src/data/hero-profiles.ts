@@ -353,7 +353,7 @@ export const heroDetailProfiles: Record<string, HeroDetailProfile> = {
     build: ['Tough Boots (Conceal)', 'Clock of Destiny', 'Thunder Belt', 'Dominance Ice', 'Radiant Armor', 'Immortality'],
     emblem: 'Tank · Vitality / Tenacity / Concussive Blast',
     spell: 'Revitalize',
-    playstyle: 'Tekan lane sejak level 1 dengan Ring of Punishment dan buka Glorious Pathway untuk memimpin serbuan cepat 5-stack ke objektif.',
+    playstyle: 'Tekan lane sejak level 1 dengan Ring of Punishment dan buka Glorious Pathway untuk memimpin serbuan cepat tim ke objektif.',
   },
   zhask: {
     story: 'Raja kawanan alien dari planet Kastiya yang menginvasi dimensi lain demi menaklukkan dan melahap energi dunia baru. Ia memanggil Nightmaric Spawn raksasa yang menguasai seluruh zona teamfight.',
@@ -682,7 +682,7 @@ export const heroDetailProfiles: Record<string, HeroDetailProfile> = {
     build: ['Arcane Boots', 'Enchanted Talisman', 'Glowing Wand', 'Holy Crystal', 'Divine Glaive', 'Winter Crown'],
     emblem: 'Mage · Rupture / Bargain Hunter / Lethal Ignition',
     spell: 'Flicker',
-    playstyle: 'Manfaatkan reaksi Yin-Yang untuk menghukum tim lawan yang berkumpul (seperti Estes) dan gunakan Diversion untuk gank kejutan 5-stack.',
+    playstyle: 'Manfaatkan reaksi Yin-Yang untuk menghukum tim lawan yang berkumpul (seperti Estes) dan gunakan Diversion untuk gank kejutan tim.',
   },
   benedetta: {
     story: 'Ranger pengembara dari The Barren Lands yang mengangkat pedang Alecto demi membawa harapan di tanah penuh iblis. Hampir seluruh gerakannya adalah dash lincah disertai skill imun An Eye for An Eye.',

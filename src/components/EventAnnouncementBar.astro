@@ -1,90 +1,94 @@
 ---
-import { communityEvents } from '../data/community';
+interface QuickTip {
+  tag: string;
+  text: string;
+}
 
-const activeEvents = communityEvents.filter((ev) => ev.status !== 'Selesai');
-const featuredEvent = activeEvents.find((ev) => ev.featured) ?? activeEvents[0];
-
-const tickerItems = featuredEvent
-  ? activeEvents.length > 1
-    ? activeEvents
-    : [featuredEvent, featuredEvent]
-  : [];
+const mlbbQuickTips: QuickTip[] = [
+  {
+    tag: 'BUFF BIRU',
+    text: 'Buff biru menghemat pemakaian Mana & Energy sekaligus memberi tambahan Cooldown Reduction.',
+  },
+  {
+    tag: 'BUFF MERAH',
+    text: 'Buff merah menambahkan bonus True Damage dan efek slow singkat saat menyerang hero lawan.',
+  },
+  {
+    tag: 'TURTLE 2:00',
+    text: 'Turtle pertama muncul di menit 2:00 — amankan bersama Jungler, Mid, dan Roamer untuk keunggulan gold & shield tim.',
+  },
+  {
+    tag: 'ANTI-HEAL',
+    text: 'Dominance Ice, Sea Halberd, dan Glowing Wand memotong efek pemulihan HP & shield lawan hingga 50%.',
+  },
+  {
+    tag: 'LORD 12:00',
+    text: 'Lord Evolved muncul mulai menit 12:00 dan dapat menerjang langsung ke turret lawan.',
+  },
+  {
+    tag: 'GOLD LANE',
+    text: 'Minion Siege di Gold Lane memberi ekstra Gold selama 5 menit pertama untuk mempercepat item core.',
+  },
+  {
+    tag: 'RETRIBUTION',
+    text: 'Retribution meningkat otomatis setelah 5 kill jungle creep atau kill/assist — selalu simpan saat kontes objektif.',
+  },
+  {
+    tag: 'VISI MAP',
+    text: 'Roamer membuka semak sungai sebelum kontes Turtle & Lord membantu tim menghindari pick-off mendadak.',
+  },
+];
 ---
 
-{featuredEvent && (
-  <aside
-    class="event-bar"
-    aria-label="Pengumuman event aktif"
-    data-event-bar
-    data-event-id={featuredEvent.id}
-  >
-    <div class="event-bar-inner">
-      <div class="event-ticker-viewport">
-        <div class="event-ticker-track">
-          <div class="event-ticker-group">
-            {tickerItems.map((ev) => (
-              <a class="ticker-item" href={`/event#${ev.id}`}>
-                <span class="ticker-status">EVENT {ev.status.toUpperCase()}</span>
-                <span class="ticker-sep" aria-hidden="true">·</span>
-                <strong class="ticker-title">{ev.title}</strong>
-                <span class="ticker-sep" aria-hidden="true">·</span>
-                <span class="ticker-date">{ev.dateLabel}</span>
-                <span class="ticker-sep" aria-hidden="true">·</span>
-                <span class="ticker-action">Lihat Info →</span>
-              </a>
-            ))}
-          </div>
+<aside
+  class="event-bar"
+  aria-label="Info sekilas Mobile Legends"
+  data-event-bar
+  data-state="hidden"
+  aria-hidden="true"
+>
+  <div class="event-bar-inner">
+    <div class="event-ticker-viewport">
+      <div class="event-ticker-track">
+        <div class="event-ticker-group">
+          {mlbbQuickTips.map((tip) => (
+            <span class="ticker-item">
+              <span class="ticker-tag">{tip.tag}</span>
+              <span class="ticker-sep" aria-hidden="true">·</span>
+              <span class="ticker-text">{tip.text}</span>
+            </span>
+          ))}
+        </div>
 
-          <div class="event-ticker-group is-clone" aria-hidden="true">
-            {tickerItems.map((ev) => (
-              <a class="ticker-item" href={`/event#${ev.id}`} tabindex="-1">
-                <span class="ticker-status">EVENT {ev.status.toUpperCase()}</span>
-                <span class="ticker-sep">·</span>
-                <strong class="ticker-title">{ev.title}</strong>
-                <span class="ticker-sep">·</span>
-                <span class="ticker-date">{ev.dateLabel}</span>
-                <span class="ticker-sep">·</span>
-                <span class="ticker-action">Lihat Info →</span>
-              </a>
-            ))}
-          </div>
+        <div class="event-ticker-group is-clone" aria-hidden="true">
+          {mlbbQuickTips.map((tip) => (
+            <span class="ticker-item">
+              <span class="ticker-tag">{tip.tag}</span>
+              <span class="ticker-sep" aria-hidden="true">·</span>
+              <span class="ticker-text">{tip.text}</span>
+            </span>
+          ))}
         </div>
       </div>
-
-      <div class="event-bar-controls">
-        <button
-          type="button"
-          class="event-bar-control event-bar-pause"
-          aria-label="Jeda animasi pengumuman event"
-          aria-pressed="false"
-          title="Jeda / lanjutkan teks berjalan"
-          data-event-bar-pause
-        >
-          <svg class="icon-pause" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <rect x="6" y="4" width="4" height="16" rx="1" />
-            <rect x="14" y="4" width="4" height="16" rx="1" />
-          </svg>
-          <svg class="icon-play" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <polygon points="7,4 20,12 7,20" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          class="event-bar-control event-bar-close"
-          aria-label="Tutup pengumuman event"
-          title="Tutup pengumuman"
-          data-event-bar-close
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </div>
     </div>
-  </aside>
-)}
+
+    <div class="event-bar-controls">
+      <button
+        type="button"
+        class="event-bar-control event-bar-close"
+        aria-label="Tutup info sekilas game"
+        title="Tutup info sekilas"
+        tabindex="-1"
+        data-event-bar-close
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</aside>
 
 <style>
   .event-bar {
@@ -94,10 +98,20 @@ const tickerItems = featuredEvent
     background-color: var(--gold-flood);
     color: var(--pine-deep);
     border-bottom: 1.5px solid var(--pine-deep);
+    max-height: 44px;
+    opacity: 1;
+    overflow: hidden;
+    transition:
+      max-height 420ms var(--ease-out),
+      opacity 320ms var(--ease-out),
+      border-bottom-width 320ms var(--ease-out);
   }
 
-  .event-bar[hidden] {
-    display: none;
+  .event-bar[data-state='hidden'] {
+    max-height: 0;
+    opacity: 0;
+    border-bottom-width: 0;
+    pointer-events: none;
   }
 
   .event-bar-inner {
@@ -131,10 +145,14 @@ const tickerItems = featuredEvent
   .event-ticker-track {
     display: flex;
     width: max-content;
-    animation: eventMarquee 30s linear infinite;
+    animation: tipsMarquee 78s linear infinite;
   }
 
-  @keyframes eventMarquee {
+  .event-bar[data-state='hidden'] .event-ticker-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes tipsMarquee {
     from {
       transform: translate3d(0, 0, 0);
     }
@@ -143,9 +161,7 @@ const tickerItems = featuredEvent
     }
   }
 
-  .event-bar:hover .event-ticker-track,
-  .event-bar:focus-within .event-ticker-track,
-  .event-bar[data-paused='true'] .event-ticker-track {
+  .event-bar:hover .event-ticker-track {
     animation-play-state: paused;
   }
 
@@ -158,45 +174,39 @@ const tickerItems = featuredEvent
   .ticker-item {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    padding-right: 3.5rem;
-    font-size: 0.875rem;
-    font-weight: 700;
+    gap: 0.5rem;
+    padding-right: 3.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
     color: var(--pine-deep);
-    text-decoration: none;
     white-space: nowrap;
     line-height: 1.2;
   }
 
-  .ticker-status {
+  .ticker-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.12rem 0.46rem;
+    border-radius: 3px;
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+    font-size: 0.68rem;
     font-weight: 800;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.05em;
   }
 
-  .ticker-title {
+  .ticker-text {
     font-weight: 700;
   }
 
-  .ticker-date {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ticker-action {
-    font-weight: 800;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
   .ticker-sep {
-    opacity: 0.65;
+    opacity: 0.6;
   }
 
   .event-bar-controls {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
   }
 
   .event-bar-control {
@@ -212,18 +222,6 @@ const tickerItems = featuredEvent
     color: var(--pine-deep);
     cursor: pointer;
     transition: background-color var(--dur-fast) var(--ease-out);
-  }
-
-  .event-bar-pause .icon-play {
-    display: none;
-  }
-
-  .event-bar[data-paused='true'] .event-bar-pause .icon-pause {
-    display: none;
-  }
-
-  .event-bar[data-paused='true'] .event-bar-pause .icon-play {
-    display: block;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -245,17 +243,22 @@ const tickerItems = featuredEvent
     }
 
     .event-ticker-track {
-      animation-duration: 24s;
+      animation-duration: 64s;
     }
 
     .ticker-item {
-      font-size: 0.8125rem;
+      font-size: 0.8rem;
       padding-right: 2.25rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .event-bar-pause {
+    .event-bar {
+      transition: none;
+      max-height: none;
+    }
+
+    .event-bar[data-state='hidden'] {
       display: none;
     }
 
@@ -302,63 +305,51 @@ const tickerItems = featuredEvent
       row-gap: 0.15rem;
       column-gap: 0.4rem;
       line-height: 1.35;
-      overflow: visible;
-      text-overflow: clip;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) and (max-width: 640px) {
-    .event-bar-inner {
-      align-items: flex-start;
-      padding-block: 0.45rem;
-    }
-
-    .event-ticker-viewport {
-      justify-content: flex-start;
-    }
-
-    .ticker-item {
-      justify-content: flex-start;
-      font-size: 0.78rem;
     }
   }
 </style>
 
 <script>
   const bar = document.querySelector<HTMLElement>('[data-event-bar]');
-  const pauseBtn = bar?.querySelector<HTMLButtonElement>('[data-event-bar-pause]');
   const closeBtn = bar?.querySelector<HTMLButtonElement>('[data-event-bar-close]');
 
   const syncBarOffset = () => {
-    const height = bar && !bar.hidden ? bar.offsetHeight : 0;
+    const visible = Boolean(bar && bar.dataset.state === 'visible');
+    const height = visible && bar ? bar.offsetHeight || 40 : 0;
     document.documentElement.style.setProperty('--event-bar-h', `${height}px`);
   };
 
   if (bar) {
-    const storageKey = `wsp-dismiss-event-${bar.dataset.eventId || 'default'}`;
+    const storageKey = 'wsp-dismiss-mlbb-tips-bar';
+    let dismissed = false;
     try {
-      if (sessionStorage.getItem(storageKey) === '1') {
-        bar.hidden = true;
-      }
+      dismissed = sessionStorage.getItem(storageKey) === '1';
     } catch {
-      // Abaikan jika sessionStorage dibatasi
+      dismissed = false;
     }
 
     syncBarOffset();
     window.addEventListener('resize', syncBarOffset, { passive: true });
 
-    pauseBtn?.addEventListener('click', () => {
-      const nextPaused = bar.dataset.paused !== 'true';
-      bar.dataset.paused = nextPaused ? 'true' : 'false';
-      pauseBtn.setAttribute('aria-pressed', nextPaused ? 'true' : 'false');
-      pauseBtn.setAttribute(
-        'aria-label',
-        nextPaused ? 'Lanjutkan animasi pengumuman event' : 'Jeda animasi pengumuman event'
-      );
-    });
+    let revealTimer: number | null = null;
+    if (!dismissed) {
+      revealTimer = window.setTimeout(() => {
+        bar.dataset.state = 'visible';
+        bar.removeAttribute('aria-hidden');
+        closeBtn?.removeAttribute('tabindex');
+        syncBarOffset();
+        window.setTimeout(syncBarOffset, 440);
+      }, 3500);
+    }
 
     closeBtn?.addEventListener('click', () => {
-      bar.hidden = true;
+      if (revealTimer !== null) {
+        window.clearTimeout(revealTimer);
+        revealTimer = null;
+      }
+      bar.dataset.state = 'hidden';
+      bar.setAttribute('aria-hidden', 'true');
+      closeBtn.setAttribute('tabindex', '-1');
       syncBarOffset();
       try {
         sessionStorage.setItem(storageKey, '1');

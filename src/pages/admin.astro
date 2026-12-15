@@ -1,0 +1,3425 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getConfiguredAdminPassword, isAdminRequestAuthenticated } from '../lib/admin-auth';
+import { getAllHeroOverrides, getStorageBackend, type HeroOverridesMap } from '../lib/hero-overrides';
+import { mlbbHeroes, heroLanes } from '../data/heroes';
+
+export const prerender = false;
+
+const authenticated = isAdminRequestAuthenticated(Astro.request);
+const { password, isLocalFallback } = getConfiguredAdminPassword();
+const storage = getStorageBackend();
+
+let initialOverrides: HeroOverridesMap = {};
+let loadError = '';
+if (authenticated) {
+  try {
+    const data = await getAllHeroOverrides();
+    initialOverrides = data.overrides;
+  } catch (err) {
+    loadError = err instanceof Error ? err.message : 'Gagal memuat data kustomisasi dari penyimpanan.';
+  }
+}
+
+const bootstrapPayload = authenticated
+  ? {
+      storage,
+      loadError,
+      overrides: initialOverrides,
+    }
+  : null;
+---
+
+<BaseLayout
+  title="Admin Studio — Kelola Build, Counter & Tips Hero | Win Streak Party"
+  description="Panel admin Win Streak Party untuk mengelola build item, emblem, talent, battle spell, counter hero, dan tips semua 133 hero Mobile Legends."
+  noindex={true}
+>
+  <Header />
+
+  <main id="konten-utama" class="admin-main">
+    {!authenticated ? (
+      <section class="login-stage" aria-labelledby="admin-login-title">
+        <div class="wrap login-wrap">
+          <div class="login-card">
+            <div class="login-head">
+              <div class="login-brand">
+                <img
+                  src="/images/brand/wsp-logo-white.png"
+                  alt=""
+                  width="36"
+                  height="36"
+                  aria-hidden="true"
+                />
+                <span class="login-kicker">WIN STREAK PARTY · ADMIN STUDIO</span>
+              </div>
+              <h1 id="admin-login-title" class="login-title">MASUK KELOLA HERO</h1>
+              <p class="login-sub">
+                Atur build 6 item, emblem &amp; talent, battle spell, daftar counter hero, item counter, dan tips untuk seluruh {mlbbHeroes.length} hero MLBB.
+              </p>
+            </div>
+
+            {!password && (
+              <div class="login-alert is-warn" role="alert">
+                <strong>ADMIN_PASSWORD belum diatur.</strong> Tambahkan environment variable
+                <code>ADMIN_PASSWORD</code> di Vercel Project Settings → Environment Variables (tipe Secret) lalu redeploy.
+              </div>
+            )}
+
+            {isLocalFallback && (
+              <div class="login-alert is-info">
+                <strong>Mode Lokal Aktif:</strong> Password contoh lokal adalah <code>wsp-admin-local</code> (atau atur <code>ADMIN_PASSWORD</code> di file <code>.env</code>). Perubahan otomatis tersimpan di <code>data/hero-overrides.json</code>.
+              </div>
+            )}
+
+            <form class="login-form" id="admin-login-form" novalidate>
+              <div class="login-field">
+                <label for="admin-password-input" class="login-label">Password Admin</label>
+                <div class="login-pass-wrap">
+                  <input
+                    id="admin-password-input"
+                    name="password"
+                    type="password"
+                    class="login-input"
+                    placeholder="Masukkan password admin…"
+                    autocomplete="current-password"
+                    required
+                    disabled={!password}
+                  />
+                  <button
+                    type="button"
+                    class="pass-toggle-btn"
+                    id="pass-toggle-btn"
+                    aria-label="Tampilkan password"
+                    title="Tampilkan / sembunyikan password"
+                  >
+                    Lihat
+                  </button>
+                </div>
+                <p class="login-error" id="admin-login-error" role="alert" hidden></p>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-gold login-submit"
+                id="admin-login-submit"
+                disabled={!password}
+              >
+                Masuk ke Admin Studio →
+              </button>
+            </form>
+
+            <div class="login-foot">
+              <a href="/hero" class="login-back-link">← Kembali ke Daftar Hero</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    ) : (
+      <div class="studio-shell" data-admin-studio>
+        <!-- Top Utility Bar -->
+        <section class="studio-topbar">
+          <div class="wrap studio-topbar-inner">
+            <div class="studio-title-group">
+              <span class="studio-badge">ADMIN STUDIO</span>
+              <h1 class="studio-h1">KELOLA BUILD, COUNTER &amp; TIPS HERO</h1>
+            </div>
+
+            <div class="studio-util-actions">
+              <span
+                class={`storage-pill is-${storage}`}
+                data-storage-pill
+                title={
+                  storage === 'redis'
+                    ? 'Terhubung ke Upstash Redis / Vercel Storage (simpan langsung live)'
+                    : storage === 'local-file'
+                      ? 'Menyimpan ke file lokal data/hero-overrides.json'
+                      : 'Penyimpanan Vercel Storage / Upstash Redis belum dihubungkan'
+                }
+              >
+                <span class="storage-dot" aria-hidden="true"></span>
+                <span>
+                  {storage === 'redis'
+                    ? 'Redis Live'
+                    : storage === 'local-file'
+                      ? 'Penyimpanan Lokal'
+                      : 'Perlu Setup Redis'}
+                </span>
+              </span>
+
+              <button type="button" class="util-btn" data-export-json>
+                Export JSON
+              </button>
+              <label class="util-btn util-import-label">
+                <span>Import JSON</span>
+                <input type="file" accept="application/json,.json" hidden data-import-json />
+              </label>
+              <button type="button" class="util-btn is-danger" data-admin-logout>
+                Keluar
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {storage === 'unconfigured' && (
+          <div class="wrap">
+            <div class="studio-notice is-warn" role="status">
+              <strong>Penyimpanan Production Belum Terhubung:</strong> Tambahkan <strong>Upstash Redis</strong> gratis di <em>Vercel Dashboard → Storage → Create Database</em> lalu redeploy agar perubahan di halaman ini langsung tersimpan permanen dan tampil live di seluruh website.
+            </div>
+          </div>
+        )}
+
+        {loadError && (
+          <div class="wrap">
+            <div class="studio-notice is-error" role="alert">
+              <strong>Peringatan koneksi penyimpanan:</strong> {loadError}
+            </div>
+          </div>
+        )}
+
+        <!-- Main Master-Detail Studio Workspace -->
+        <div class="wrap studio-layout">
+          <!-- Left Sidebar: 133 Hero Roster -->
+          <aside class="roster-panel" aria-label="Daftar 133 Hero Mobile Legends">
+            <div class="roster-controls">
+              <div class="roster-search-wrap">
+                <svg class="roster-search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  type="search"
+                  class="roster-search"
+                  placeholder="Cari hero… (tekan /)"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Cari hero untuk diedit"
+                  data-roster-search
+                />
+              </div>
+
+              <div class="roster-filter-row" role="group" aria-label="Filter daftar hero admin">
+                <button type="button" class="roster-pill" data-roster-filter="all" aria-pressed="true">
+                  Semua ({mlbbHeroes.length})
+                </button>
+                <button type="button" class="roster-pill" data-roster-filter="edited" aria-pressed="false" data-edited-filter-btn>
+                  Diubah (0)
+                </button>
+                <button type="button" class="roster-pill" data-roster-filter="meta" aria-pressed="false">
+                  Meta
+                </button>
+              </div>
+
+              <div class="roster-lane-row" role="group" aria-label="Filter lane daftar hero admin">
+                <button type="button" class="lane-chip" data-roster-lane="all" aria-pressed="true">Semua Lane</button>
+                {heroLanes.map((lane) => (
+                  <button type="button" class="lane-chip" data-roster-lane={lane} aria-pressed="false">
+                    {lane.replace(' Laner', '')}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div class="roster-list" data-roster-list role="listbox" aria-label="Pilih hero"></div>
+          </aside>
+
+          <!-- Right Workspace: Visual Hero Editor -->
+          <section class="editor-panel" aria-label="Editor Build, Counter, dan Tips Hero">
+            <!-- Sticky Hero Header & Save Bar -->
+            <header class="editor-head">
+              <div class="editor-hero-id">
+                <img
+                  class="editor-hero-avatar"
+                  src="/images/heroes/nolan.webp"
+                  alt=""
+                  width="54"
+                  height="54"
+                  data-ed-avatar
+                />
+                <div class="editor-hero-copy">
+                  <div class="editor-hero-title-row">
+                    <h2 class="editor-hero-name" translate="no" data-ed-name>Nolan</h2>
+                    <span class="ed-status-pill" data-ed-status>Bawaan</span>
+                    <span class="ed-dirty-pill" data-ed-dirty hidden>● Belum disimpan</span>
+                  </div>
+                  <p class="editor-hero-meta" data-ed-meta>Jungler · Assassin · Physical</p>
+                </div>
+              </div>
+
+              <div class="editor-head-actions">
+                <a
+                  href="/hero/nolan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ed-btn ed-btn-ghost"
+                  data-ed-live-link
+                >
+                  Lihat Live ↗
+                </a>
+                <button type="button" class="ed-btn ed-btn-danger-ghost" data-ed-reset hidden>
+                  Reset ke Default
+                </button>
+                <button type="button" class="ed-btn ed-btn-primary" data-ed-save>
+                  Simpan Perubahan
+                </button>
+              </div>
+            </header>
+
+            <!-- Section Navigation Tabs -->
+            <nav class="editor-tabs" role="tablist" aria-label="Bagian editor hero">
+              <button
+                type="button"
+                class="ed-tab"
+                role="tab"
+                aria-selected="true"
+                data-ed-tab="build"
+              >
+                <span>1. Build, Emblem &amp; Spell</span>
+                <span class="ed-tab-count" data-tab-count-build>6 Item</span>
+              </button>
+              <button
+                type="button"
+                class="ed-tab"
+                role="tab"
+                aria-selected="false"
+                data-ed-tab="counter"
+              >
+                <span>2. Counter Hero &amp; Item</span>
+                <span class="ed-tab-count" data-tab-count-counter>0</span>
+              </button>
+              <button
+                type="button"
+                class="ed-tab"
+                role="tab"
+                aria-selected="false"
+                data-ed-tab="tips"
+              >
+                <span>3. Tips &amp; Gaya Main</span>
+                <span class="ed-tab-count" data-tab-count-tips>0 Tips</span>
+              </button>
+            </nav>
+
+            <!-- TAB 1: BUILD, EMBLEM, TALENT, SPELL -->
+            <div class="ed-panel" data-ed-panel="build">
+              <div class="ed-card">
+                <div class="ed-card-head">
+                  <div>
+                    <h3 class="ed-card-title">SUSUNAN 6 ITEM BUILD</h3>
+                    <p class="ed-card-sub">Klik slot mana saja untuk mengganti item secara visual, atau gunakan panah ← / → untuk mengubah urutan beli.</p>
+                  </div>
+                </div>
+                <div class="build-slots-grid" data-build-slots></div>
+              </div>
+
+              <div class="ed-card">
+                <div class="ed-card-head">
+                  <div>
+                    <h3 class="ed-card-title">EMBLEM &amp; 3 SLOT TALENT</h3>
+                    <p class="ed-card-sub">Pilih emblem utama lalu klik tiap slot talent (Tier 1, Tier 2, Core) untuk menggantinya.</p>
+                  </div>
+                </div>
+
+                <div class="emblem-picker-row" data-emblem-picker role="radiogroup" aria-label="Pilih Emblem Utama"></div>
+
+                <div class="talent-slots-grid" data-talent-slots></div>
+              </div>
+
+              <div class="ed-card">
+                <div class="ed-card-head">
+                  <div>
+                    <h3 class="ed-card-title">BATTLE SPELL UTAMA</h3>
+                    <p class="ed-card-sub">Klik satu battle spell rekomendasi utama untuk hero ini.</p>
+                  </div>
+                </div>
+                <div class="spell-picker-grid" data-spell-picker role="radiogroup" aria-label="Pilih Battle Spell"></div>
+              </div>
+            </div>
+
+            <!-- TAB 2: COUNTER HERO & ITEM COUNTER -->
+            <div class="ed-panel" data-ed-panel="counter" hidden>
+              <div class="ed-card">
+                <div class="ed-card-head">
+                  <div>
+                    <h3 class="ed-card-title">HERO COUNTER (KALAH LAWAN)</h3>
+                    <p class="ed-card-sub">Pilih hingga 10 hero yang paling efektif melawan hero ini di Draft Pick &amp; Ranked.</p>
+                  </div>
+                  <button type="button" class="ed-btn ed-btn-secondary" data-open-hero-picker="counteredBy">
+                    + Pilih Hero Counter
+                  </button>
+                </div>
+                <div class="hero-chip-list" data-counter-by-chips></div>
+              </div>
+
+              <div class="ed-card">
+                <div class="ed-card-head">
+                  <div>
+                    <h3 class="ed-card-title">KUAT MELAWAN (UNGGUL ATAS)</h3>
+                    <p class="ed-card-sub">Pilih hingga 10 hero yang relatif lemah jika berhadapan dengan hero ini (ikut dipakai Simulasi 5v5).</p>
+                  </div>
+                  <button type="button" class="ed-btn ed-btn-secondary" data-open-hero-picker="strongAgainst">
+                    + Pilih Hero Target
+                  </button>
+                </div>
+                <div class="hero-chip-list" data-strong-against-chips></div>
+              </div>
+
+              <div class="ed-card">
+                <div class="ed-card-head">
+                  <div>
+                    <h3 class="ed-card-title">ITEM &amp; SPELL COUNTER PRIORITAS</h3>
+                    <p class="ed-card-sub">Klik untuk mengaktifkan/menonaktifkan item defensif, anti-heal, atau Purify yang disarankan melawan hero ini (maks. 8).</p>
+                  </div>
+                  <span class="ed-counter-badge" data-counter-items-count>0 / 8 dipilih</span>
+                </div>
+                <div class="counter-items-grid" data-counter-items-grid></div>
+              </div>
+            </div>
+
+            <!-- TAB 3: TIPS & GAYA MAIN -->
+            <div class="ed-panel" data-ed-panel="tips" hidden>
+              <div class="ed-card">
+                <div class="ed-card-head">
+                  <div>
+                    <h3 class="ed-card-title">FOKUS GAYA MAIN HERO</h3>
+                    <p class="ed-card-sub">Panduan singkat cara memainkan hero ini dengan efektif di tim (tampil di kotak Story &amp; Profil Hero).</p>
+                  </div>
+                  <span class="char-counter" data-playstyle-counter>0 / 500</span>
+                </div>
+                <textarea
+                  class="ed-textarea"
+                  rows="3"
+                  maxlength="500"
+                  placeholder="Contoh: Prioritaskan buff ungu di early game, simpan skill escape untuk keluar setelah eksekusi backline…"
+                  data-playstyle-input
+                ></textarea>
+              </div>
+
+              <div class="ed-card">
+                <div class="ed-card-head">
+                  <div>
+                    <h3 class="ed-card-title">TIPS MENGHADAPI HERO INI</h3>
+                    <p class="ed-card-sub">Tambah, ubah, urutkan, atau hapus tips praktis yang tampil di bagian Counter Hero (maks. 10 tips).</p>
+                  </div>
+                  <button type="button" class="ed-btn ed-btn-secondary" data-add-tip>
+                    + Tambah Tips Baru
+                  </button>
+                </div>
+                <div class="tips-editor-list" data-tips-list></div>
+              </div>
+            </div>
+
+            <!-- Sticky Bottom Save Reminder (mobile / long scroll) -->
+            <div class="sticky-save-bar" data-sticky-save hidden>
+              <span class="sticky-save-text">Perubahan belum disimpan (<kbd>Ctrl+S</kbd>)</span>
+              <div class="sticky-save-actions">
+                <button type="button" class="ed-btn ed-btn-ghost" data-ed-discard>Batalkan</button>
+                <button type="button" class="ed-btn ed-btn-primary" data-ed-save-sticky>Simpan Sekarang</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Visual Item Picker Modal -->
+        <dialog class="studio-dialog" data-item-dialog aria-labelledby="item-dialog-title">
+          <div class="dialog-box">
+            <div class="dialog-head">
+              <div>
+                <h3 id="item-dialog-title" class="dialog-title" data-item-dialog-title>PILIH ITEM BUILD</h3>
+                <p class="dialog-sub">Klik item untuk langsung memasangnya ke slot yang dipilih.</p>
+              </div>
+              <button type="button" class="dialog-close" data-dialog-close aria-label="Tutup">✕</button>
+            </div>
+            <div class="dialog-toolbar">
+              <input
+                type="search"
+                class="dialog-search"
+                placeholder="Cari nama item: War Axe, Athena, Sky Piercer…"
+                autocomplete="off"
+                data-item-search
+              />
+              <div class="dialog-pills" role="group" aria-label="Kategori item">
+                <button type="button" class="dialog-pill" data-item-cat="all" aria-pressed="true">Semua</button>
+                <button type="button" class="dialog-pill" data-item-cat="Sepatu & Roam" aria-pressed="false">Sepatu &amp; Roam</button>
+                <button type="button" class="dialog-pill" data-item-cat="Attack" aria-pressed="false">Attack</button>
+                <button type="button" class="dialog-pill" data-item-cat="Magic" aria-pressed="false">Magic</button>
+                <button type="button" class="dialog-pill" data-item-cat="Defense" aria-pressed="false">Defense</button>
+              </div>
+            </div>
+            <div class="picker-grid is-items" data-item-grid></div>
+          </div>
+        </dialog>
+
+        <!-- Visual Talent Picker Modal -->
+        <dialog class="studio-dialog" data-talent-dialog aria-labelledby="talent-dialog-title">
+          <div class="dialog-box">
+            <div class="dialog-head">
+              <div>
+                <h3 id="talent-dialog-title" class="dialog-title" data-talent-dialog-title>PILIH TALENT</h3>
+                <p class="dialog-sub">Menampilkan talent sesuai tier slot; Anda juga bisa melihat semua tier jika diperlukan.</p>
+              </div>
+              <button type="button" class="dialog-close" data-dialog-close aria-label="Tutup">✕</button>
+            </div>
+            <div class="dialog-toolbar">
+              <div class="dialog-pills" role="group" aria-label="Filter tier talent">
+                <button type="button" class="dialog-pill" data-talent-tier-filter="matched" aria-pressed="true">Sesuai Tier Slot</button>
+                <button type="button" class="dialog-pill" data-talent-tier-filter="all" aria-pressed="false">Semua Talent (26)</button>
+              </div>
+            </div>
+            <div class="picker-grid is-talents" data-talent-grid></div>
+          </div>
+        </dialog>
+
+        <!-- Visual Multi-Select Hero Counter Modal -->
+        <dialog class="studio-dialog" data-hero-dialog aria-labelledby="hero-dialog-title">
+          <div class="dialog-box">
+            <div class="dialog-head">
+              <div>
+                <h3 id="hero-dialog-title" class="dialog-title" data-hero-dialog-title>PILIH HERO COUNTER</h3>
+                <p class="dialog-sub" data-hero-dialog-sub>Klik beberapa hero sekaligus untuk menambahkan atau menghapus (maks. 10 hero).</p>
+              </div>
+              <button type="button" class="dialog-close" data-dialog-close aria-label="Tutup">✕</button>
+            </div>
+            <div class="dialog-toolbar">
+              <input
+                type="search"
+                class="dialog-search"
+                placeholder="Cari hero: Khufra, Minsitthar, Phoveus, Franco…"
+                autocomplete="off"
+                data-hero-search
+              />
+              <div class="dialog-pills" role="group" aria-label="Filter lane hero">
+                <button type="button" class="dialog-pill" data-hero-lane="all" aria-pressed="true">Semua</button>
+                {heroLanes.map((lane) => (
+                  <button type="button" class="dialog-pill" data-hero-lane={lane} aria-pressed="false">
+                    {lane.replace(' Laner', '')}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div class="picker-grid is-heroes" data-hero-picker-grid></div>
+            <div class="dialog-foot">
+              <span class="dialog-foot-count" data-hero-dialog-count>0 / 10 dipilih</span>
+              <button type="button" class="ed-btn ed-btn-primary" data-dialog-close>Selesai</button>
+            </div>
+          </div>
+        </dialog>
+
+        <!-- Sonner-style Floating Toast -->
+        <div class="toast-region" aria-live="polite" aria-atomic="true">
+          <div class="studio-toast" data-studio-toast data-open="false" role="status">
+            <span class="toast-dot" aria-hidden="true"></span>
+            <span data-toast-msg></span>
+          </div>
+        </div>
+
+        <script
+          id="admin-bootstrap"
+          type="application/json"
+          set:html={JSON.stringify(bootstrapPayload)}
+        />
+      </div>
+    )}
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .admin-main {
+    background-color: var(--color-canvas);
+    min-height: calc(100svh - var(--header-h) - 180px);
+  }
+
+  /* ==================== LOGIN GATE ==================== */
+  .login-stage {
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+  }
+
+  .login-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 470px;
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: 0 18px 40px -22px rgba(10, 20, 16, 0.35);
+  }
+
+  .login-head {
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    padding: 1.6rem 1.65rem 1.45rem;
+    border-bottom: 2px solid var(--gold-flood);
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .login-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .login-kicker {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--gold-flood);
+  }
+
+  .login-title {
+    font-family: var(--font-display);
+    font-size: 2.1rem;
+    line-height: 0.96;
+    color: var(--color-ink-on-dark);
+  }
+
+  .login-sub {
+    font-size: var(--text-sm);
+    color: var(--color-ink-on-dark-muted);
+    line-height: 1.5;
+  }
+
+  .login-alert {
+    margin: 1.15rem 1.65rem 0;
+    padding: 0.78rem 0.95rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    line-height: 1.55;
+  }
+
+  .login-alert.is-info {
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-ink);
+  }
+
+  .login-alert.is-warn {
+    background-color: var(--color-error-bg);
+    border: 1px solid var(--color-error-border);
+    color: var(--color-error);
+  }
+
+  .login-alert code {
+    font-weight: 800;
+    padding: 0.08rem 0.3rem;
+    border-radius: 3px;
+    background-color: rgba(19, 36, 30, 0.1);
+  }
+
+  .login-form {
+    padding: 1.45rem 1.65rem 1.25rem;
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .login-field {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .login-label {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  .login-pass-wrap {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .login-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0.6rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: 1rem;
+  }
+
+  .login-input:focus {
+    border-color: var(--color-rule);
+  }
+
+  .pass-toggle-btn {
+    min-height: 46px;
+    padding-inline: 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink-muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out), background-color 140ms ease;
+  }
+
+  .pass-toggle-btn:active {
+    transform: scale(0.97);
+  }
+
+  .login-error {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-error);
+  }
+
+  .login-error[hidden] {
+    display: none;
+  }
+
+  .login-submit {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .login-foot {
+    padding: 0.9rem 1.65rem 1.35rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .login-back-link {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-ink-muted);
+    text-decoration: none;
+  }
+
+  /* ==================== STUDIO TOPBAR ==================== */
+  .studio-shell {
+    padding-bottom: 4.5rem;
+  }
+
+  .studio-topbar {
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    border-bottom: 2px solid var(--gold-flood);
+    padding-block: 1.15rem;
+  }
+
+  .studio-topbar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.5rem;
+  }
+
+  .studio-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .studio-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.52rem;
+    border-radius: 3px;
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  .studio-h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    color: var(--color-ink-on-dark);
+  }
+
+  .studio-util-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .storage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 34px;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-band-elevated);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-ink-on-dark);
+  }
+
+  .storage-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #4ade80;
+  }
+
+  .storage-pill.is-local-file .storage-dot {
+    background-color: var(--gold-flood);
+  }
+
+  .storage-pill.is-unconfigured .storage-dot {
+    background-color: #f87171;
+  }
+
+  .util-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0.25rem 0.72rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: transparent;
+    color: var(--color-ink-on-dark);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out), background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .util-btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .util-btn:hover {
+      background-color: var(--color-surface-dark-hover);
+      border-color: var(--gold-flood);
+    }
+
+    .util-btn.is-danger:hover {
+      border-color: #f87171;
+      color: #fca5a5;
+    }
+  }
+
+  .studio-notice {
+    margin-top: 1.15rem;
+    padding: 0.85rem 1.05rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .studio-notice.is-warn {
+    background-color: rgba(251, 176, 59, 0.14);
+    border: 1.5px solid rgba(251, 176, 59, 0.55);
+    color: var(--color-heading);
+  }
+
+  .studio-notice.is-error {
+    background-color: var(--color-error-bg);
+    border: 1.5px solid var(--color-error);
+    color: var(--color-error);
+  }
+
+  /* ==================== MASTER-DETAIL LAYOUT ==================== */
+  .studio-layout {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 1.35rem;
+    align-items: start;
+    padding-top: 1.35rem;
+  }
+
+  /* Left Roster Panel */
+  .roster-panel {
+    position: sticky;
+    top: calc(var(--header-h) + 1rem);
+    max-height: calc(100svh - var(--header-h) - 2rem);
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .roster-controls {
+    padding: 0.85rem;
+    display: grid;
+    gap: 0.55rem;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    flex-shrink: 0;
+  }
+
+  .roster-search-wrap {
+    position: relative;
+  }
+
+  .roster-search-ico {
+    position: absolute;
+    left: 0.72rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-ink-subtle);
+    pointer-events: none;
+  }
+
+  .roster-search {
+    width: 100%;
+    min-height: 38px;
+    padding: 0.42rem 0.7rem 0.42rem 2.15rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .roster-filter-row,
+  .roster-lane-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.32rem;
+  }
+
+  .roster-pill,
+  .lane-chip {
+    min-height: 28px;
+    padding: 0.16rem 0.52rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink-muted);
+    font-size: 0.71rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out), background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+
+  .roster-pill:active,
+  .lane-chip:active {
+    transform: scale(0.96);
+  }
+
+  .roster-pill[aria-pressed='true'],
+  .lane-chip[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+  }
+
+  :global(:root[data-theme='dark']) .roster-pill[aria-pressed='true'],
+  :global(:root[data-theme='dark']) .lane-chip[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .roster-list {
+    overflow-y: auto;
+    padding: 0.4rem;
+    display: grid;
+    gap: 0.22rem;
+    align-content: start;
+  }
+
+  .studio-shell :global(.roster-item) {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.46rem 0.58rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--color-ink);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 120ms var(--ease-out);
+  }
+
+  .studio-shell :global(.roster-item:active) {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .studio-shell :global(.roster-item:hover) {
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .studio-shell :global(.roster-item[aria-selected='true']) {
+    background-color: var(--gold-stub);
+    border-color: var(--pine-deep);
+    color: var(--pine-deep);
+  }
+
+  .studio-shell :global(.roster-item-avatar) {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--color-border-strong);
+    flex-shrink: 0;
+  }
+
+  .studio-shell :global(.roster-item-copy) {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    gap: 0.05rem;
+  }
+
+  .studio-shell :global(.roster-item-name) {
+    font-size: 0.84rem;
+    font-weight: 800;
+    line-height: 1.15;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .studio-shell :global(.roster-item-sub) {
+    font-size: 0.69rem;
+    font-weight: 600;
+    opacity: 0.78;
+  }
+
+  .studio-shell :global(.roster-custom-tag) {
+    padding: 0.1rem 0.36rem;
+    border-radius: 3px;
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .studio-shell :global(.roster-empty) {
+    padding: 1.5rem 0.75rem;
+    text-align: center;
+    font-size: var(--text-xs);
+    color: var(--color-ink-subtle);
+  }
+
+  /* ==================== RIGHT EDITOR WORKSPACE ==================== */
+  .editor-panel {
+    min-width: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .editor-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.25rem;
+    padding: 1.1rem 1.3rem;
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-md);
+  }
+
+  .editor-hero-id {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  .editor-hero-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid var(--gold-flood);
+    background-color: var(--color-band-deep);
+    flex-shrink: 0;
+  }
+
+  .editor-hero-copy {
+    display: grid;
+    gap: 0.18rem;
+    min-width: 0;
+  }
+
+  .editor-hero-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .editor-hero-name {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    line-height: 0.95;
+    color: var(--color-heading);
+  }
+
+  .ed-status-pill {
+    padding: 0.14rem 0.5rem;
+    border-radius: 4px;
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink-muted);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .ed-status-pill.is-custom {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .ed-dirty-pill {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #d97706;
+  }
+
+  .ed-dirty-pill[hidden] {
+    display: none;
+  }
+
+  .editor-hero-meta {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+  }
+
+  .editor-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ed-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid transparent;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .ed-btn:active {
+    transform: scale(0.97);
+  }
+
+  .ed-btn[hidden] {
+    display: none;
+  }
+
+  .ed-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .ed-btn-primary {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-weight: 800;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ed-btn-primary:hover:not(:disabled) {
+      background-color: var(--gold-hover);
+      border-color: var(--gold-hover);
+    }
+  }
+
+  .ed-btn-secondary {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+  }
+
+  :global(:root[data-theme='dark']) .ed-btn-secondary {
+    background-color: var(--color-band-elevated);
+    border-color: var(--color-border-dark-strong);
+    color: var(--color-ink-on-dark);
+  }
+
+  .ed-btn-ghost {
+    background-color: var(--color-canvas);
+    border-color: var(--color-border-strong);
+    color: var(--color-ink);
+  }
+
+  .ed-btn-danger-ghost {
+    background-color: transparent;
+    border-color: var(--color-error-border);
+    color: var(--color-error);
+  }
+
+  .ed-btn-danger-ghost.is-confirming {
+    background-color: var(--color-error);
+    border-color: var(--color-error);
+    color: #ffffff;
+  }
+
+  /* Section Tabs */
+  .editor-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .ed-tab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0.55rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink-muted);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .ed-tab:active {
+    transform: scale(0.98);
+  }
+
+  .ed-tab[aria-selected='true'] {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+  }
+
+  :global(:root[data-theme='dark']) .ed-tab[aria-selected='true'] {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .ed-tab-count {
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background-color: rgba(127, 127, 127, 0.16);
+    font-size: 0.7rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ed-panel {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .ed-panel[hidden] {
+    display: none;
+  }
+
+  .ed-card {
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    padding: 1.2rem 1.3rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .ed-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+  }
+
+  .ed-card-title {
+    font-family: var(--font-display);
+    font-size: 1.28rem;
+    line-height: 1.05;
+    letter-spacing: 0.03em;
+    color: var(--color-heading);
+  }
+
+  .ed-card-sub {
+    font-size: var(--text-xs);
+    color: var(--color-ink-subtle);
+    margin-top: 0.2rem;
+    max-width: 68ch;
+  }
+
+  /* ==================== TAB 1: BUILD SLOTS ==================== */
+  .build-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .studio-shell :global(.build-slot-card) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 0.45rem 0.55rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    text-align: center;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .studio-shell :global(.build-slot-trigger) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.38rem;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .studio-shell :global(.build-slot-num) {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-subtle);
+  }
+
+  .studio-shell :global(.build-slot-img) {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--gold-flood);
+    background-color: var(--color-band-deep);
+    transition: transform 150ms var(--ease-out);
+  }
+
+  .studio-shell :global(.build-slot-trigger:active .build-slot-img) {
+    transform: scale(0.94);
+  }
+
+  .studio-shell :global(.build-slot-name) {
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.2;
+    min-height: 2.4em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .studio-shell :global(.build-slot-move) {
+    display: flex;
+    gap: 0.25rem;
+    margin-top: auto;
+  }
+
+  .studio-shell :global(.slot-move-btn) {
+    width: 28px;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink-muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .studio-shell :global(.slot-move-btn:disabled) {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* Emblem & Talent Pickers */
+  .emblem-picker-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .studio-shell :global(.emblem-opt) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.55rem 0.3rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out), border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .studio-shell :global(.emblem-opt:active) {
+    transform: scale(0.96);
+  }
+
+  .studio-shell :global(.emblem-opt[aria-checked='true']) {
+    background-color: var(--gold-stub);
+    border-color: var(--pine-deep);
+    color: var(--pine-deep);
+  }
+
+  .studio-shell :global(.emblem-opt-ico) {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: contain;
+    background-color: #101b16;
+    padding: 3px;
+  }
+
+  .talent-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .studio-shell :global(.talent-slot-btn) {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out), border-color 140ms ease;
+  }
+
+  .studio-shell :global(.talent-slot-btn:active) {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .studio-shell :global(.talent-slot-btn:hover) {
+      border-color: var(--color-rule);
+    }
+  }
+
+  .studio-shell :global(.talent-slot-ico) {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: contain;
+    background-color: #101b16;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+
+  .studio-shell :global(.talent-slot-copy) {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .studio-shell :global(.talent-slot-tier) {
+    font-size: 0.64rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-subtle);
+  }
+
+  .studio-shell :global(.talent-slot-name) {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--color-heading);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Spell Picker */
+  .spell-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .studio-shell :global(.spell-opt) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.48rem 0.62rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out), border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .studio-shell :global(.spell-opt:active) {
+    transform: scale(0.96);
+  }
+
+  .studio-shell :global(.spell-opt[aria-checked='true']) {
+    background-color: var(--gold-stub);
+    border-color: var(--pine-deep);
+    color: var(--pine-deep);
+  }
+
+  .studio-shell :global(.spell-opt-ico) {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  /* ==================== TAB 2: COUNTERS ==================== */
+  .hero-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 44px;
+  }
+
+  .studio-shell :global(.hero-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.48rem;
+    padding: 0.34rem 0.5rem 0.34rem 0.38rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .studio-shell :global(.hero-chip-img) {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .studio-shell :global(.hero-chip-rm) {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 0;
+    background-color: rgba(185, 28, 28, 0.14);
+    color: var(--color-error);
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .studio-shell :global(.empty-inline-hint) {
+    font-size: var(--text-xs);
+    color: var(--color-ink-subtle);
+    font-style: italic;
+    padding-block: 0.4rem;
+  }
+
+  .ed-counter-badge {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--color-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .counter-items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0.55rem;
+  }
+
+  .studio-shell :global(.citem-opt) {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.6rem 0.72rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out), border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .studio-shell :global(.citem-opt:active) {
+    transform: scale(0.98);
+  }
+
+  .studio-shell :global(.citem-opt[aria-pressed='true']) {
+    background-color: var(--gold-stub);
+    border-color: var(--pine-deep);
+    color: var(--pine-deep);
+  }
+
+  .studio-shell :global(.citem-ico) {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(19, 36, 30, 0.35);
+  }
+
+  .studio-shell :global(.citem-copy) {
+    display: grid;
+    gap: 0.14rem;
+    min-width: 0;
+  }
+
+  .studio-shell :global(.citem-name) {
+    font-size: 0.8rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .studio-shell :global(.citem-eff) {
+    font-size: 0.7rem;
+    line-height: 1.35;
+    opacity: 0.82;
+  }
+
+  /* ==================== TAB 3: TIPS & PLAYSTYLE ==================== */
+  .char-counter {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-ink-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ed-textarea {
+    width: 100%;
+    padding: 0.72rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  .ed-textarea:focus {
+    border-color: var(--color-rule);
+  }
+
+  .tips-editor-list {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .studio-shell :global(.tip-row) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.65rem;
+    align-items: start;
+    padding: 0.7rem 0.78rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+  }
+
+  .studio-shell :global(.tip-num) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+    font-size: 0.74rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .studio-shell :global(.tip-input-col) {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .studio-shell :global(.tip-textarea) {
+    width: 100%;
+    padding: 0.5rem 0.68rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    line-height: 1.48;
+    resize: vertical;
+  }
+
+  .studio-shell :global(.tip-meta-row) {
+    display: flex;
+    justify-content: flex-end;
+    font-size: 0.68rem;
+    color: var(--color-ink-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .studio-shell :global(.tip-actions) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .studio-shell :global(.tip-act-btn) {
+    width: 30px;
+    height: 26px;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink-muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .studio-shell :global(.tip-act-btn.is-del) {
+    color: var(--color-error);
+    border-color: var(--color-error-border);
+  }
+
+  .studio-shell :global(.tip-act-btn:disabled) {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* Sticky Save Reminder Bar */
+  .sticky-save-bar {
+    position: sticky;
+    bottom: 1rem;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1.05rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    border: 1.5px solid var(--gold-flood);
+    box-shadow: 0 18px 38px -14px rgba(10, 20, 16, 0.55);
+  }
+
+  .sticky-save-bar[hidden] {
+    display: none;
+  }
+
+  .sticky-save-text {
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .sticky-save-text kbd {
+    padding: 0.1rem 0.36rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-band-elevated);
+    font-size: 0.72rem;
+  }
+
+  .sticky-save-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  /* ==================== VISUAL PICKER DIALOGS ==================== */
+  .studio-dialog {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    max-width: 780px;
+    width: calc(100vw - 2rem);
+    max-height: min(84svh, 740px);
+    margin: auto;
+  }
+
+  .studio-dialog::backdrop {
+    background-color: rgba(10, 20, 16, 0.72);
+    backdrop-filter: blur(3px);
+  }
+
+  .studio-dialog[open] .dialog-box {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+
+  @starting-style {
+    .studio-dialog[open] .dialog-box {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  .dialog-box {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    max-height: min(84svh, 740px);
+    overflow: hidden;
+  }
+
+  .dialog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    border-bottom: 2px solid var(--gold-flood);
+  }
+
+  .dialog-title {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    line-height: 1;
+    color: var(--color-ink-on-dark);
+  }
+
+  .dialog-sub {
+    font-size: 0.76rem;
+    color: var(--color-ink-on-dark-muted);
+    margin-top: 0.2rem;
+  }
+
+  .dialog-close {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: transparent;
+    color: var(--color-ink-on-dark);
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .dialog-toolbar {
+    padding: 0.85rem 1.25rem;
+    display: grid;
+    gap: 0.55rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .dialog-search {
+    width: 100%;
+    min-height: 40px;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .dialog-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+  }
+
+  .dialog-pill {
+    min-height: 30px;
+    padding: 0.18rem 0.62rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink-muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .dialog-pill[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+  }
+
+  :global(:root[data-theme='dark']) .dialog-pill[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .picker-grid {
+    padding: 0.95rem 1.25rem;
+    overflow-y: auto;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .picker-grid.is-items {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .picker-grid.is-talents {
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  }
+
+  .picker-grid.is-heroes {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+
+  .studio-shell :global(.pick-card) {
+    display: flex;
+    align-items: center;
+    gap: 0.52rem;
+    padding: 0.5rem 0.58rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 130ms var(--ease-out), border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .studio-shell :global(.pick-card:active) {
+    transform: scale(0.97);
+  }
+
+  .studio-shell :global(.pick-card[aria-pressed='true']) {
+    background-color: var(--gold-stub);
+    border-color: var(--pine-deep);
+    color: var(--pine-deep);
+  }
+
+  .studio-shell :global(.pick-card:disabled) {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .studio-shell :global(.pick-card-img) {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #101b16;
+    flex-shrink: 0;
+  }
+
+  .studio-shell :global(.pick-card-copy) {
+    display: grid;
+    gap: 0.06rem;
+    min-width: 0;
+  }
+
+  .studio-shell :global(.pick-card-name) {
+    font-size: 0.78rem;
+    font-weight: 800;
+    line-height: 1.15;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .studio-shell :global(.pick-card-sub) {
+    font-size: 0.66rem;
+    font-weight: 600;
+    opacity: 0.76;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dialog-foot {
+    padding: 0.8rem 1.25rem;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .dialog-foot-count {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--color-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ==================== SONNER-STYLE TOAST ==================== */
+  .toast-region {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 120;
+    pointer-events: none;
+  }
+
+  .studio-toast {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.72rem 1.05rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+    border: 1.5px solid var(--gold-flood);
+    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.45);
+    font-size: 0.84rem;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+  }
+
+  .studio-toast[data-open='true'] {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .studio-toast.is-error {
+    border-color: #f87171;
+  }
+
+  .toast-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: #4ade80;
+    flex-shrink: 0;
+  }
+
+  .studio-toast.is-error .toast-dot {
+    background-color: #f87171;
+  }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (max-width: 1080px) {
+    .studio-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .roster-panel {
+      position: static;
+      max-height: 290px;
+    }
+
+    .build-slots-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .emblem-picker-row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .editor-tabs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .talent-slots-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .build-slots-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .emblem-picker-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .editor-head-actions {
+      width: 100%;
+    }
+
+    .editor-head-actions .ed-btn {
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ed-btn,
+    .util-btn,
+    .ed-tab,
+    .studio-toast {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import {
+    META_HERO_RANKING,
+    heroBySlug,
+    heroCounterProfiles,
+    heroDetailProfiles,
+    mlbbCounterItems,
+    mlbbHeroes,
+  } from '../data/heroes';
+  import {
+    getEmblemIcon,
+    getItemIcon,
+    getSpellIcon,
+    getTalentIcon,
+  } from '../data/mlbb-assets';
+  import {
+    mlbbEmblemCatalog,
+    mlbbItemCatalog,
+    mlbbSpellCatalog,
+    mlbbTalentGroups,
+  } from '../data/mlbb-catalog';
+  import type { HeroOverrideRecord, HeroOverridesMap } from '../lib/hero-overrides';
+
+  // ==================== 1. LOGIN PAGE SCRIPT ====================
+  const loginForm = document.getElementById('admin-login-form') as HTMLFormElement | null;
+  if (loginForm) {
+    const passInput = document.getElementById('admin-password-input') as HTMLInputElement | null;
+    const toggleBtn = document.getElementById('pass-toggle-btn') as HTMLButtonElement | null;
+    const errEl = document.getElementById('admin-login-error') as HTMLElement | null;
+    const submitBtn = document.getElementById('admin-login-submit') as HTMLButtonElement | null;
+
+    toggleBtn?.addEventListener('click', () => {
+      if (!passInput) return;
+      const show = passInput.type === 'password';
+      passInput.type = show ? 'text' : 'password';
+      toggleBtn.textContent = show ? 'Sembunyi' : 'Lihat';
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!passInput || !submitBtn) return;
+      const password = passInput.value.trim();
+      if (errEl) {
+        errEl.hidden = true;
+        errEl.textContent = '';
+      }
+      if (!password) {
+        if (errEl) {
+          errEl.textContent = 'Masukkan password admin terlebih dahulu.';
+          errEl.hidden = false;
+        }
+        passInput.focus();
+        return;
+      }
+
+      const defaultLabel = submitBtn.textContent || 'Masuk ke Admin Studio →';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Memverifikasi…';
+
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (res.ok && data.ok) {
+          window.location.reload();
+          return;
+        }
+        if (errEl) {
+          errEl.textContent = data.error || 'Password admin salah.';
+          errEl.hidden = false;
+        }
+        passInput.select();
+      } catch {
+        if (errEl) {
+          errEl.textContent = 'Gagal terhubung ke server. Coba lagi.';
+          errEl.hidden = false;
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = defaultLabel;
+      }
+    });
+  }
+
+  // ==================== 2. AUTHENTICATED ADMIN STUDIO SCRIPT ====================
+  const studioRoot = document.querySelector<HTMLElement>('[data-admin-studio]');
+  const bootstrapEl = document.getElementById('admin-bootstrap');
+
+  if (studioRoot && bootstrapEl) {
+    const bootstrap = JSON.parse(bootstrapEl.textContent || '{}') as {
+      storage?: string;
+      overrides?: HeroOverridesMap;
+    };
+
+    const overrides: HeroOverridesMap = { ...(bootstrap.overrides || {}) };
+    const heroesSorted = [...mlbbHeroes].sort((a, b) => a.name.localeCompare(b.name, 'id'));
+    const metaSet = new Set(META_HERO_RANKING);
+
+    interface EditableHeroState {
+      build: [string, string, string, string, string, string];
+      emblemName: string;
+      talents: [string, string, string];
+      spell: string;
+      playstyle: string;
+      counteredBy: string[];
+      strongAgainst: string[];
+      counterItems: string[];
+      tips: string[];
+    }
+
+    const normalizeTalentName = (raw: string): string => {
+      const cleaned = raw.trim();
+      if (cleaned === 'Weapons Master') return 'Weapon Master';
+      return cleaned || 'Vitality';
+    };
+
+    const parseEmblemString = (raw: string): { emblemName: string; talents: [string, string, string] } => {
+      const [emPart, talPart] = (raw || 'Assassin · Rupture / Seasoned Hunter / Lethal Ignition').split('·');
+      const emblemName = (emPart || 'Assassin').trim();
+      const tList = (talPart || '')
+        .split('/')
+        .map((t) => normalizeTalentName(t))
+        .filter(Boolean);
+      return {
+        emblemName: mlbbEmblemCatalog.some((e) => e.name === emblemName) ? emblemName : 'Assassin',
+        talents: [
+          tList[0] || 'Thrill',
+          tList[1] || 'Tenacity',
+          tList[2] || 'Lethal Ignition',
+        ],
+      };
+    };
+
+    const formatEmblemString = (emblemName: string, talents: [string, string, string]): string =>
+      `${emblemName} · ${talents[0]} / ${talents[1]} / ${talents[2]}`;
+
+    const buildEffectiveState = (slug: string): EditableHeroState => {
+      const baseDetail = heroDetailProfiles[slug];
+      const baseCounter = heroCounterProfiles[slug];
+      const ov = overrides[slug];
+
+      const rawBuild = ov?.build ?? baseDetail.build;
+      const rawEmblem = ov?.emblem ?? baseDetail.emblem;
+      const parsedEmblem = parseEmblemString(rawEmblem);
+
+      return {
+        build: [
+          rawBuild[0] || 'Tough Boots',
+          rawBuild[1] || 'War Axe',
+          rawBuild[2] || 'Hunter Strike',
+          rawBuild[3] || 'Malefic Roar',
+          rawBuild[4] || 'Blade of Despair',
+          rawBuild[5] || 'Immortality',
+        ],
+        emblemName: parsedEmblem.emblemName,
+        talents: parsedEmblem.talents,
+        spell: ov?.spell ?? baseDetail.spell,
+        playstyle: ov?.playstyle ?? baseDetail.playstyle,
+        counteredBy: [...(ov?.counteredBy ?? baseCounter.counteredBy)],
+        strongAgainst: [...(ov?.strongAgainst ?? baseCounter.strongAgainst)],
+        counterItems: [...(ov?.counterItems ?? baseCounter.counterItems)],
+        tips: [...(ov?.tips ?? baseCounter.tips)],
+      };
+    };
+
+    const serializeState = (st: EditableHeroState): string => JSON.stringify(st);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramHero = urlParams.get('hero');
+    let activeSlug = paramHero && heroBySlug.has(paramHero) ? paramHero : 'nolan';
+    let savedSnapshot = '';
+    let draft: EditableHeroState = buildEffectiveState(activeSlug);
+    let activeTab: 'build' | 'counter' | 'tips' = 'build';
+    let rosterFilter: 'all' | 'edited' | 'meta' = 'all';
+    let rosterLane = 'all';
+    let rosterQuery = '';
+    let resetConfirmTimer: number | null = null;
+    let isResetConfirming = false;
+
+    // DOM References
+    const q = <T extends HTMLElement>(sel: string) => studioRoot.querySelector<T>(sel);
+    const qa = <T extends HTMLElement>(sel: string) => Array.from(studioRoot.querySelectorAll<T>(sel));
+
+    const rosterSearchEl = q<HTMLInputElement>('[data-roster-search]');
+    const rosterFilterBtns = qa<HTMLButtonElement>('[data-roster-filter]');
+    const editedFilterBtn = q<HTMLButtonElement>('[data-edited-filter-btn]');
+    const rosterLaneBtns = qa<HTMLButtonElement>('[data-roster-lane]');
+    const rosterListEl = q<HTMLElement>('[data-roster-list]');
+
+    const edAvatarEl = q<HTMLImageElement>('[data-ed-avatar]');
+    const edNameEl = q<HTMLElement>('[data-ed-name]');
+    const edStatusEl = q<HTMLElement>('[data-ed-status]');
+    const edDirtyEl = q<HTMLElement>('[data-ed-dirty]');
+    const edMetaEl = q<HTMLElement>('[data-ed-meta]');
+    const edLiveLink = q<HTMLAnchorElement>('[data-ed-live-link]');
+    const edResetBtn = q<HTMLButtonElement>('[data-ed-reset]');
+    const edSaveBtn = q<HTMLButtonElement>('[data-ed-save]');
+    const edSaveStickyBtn = q<HTMLButtonElement>('[data-ed-save-sticky]');
+    const edDiscardBtn = q<HTMLButtonElement>('[data-ed-discard]');
+    const stickySaveBar = q<HTMLElement>('[data-sticky-save]');
+
+    const tabBtns = qa<HTMLButtonElement>('[data-ed-tab]');
+    const tabPanels = qa<HTMLElement>('[data-ed-panel]');
+    const tabCountBuild = q<HTMLElement>('[data-tab-count-build]');
+    const tabCountCounter = q<HTMLElement>('[data-tab-count-counter]');
+    const tabCountTips = q<HTMLElement>('[data-tab-count-tips]');
+
+    const buildSlotsEl = q<HTMLElement>('[data-build-slots]');
+    const emblemPickerEl = q<HTMLElement>('[data-emblem-picker]');
+    const talentSlotsEl = q<HTMLElement>('[data-talent-slots]');
+    const spellPickerEl = q<HTMLElement>('[data-spell-picker]');
+
+    const counterByChipsEl = q<HTMLElement>('[data-counter-by-chips]');
+    const strongAgainstChipsEl = q<HTMLElement>('[data-strong-against-chips]');
+    const counterItemsCountEl = q<HTMLElement>('[data-counter-items-count]');
+    const counterItemsGridEl = q<HTMLElement>('[data-counter-items-grid]');
+
+    const playstyleInput = q<HTMLTextAreaElement>('[data-playstyle-input]');
+    const playstyleCounter = q<HTMLElement>('[data-playstyle-counter]');
+    const tipsListEl = q<HTMLElement>('[data-tips-list]');
+    const addTipBtn = q<HTMLButtonElement>('[data-add-tip]');
+
+    // Dialogs
+    const itemDialog = q<HTMLDialogElement>('[data-item-dialog]');
+    const itemDialogTitle = q<HTMLElement>('[data-item-dialog-title]');
+    const itemSearchInput = q<HTMLInputElement>('[data-item-search]');
+    const itemCatBtns = qa<HTMLButtonElement>('[data-item-cat]');
+    const itemGridEl = q<HTMLElement>('[data-item-grid]');
+
+    const talentDialog = q<HTMLDialogElement>('[data-talent-dialog]');
+    const talentDialogTitle = q<HTMLElement>('[data-talent-dialog-title]');
+    const talentFilterBtns = qa<HTMLButtonElement>('[data-talent-tier-filter]');
+    const talentGridEl = q<HTMLElement>('[data-talent-grid]');
+
+    const heroDialog = q<HTMLDialogElement>('[data-hero-dialog]');
+    const heroDialogTitle = q<HTMLElement>('[data-hero-dialog-title]');
+    const heroDialogSub = q<HTMLElement>('[data-hero-dialog-sub]');
+    const heroSearchInput = q<HTMLInputElement>('[data-hero-search]');
+    const heroLaneBtns = qa<HTMLButtonElement>('[data-hero-lane]');
+    const heroPickerGridEl = q<HTMLElement>('[data-hero-picker-grid]');
+    const heroDialogCount = q<HTMLElement>('[data-hero-dialog-count]');
+
+    // Toast
+    const toastEl = q<HTMLElement>('[data-studio-toast]');
+    const toastMsgEl = q<HTMLElement>('[data-toast-msg]');
+    let toastTimer: number | null = null;
+
+    const showToast = (msg: string, isError = false) => {
+      if (!toastEl || !toastMsgEl) return;
+      toastMsgEl.textContent = msg;
+      toastEl.classList.toggle('is-error', isError);
+      toastEl.dataset.open = 'true';
+      if (toastTimer !== null) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toastEl.dataset.open = 'false';
+      }, isError ? 4500 : 3000);
+    };
+
+    const isDirty = (): boolean => serializeState(draft) !== savedSnapshot;
+
+    const syncDirtyUi = () => {
+      const dirty = isDirty();
+      if (edDirtyEl) edDirtyEl.hidden = !dirty;
+      if (stickySaveBar) stickySaveBar.hidden = !dirty;
+      if (tabCountBuild) tabCountBuild.textContent = `${draft.build.length} Item`;
+      if (tabCountCounter) {
+        tabCountCounter.textContent = `${draft.counteredBy.length + draft.strongAgainst.length} Hero`;
+      }
+      if (tabCountTips) tabCountTips.textContent = `${draft.tips.length} Tips`;
+      if (counterItemsCountEl) {
+        counterItemsCountEl.textContent = `${draft.counterItems.length} / 8 dipilih`;
+      }
+    };
+
+    const clearResetConfirm = () => {
+      isResetConfirming = false;
+      if (resetConfirmTimer !== null) {
+        window.clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = null;
+      }
+      if (edResetBtn) {
+        edResetBtn.classList.remove('is-confirming');
+        edResetBtn.textContent = 'Reset ke Default';
+      }
+    };
+
+    // ==================== RENDER ROSTER SIDEBAR ====================
+    const renderRoster = () => {
+      if (!rosterListEl) return;
+      const editedCount = Object.keys(overrides).length;
+      if (editedFilterBtn) editedFilterBtn.textContent = `Diubah (${editedCount})`;
+
+      const qTerm = rosterQuery.trim().toLowerCase();
+      const filtered = heroesSorted.filter((h) => {
+        if (rosterFilter === 'edited' && !overrides[h.slug]) return false;
+        if (rosterFilter === 'meta' && !metaSet.has(h.slug)) return false;
+        if (rosterLane !== 'all' && !h.lanes.includes(rosterLane as (typeof h.lanes)[number])) return false;
+        if (qTerm) {
+          const hay = `${h.name} ${h.roles.join(' ')} ${h.lanes.join(' ')}`.toLowerCase();
+          if (!hay.includes(qTerm)) return false;
+        }
+        return true;
+      });
+
+      if (rosterFilter === 'meta') {
+        filtered.sort(
+          (a, b) => META_HERO_RANKING.indexOf(a.slug) - META_HERO_RANKING.indexOf(b.slug)
+        );
+      }
+
+      rosterListEl.replaceChildren();
+      if (filtered.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'roster-empty';
+        empty.textContent =
+          rosterFilter === 'edited'
+            ? 'Belum ada hero yang dikustomisasi.'
+            : 'Tidak ada hero yang cocok dengan pencarian.';
+        rosterListEl.append(empty);
+        return;
+      }
+
+      filtered.forEach((h) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'roster-item';
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', h.slug === activeSlug ? 'true' : 'false');
+        btn.dataset.selectHero = h.slug;
+
+        const img = document.createElement('img');
+        img.className = 'roster-item-avatar';
+        img.src = h.icon;
+        img.alt = '';
+        img.width = 34;
+        img.height = 34;
+        img.loading = 'lazy';
+
+        const copy = document.createElement('span');
+        copy.className = 'roster-item-copy';
+        const nm = document.createElement('span');
+        nm.className = 'roster-item-name';
+        nm.translate = false;
+        nm.textContent = h.name;
+        const sub = document.createElement('span');
+        sub.className = 'roster-item-sub';
+        sub.textContent = `${h.lanes[0]} · ${h.roles[0]}`;
+        copy.append(nm, sub);
+
+        btn.append(img, copy);
+        if (overrides[h.slug]) {
+          const tag = document.createElement('span');
+          tag.className = 'roster-custom-tag';
+          tag.textContent = 'CUSTOM';
+          btn.append(tag);
+        }
+
+        btn.addEventListener('click', () => switchHero(h.slug));
+        rosterListEl.append(btn);
+      });
+    };
+
+    // ==================== RENDER BUILD, EMBLEM, TALENT, SPELL ====================
+    const renderBuildSlots = () => {
+      if (!buildSlotsEl) return;
+      buildSlotsEl.replaceChildren();
+      draft.build.forEach((itemName, idx) => {
+        const card = document.createElement('div');
+        card.className = 'build-slot-card';
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'build-slot-trigger';
+        trigger.dataset.editBuildSlot = String(idx);
+        trigger.title = `Klik untuk ganti item Slot ${idx + 1}`;
+
+        const num = document.createElement('span');
+        num.className = 'build-slot-num';
+        num.textContent = `SLOT ${idx + 1}`;
+
+        const img = document.createElement('img');
+        img.className = 'build-slot-img';
+        img.src = getItemIcon(itemName);
+        img.alt = itemName;
+        img.width = 52;
+        img.height = 52;
+
+        const nm = document.createElement('span');
+        nm.className = 'build-slot-name';
+        nm.textContent = itemName;
+
+        trigger.append(num, img, nm);
+        trigger.addEventListener('click', () => openItemPicker(idx));
+
+        const moveRow = document.createElement('div');
+        moveRow.className = 'build-slot-move';
+
+        const leftBtn = document.createElement('button');
+        leftBtn.type = 'button';
+        leftBtn.className = 'slot-move-btn';
+        leftBtn.textContent = '←';
+        leftBtn.ariaLabel = `Geser slot ${idx + 1} ke kiri`;
+        leftBtn.disabled = idx === 0;
+        leftBtn.addEventListener('click', () => {
+          if (idx === 0) return;
+          const tmp = draft.build[idx - 1];
+          draft.build[idx - 1] = draft.build[idx];
+          draft.build[idx] = tmp;
+          renderBuildSlots();
+          syncDirtyUi();
+        });
+
+        const rightBtn = document.createElement('button');
+        rightBtn.type = 'button';
+        rightBtn.className = 'slot-move-btn';
+        rightBtn.textContent = '→';
+        rightBtn.ariaLabel = `Geser slot ${idx + 1} ke kanan`;
+        rightBtn.disabled = idx === 5;
+        rightBtn.addEventListener('click', () => {
+          if (idx === 5) return;
+          const tmp = draft.build[idx + 1];
+          draft.build[idx + 1] = draft.build[idx];
+          draft.build[idx] = tmp;
+          renderBuildSlots();
+          syncDirtyUi();
+        });
+
+        moveRow.append(leftBtn, rightBtn);
+        card.append(trigger, moveRow);
+        buildSlotsEl.append(card);
+      });
+    };
+
+    const renderEmblemAndTalents = () => {
+      if (emblemPickerEl) {
+        emblemPickerEl.replaceChildren();
+        mlbbEmblemCatalog.forEach((em) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'emblem-opt';
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', draft.emblemName === em.name ? 'true' : 'false');
+
+          const img = document.createElement('img');
+          img.className = 'emblem-opt-ico';
+          img.src = em.icon;
+          img.alt = '';
+          img.width = 34;
+          img.height = 34;
+
+          const lbl = document.createElement('span');
+          lbl.textContent = em.name;
+
+          btn.append(img, lbl);
+          btn.addEventListener('click', () => {
+            draft.emblemName = em.name;
+            renderEmblemAndTalents();
+            syncDirtyUi();
+          });
+          emblemPickerEl.append(btn);
+        });
+      }
+
+      if (talentSlotsEl) {
+        const tierLabels = ['Tier 1 · Dasar', 'Tier 2 · Master', 'Tier 3 · Core'];
+        talentSlotsEl.replaceChildren();
+        draft.talents.forEach((tName, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'talent-slot-btn';
+          btn.dataset.editTalentSlot = String(idx);
+
+          const img = document.createElement('img');
+          img.className = 'talent-slot-ico';
+          img.src = getTalentIcon(tName);
+          img.alt = '';
+          img.width = 38;
+          img.height = 38;
+
+          const copy = document.createElement('span');
+          copy.className = 'talent-slot-copy';
+          const tier = document.createElement('span');
+          tier.className = 'talent-slot-tier';
+          tier.textContent = tierLabels[idx];
+          const nm = document.createElement('span');
+          nm.className = 'talent-slot-name';
+          nm.textContent = tName;
+          copy.append(tier, nm);
+
+          btn.append(img, copy);
+          btn.addEventListener('click', () => openTalentPicker(idx as 0 | 1 | 2));
+          talentSlotsEl.append(btn);
+        });
+      }
+    };
+
+    const renderSpellPicker = () => {
+      if (!spellPickerEl) return;
+      spellPickerEl.replaceChildren();
+      mlbbSpellCatalog.forEach((sp) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'spell-opt';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', draft.spell === sp.name ? 'true' : 'false');
+
+        const img = document.createElement('img');
+        img.className = 'spell-opt-ico';
+        img.src = sp.icon;
+        img.alt = '';
+        img.width = 28;
+        img.height = 28;
+
+        const lbl = document.createElement('span');
+        lbl.textContent = sp.name;
+
+        btn.append(img, lbl);
+        btn.addEventListener('click', () => {
+          draft.spell = sp.name;
+          renderSpellPicker();
+          syncDirtyUi();
+        });
+        spellPickerEl.append(btn);
+      });
+    };
+
+    // ==================== RENDER COUNTERS ====================
+    const renderHeroChips = (
+      container: HTMLElement | null,
+      slugs: string[],
+      listKey: 'counteredBy' | 'strongAgainst',
+      emptyMsg: string
+    ) => {
+      if (!container) return;
+      container.replaceChildren();
+      if (slugs.length === 0) {
+        const p = document.createElement('span');
+        p.className = 'empty-inline-hint';
+        p.textContent = emptyMsg;
+        container.append(p);
+        return;
+      }
+
+      slugs.forEach((slug) => {
+        const h = heroBySlug.get(slug);
+        if (!h) return;
+        const chip = document.createElement('span');
+        chip.className = 'hero-chip';
+
+        const img = document.createElement('img');
+        img.className = 'hero-chip-img';
+        img.src = h.icon;
+        img.alt = '';
+        img.width = 28;
+        img.height = 28;
+
+        const nm = document.createElement('span');
+        nm.translate = false;
+        nm.textContent = h.name;
+
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'hero-chip-rm';
+        rm.textContent = '✕';
+        rm.ariaLabel = `Hapus ${h.name}`;
+        rm.addEventListener('click', () => {
+          draft[listKey] = draft[listKey].filter((s) => s !== slug);
+          renderCounters();
+          syncDirtyUi();
+        });
+
+        chip.append(img, nm, rm);
+        container.append(chip);
+      });
+    };
+
+    const renderCounters = () => {
+      renderHeroChips(
+        counterByChipsEl,
+        draft.counteredBy,
+        'counteredBy',
+        'Belum ada hero counter dipilih. Klik "+ Pilih Hero Counter".'
+      );
+      renderHeroChips(
+        strongAgainstChipsEl,
+        draft.strongAgainst,
+        'strongAgainst',
+        'Belum ada hero target dipilih. Klik "+ Pilih Hero Target".'
+      );
+
+      if (counterItemsGridEl) {
+        counterItemsGridEl.replaceChildren();
+        Object.values(mlbbCounterItems).forEach((item) => {
+          const active = draft.counterItems.includes(item.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'citem-opt';
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+
+          const img = document.createElement('img');
+          img.className = 'citem-ico';
+          img.src = item.category === 'Battle Spell' ? getSpellIcon(item.name) : getItemIcon(item.name);
+          img.alt = '';
+          img.width = 34;
+          img.height = 34;
+
+          const copy = document.createElement('span');
+          copy.className = 'citem-copy';
+          const nm = document.createElement('span');
+          nm.className = 'citem-name';
+          nm.textContent = `${item.name} · ${item.category}`;
+          const eff = document.createElement('span');
+          eff.className = 'citem-eff';
+          eff.textContent = item.effect;
+          copy.append(nm, eff);
+
+          btn.append(img, copy);
+          btn.addEventListener('click', () => {
+            if (draft.counterItems.includes(item.id)) {
+              draft.counterItems = draft.counterItems.filter((id) => id !== item.id);
+            } else {
+              if (draft.counterItems.length >= 8) {
+                showToast('Maksimal 8 item/spell counter per hero.', true);
+                return;
+              }
+              draft.counterItems = [...draft.counterItems, item.id];
+            }
+            renderCounters();
+            syncDirtyUi();
+          });
+          counterItemsGridEl.append(btn);
+        });
+      }
+    };
+
+    // ==================== RENDER TIPS & PLAYSTYLE ====================
+    const renderTipsAndPlaystyle = () => {
+      if (playstyleInput) {
+        playstyleInput.value = draft.playstyle;
+      }
+      if (playstyleCounter) {
+        playstyleCounter.textContent = `${draft.playstyle.length} / 500`;
+      }
+
+      if (!tipsListEl) return;
+      tipsListEl.replaceChildren();
+      if (draft.tips.length === 0) {
+        const p = document.createElement('span');
+        p.className = 'empty-inline-hint';
+        p.textContent = 'Belum ada tips. Klik "+ Tambah Tips Baru" untuk menambahkan panduan menghadapi hero ini.';
+        tipsListEl.append(p);
+        return;
+      }
+
+      draft.tips.forEach((tipText, idx) => {
+        const row = document.createElement('div');
+        row.className = 'tip-row';
+
+        const num = document.createElement('span');
+        num.className = 'tip-num';
+        num.textContent = `#${idx + 1}`;
+
+        const col = document.createElement('div');
+        col.className = 'tip-input-col';
+
+        const ta = document.createElement('textarea');
+        ta.className = 'tip-textarea';
+        ta.rows = 2;
+        ta.maxLength = 320;
+        ta.placeholder = 'Tulis tips praktis menghadapi hero ini…';
+        ta.value = tipText;
+
+        const meta = document.createElement('div');
+        meta.className = 'tip-meta-row';
+        meta.textContent = `${tipText.length} / 320`;
+
+        ta.addEventListener('input', () => {
+          draft.tips[idx] = ta.value;
+          meta.textContent = `${ta.value.length} / 320`;
+          syncDirtyUi();
+        });
+
+        col.append(ta, meta);
+
+        const acts = document.createElement('div');
+        acts.className = 'tip-actions';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'tip-act-btn';
+        upBtn.textContent = '↑';
+        upBtn.title = 'Pindah ke atas';
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener('click', () => {
+          if (idx === 0) return;
+          const tmp = draft.tips[idx - 1];
+          draft.tips[idx - 1] = draft.tips[idx];
+          draft.tips[idx] = tmp;
+          renderTipsAndPlaystyle();
+          syncDirtyUi();
+        });
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'tip-act-btn';
+        downBtn.textContent = '↓';
+        downBtn.title = 'Pindah ke bawah';
+        downBtn.disabled = idx === draft.tips.length - 1;
+        downBtn.addEventListener('click', () => {
+          if (idx === draft.tips.length - 1) return;
+          const tmp = draft.tips[idx + 1];
+          draft.tips[idx + 1] = draft.tips[idx];
+          draft.tips[idx] = tmp;
+          renderTipsAndPlaystyle();
+          syncDirtyUi();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'tip-act-btn is-del';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Hapus tips';
+        delBtn.addEventListener('click', () => {
+          draft.tips.splice(idx, 1);
+          renderTipsAndPlaystyle();
+          syncDirtyUi();
+        });
+
+        acts.append(upBtn, downBtn, delBtn);
+        row.append(num, col, acts);
+        tipsListEl.append(row);
+      });
+    };
+
+    // ==================== RENDER FULL EDITOR ====================
+    const renderEditor = () => {
+      const hero = heroBySlug.get(activeSlug);
+      if (!hero) return;
+      const isCustom = Boolean(overrides[activeSlug]);
+
+      if (edAvatarEl) edAvatarEl.src = hero.icon;
+      if (edNameEl) edNameEl.textContent = hero.name.toUpperCase();
+      if (edMetaEl) edMetaEl.textContent = `${hero.lanes.join(' / ')} · ${hero.roles.join(' / ')} · ${hero.damageType}`;
+      if (edStatusEl) {
+        edStatusEl.textContent = isCustom ? 'Custom · Diubah' : 'Bawaan';
+        edStatusEl.classList.toggle('is-custom', isCustom);
+      }
+      if (edLiveLink) edLiveLink.href = `/hero/${hero.slug}`;
+      if (edResetBtn) edResetBtn.hidden = !isCustom;
+      clearResetConfirm();
+
+      renderBuildSlots();
+      renderEmblemAndTalents();
+      renderSpellPicker();
+      renderCounters();
+      renderTipsAndPlaystyle();
+      syncDirtyUi();
+    };
+
+    const switchHero = (slug: string, force = false) => {
+      if (slug === activeSlug && !force) return;
+      if (!force && isDirty()) {
+        const curName = heroBySlug.get(activeSlug)?.name || activeSlug;
+        const ok = window.confirm(
+          `Ada perubahan belum disimpan pada ${curName}. Pindah hero dan buang perubahan?`
+        );
+        if (!ok) return;
+      }
+      activeSlug = slug;
+      draft = buildEffectiveState(slug);
+      savedSnapshot = serializeState(draft);
+      renderRoster();
+      renderEditor();
+    };
+
+    // ==================== VISUAL ITEM PICKER MODAL ====================
+    let activeBuildSlotIdx = 0;
+    let itemCatFilter = 'all';
+
+    const renderItemPickerGrid = () => {
+      if (!itemGridEl) return;
+      const qTerm = (itemSearchInput?.value || '').trim().toLowerCase();
+      const currentItem = draft.build[activeBuildSlotIdx];
+
+      const filtered = mlbbItemCatalog.filter((it) => {
+        if (qTerm) return it.name.toLowerCase().includes(qTerm) || it.category.toLowerCase().includes(qTerm);
+        if (itemCatFilter !== 'all' && it.category !== itemCatFilter) return false;
+        return true;
+      });
+
+      itemGridEl.replaceChildren();
+      if (filtered.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'empty-inline-hint';
+        empty.textContent = 'Tidak ada item yang cocok dengan pencarian.';
+        itemGridEl.append(empty);
+        return;
+      }
+      filtered.forEach((it) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pick-card';
+        btn.setAttribute('aria-pressed', it.name === currentItem ? 'true' : 'false');
+
+        const img = document.createElement('img');
+        img.className = 'pick-card-img';
+        img.src = it.icon;
+        img.alt = '';
+        img.width = 36;
+        img.height = 36;
+        img.loading = 'lazy';
+
+        const copy = document.createElement('span');
+        copy.className = 'pick-card-copy';
+        const nm = document.createElement('span');
+        nm.className = 'pick-card-name';
+        nm.textContent = it.name;
+        const sub = document.createElement('span');
+        sub.className = 'pick-card-sub';
+        sub.textContent = it.category;
+        copy.append(nm, sub);
+
+        btn.append(img, copy);
+        btn.addEventListener('click', () => {
+          draft.build[activeBuildSlotIdx] = it.name;
+          renderBuildSlots();
+          syncDirtyUi();
+          itemDialog?.close();
+        });
+        itemGridEl.append(btn);
+      });
+    };
+
+    const openItemPicker = (slotIdx: number) => {
+      activeBuildSlotIdx = slotIdx;
+      itemCatFilter = slotIdx === 0 ? 'Sepatu & Roam' : 'all';
+      if (itemSearchInput) itemSearchInput.value = '';
+      if (itemDialogTitle) itemDialogTitle.textContent = `PILIH ITEM — SLOT ${slotIdx + 1}`;
+      itemCatBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.itemCat === itemCatFilter ? 'true' : 'false')
+      );
+      renderItemPickerGrid();
+      itemDialog?.showModal();
+      itemSearchInput?.focus();
+    };
+
+    // ==================== VISUAL TALENT PICKER MODAL ====================
+    let activeTalentSlotIdx: 0 | 1 | 2 = 0;
+    let talentFilterMode: 'matched' | 'all' = 'matched';
+
+    const renderTalentPickerGrid = () => {
+      if (!talentGridEl) return;
+      const currentTalent = draft.talents[activeTalentSlotIdx];
+      const groups =
+        talentFilterMode === 'matched'
+          ? [mlbbTalentGroups[activeTalentSlotIdx]]
+          : [...mlbbTalentGroups];
+
+      talentGridEl.replaceChildren();
+      groups.forEach((grp) => {
+        grp.talents.forEach((tal) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pick-card';
+          btn.setAttribute('aria-pressed', tal.name === currentTalent ? 'true' : 'false');
+
+          const img = document.createElement('img');
+          img.className = 'pick-card-img';
+          img.src = tal.icon;
+          img.alt = '';
+          img.width = 36;
+          img.height = 36;
+
+          const copy = document.createElement('span');
+          copy.className = 'pick-card-copy';
+          const nm = document.createElement('span');
+          nm.className = 'pick-card-name';
+          nm.textContent = tal.name;
+          const sub = document.createElement('span');
+          sub.className = 'pick-card-sub';
+          sub.textContent = `Tier ${grp.tier}`;
+          copy.append(nm, sub);
+
+          btn.append(img, copy);
+          btn.addEventListener('click', () => {
+            draft.talents[activeTalentSlotIdx] = tal.name;
+            renderEmblemAndTalents();
+            syncDirtyUi();
+            talentDialog?.close();
+          });
+          talentGridEl.append(btn);
+        });
+      });
+    };
+
+    const openTalentPicker = (slotIdx: 0 | 1 | 2) => {
+      activeTalentSlotIdx = slotIdx;
+      talentFilterMode = 'matched';
+      if (talentDialogTitle) {
+        talentDialogTitle.textContent = `PILIH TALENT — ${mlbbTalentGroups[slotIdx].label.toUpperCase()}`;
+      }
+      talentFilterBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.talentTierFilter === 'matched' ? 'true' : 'false')
+      );
+      renderTalentPickerGrid();
+      talentDialog?.showModal();
+    };
+
+    // ==================== VISUAL MULTI-SELECT HERO PICKER MODAL ====================
+    let activeHeroListKey: 'counteredBy' | 'strongAgainst' = 'counteredBy';
+    let heroPickerLane = 'all';
+
+    const renderHeroPickerGrid = () => {
+      if (!heroPickerGridEl) return;
+      const qTerm = (heroSearchInput?.value || '').trim().toLowerCase();
+      const selectedList = draft[activeHeroListKey];
+      const oppositeKey = activeHeroListKey === 'counteredBy' ? 'strongAgainst' : 'counteredBy';
+      const oppositeSet = new Set(draft[oppositeKey]);
+
+      if (heroDialogCount) {
+        heroDialogCount.textContent = `${selectedList.length} / 10 dipilih`;
+      }
+
+      const filtered = heroesSorted.filter((h) => {
+        if (qTerm) {
+          return `${h.name} ${h.roles.join(' ')} ${h.lanes.join(' ')}`.toLowerCase().includes(qTerm);
+        }
+        if (heroPickerLane !== 'all' && !h.lanes.includes(heroPickerLane as (typeof h.lanes)[number])) {
+          return false;
+        }
+        return true;
+      });
+
+      heroPickerGridEl.replaceChildren();
+      if (filtered.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'empty-inline-hint';
+        empty.textContent = 'Tidak ada hero yang cocok dengan pencarian.';
+        heroPickerGridEl.append(empty);
+        return;
+      }
+      filtered.forEach((h) => {
+        const isSelf = h.slug === activeSlug;
+        const isSelected = selectedList.includes(h.slug);
+        const isInOpposite = oppositeSet.has(h.slug);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pick-card';
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        btn.disabled = isSelf;
+
+        const img = document.createElement('img');
+        img.className = 'pick-card-img';
+        img.src = h.icon;
+        img.alt = '';
+        img.width = 36;
+        img.height = 36;
+        img.loading = 'lazy';
+
+        const copy = document.createElement('span');
+        copy.className = 'pick-card-copy';
+        const nm = document.createElement('span');
+        nm.className = 'pick-card-name';
+        nm.translate = false;
+        nm.textContent = h.name;
+        const sub = document.createElement('span');
+        sub.className = 'pick-card-sub';
+        sub.textContent = isSelf
+          ? 'Hero aktif'
+          : isSelected
+            ? '✓ Terpilih'
+            : isInOpposite
+              ? 'Di daftar lawan'
+              : h.lanes[0];
+        copy.append(nm, sub);
+
+        btn.append(img, copy);
+        btn.addEventListener('click', () => {
+          if (isSelected) {
+            draft[activeHeroListKey] = draft[activeHeroListKey].filter((s) => s !== h.slug);
+          } else {
+            if (draft[activeHeroListKey].length >= 10) {
+              showToast('Maksimal 10 hero dalam satu daftar.', true);
+              return;
+            }
+            // Otomatis keluarkan dari daftar berlawanan agar tidak kontradiktif
+            if (oppositeSet.has(h.slug)) {
+              draft[oppositeKey] = draft[oppositeKey].filter((s) => s !== h.slug);
+            }
+            draft[activeHeroListKey] = [...draft[activeHeroListKey], h.slug];
+          }
+          renderHeroPickerGrid();
+          renderCounters();
+          syncDirtyUi();
+        });
+        heroPickerGridEl.append(btn);
+      });
+    };
+
+    const openHeroPicker = (key: 'counteredBy' | 'strongAgainst') => {
+      activeHeroListKey = key;
+      heroPickerLane = 'all';
+      const heroName = heroBySlug.get(activeSlug)?.name || activeSlug;
+      if (heroSearchInput) heroSearchInput.value = '';
+      if (heroDialogTitle) {
+        heroDialogTitle.textContent =
+          key === 'counteredBy'
+            ? `PILIH COUNTER UNTUK ${heroName.toUpperCase()}`
+            : `PILIH HERO LEMAH LAWAN ${heroName.toUpperCase()}`;
+      }
+      if (heroDialogSub) {
+        heroDialogSub.textContent =
+          key === 'counteredBy'
+            ? `Klik hero yang efektif meng-counter ${heroName} (maks. 10).`
+            : `Klik hero yang sering kalah menghadapi ${heroName} (maks. 10).`;
+      }
+      heroLaneBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', b.dataset.heroLane === 'all' ? 'true' : 'false')
+      );
+      renderHeroPickerGrid();
+      heroDialog?.showModal();
+      heroSearchInput?.focus();
+    };
+
+    // ==================== SAVE / RESET / IMPORT / EXPORT ====================
+    const saveCurrentHero = async () => {
+      const heroName = heroBySlug.get(activeSlug)?.name || activeSlug;
+      const cleanTips = draft.tips.map((t) => t.trim()).filter(Boolean);
+      const payload: HeroOverrideRecord = {
+        build: [...draft.build] as [string, string, string, string, string, string],
+        emblem: formatEmblemString(draft.emblemName, draft.talents),
+        spell: draft.spell,
+        playstyle: draft.playstyle.trim(),
+        counteredBy: [...draft.counteredBy],
+        strongAgainst: [...draft.strongAgainst],
+        counterItems: [...draft.counterItems],
+        tips: cleanTips,
+      };
+
+      const buttons = [edSaveBtn, edSaveStickyBtn].filter(Boolean) as HTMLButtonElement[];
+      buttons.forEach((b) => {
+        b.disabled = true;
+        b.textContent = 'Menyimpan…';
+      });
+
+      try {
+        const res = await fetch(`/api/admin/heroes/${encodeURIComponent(activeSlug)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          error?: string;
+          override?: HeroOverrideRecord;
+        };
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Gagal menyimpan perubahan hero.', true);
+          return;
+        }
+        overrides[activeSlug] = data.override ?? payload;
+        draft = buildEffectiveState(activeSlug);
+        savedSnapshot = serializeState(draft);
+        renderRoster();
+        renderEditor();
+        showToast(`Perubahan ${heroName} tersimpan & langsung live!`);
+      } catch {
+        showToast('Koneksi bermasalah saat menyimpan perubahan.', true);
+      } finally {
+        if (edSaveBtn) {
+          edSaveBtn.disabled = false;
+          edSaveBtn.textContent = 'Simpan Perubahan';
+        }
+        if (edSaveStickyBtn) {
+          edSaveStickyBtn.disabled = false;
+          edSaveStickyBtn.textContent = 'Simpan Sekarang';
+        }
+      }
+    };
+
+    const resetCurrentHero = async () => {
+      if (!isResetConfirming) {
+        isResetConfirming = true;
+        if (edResetBtn) {
+          edResetBtn.classList.add('is-confirming');
+          edResetBtn.textContent = 'Klik lagi untuk Reset';
+        }
+        resetConfirmTimer = window.setTimeout(clearResetConfirm, 4000);
+        return;
+      }
+
+      clearResetConfirm();
+      const heroName = heroBySlug.get(activeSlug)?.name || activeSlug;
+      if (edResetBtn) {
+        edResetBtn.disabled = true;
+        edResetBtn.textContent = 'Mereset…';
+      }
+
+      try {
+        const res = await fetch(`/api/admin/heroes/${encodeURIComponent(activeSlug)}`, {
+          method: 'DELETE',
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Gagal mereset hero.', true);
+          return;
+        }
+        delete overrides[activeSlug];
+        draft = buildEffectiveState(activeSlug);
+        savedSnapshot = serializeState(draft);
+        renderRoster();
+        renderEditor();
+        showToast(`${heroName} dikembalikan ke data bawaan.`);
+      } catch {
+        showToast('Gagal menghubungi server untuk reset.', true);
+      } finally {
+        if (edResetBtn) {
+          edResetBtn.disabled = false;
+          edResetBtn.textContent = 'Reset ke Default';
+        }
+      }
+    };
+
+    // ==================== EVENT WIRING ====================
+    rosterSearchEl?.addEventListener('input', () => {
+      rosterQuery = rosterSearchEl.value;
+      renderRoster();
+    });
+
+    rosterFilterBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        rosterFilter = (btn.dataset.rosterFilter as 'all' | 'edited' | 'meta') || 'all';
+        rosterFilterBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.rosterFilter === rosterFilter ? 'true' : 'false')
+        );
+        renderRoster();
+      })
+    );
+
+    rosterLaneBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        rosterLane = btn.dataset.rosterLane || 'all';
+        rosterLaneBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.rosterLane === rosterLane ? 'true' : 'false')
+        );
+        renderRoster();
+      })
+    );
+
+    tabBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const next = (btn.dataset.edTab as 'build' | 'counter' | 'tips') || 'build';
+        activeTab = next;
+        tabBtns.forEach((b) => b.setAttribute('aria-selected', b.dataset.edTab === next ? 'true' : 'false'));
+        tabPanels.forEach((p) => {
+          p.hidden = p.dataset.edPanel !== next;
+        });
+      })
+    );
+
+    playstyleInput?.addEventListener('input', () => {
+      draft.playstyle = playstyleInput.value;
+      if (playstyleCounter) playstyleCounter.textContent = `${draft.playstyle.length} / 500`;
+      syncDirtyUi();
+    });
+
+    addTipBtn?.addEventListener('click', () => {
+      if (draft.tips.length >= 10) {
+        showToast('Maksimal 10 tips per hero.', true);
+        return;
+      }
+      draft.tips.push('');
+      renderTipsAndPlaystyle();
+      syncDirtyUi();
+      const textareas = tipsListEl?.querySelectorAll<HTMLTextAreaElement>('textarea');
+      textareas?.[textareas.length - 1]?.focus();
+    });
+
+    qa<HTMLButtonElement>('[data-open-hero-picker]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.openHeroPicker as 'counteredBy' | 'strongAgainst';
+        openHeroPicker(key);
+      })
+    );
+
+    edSaveBtn?.addEventListener('click', saveCurrentHero);
+    edSaveStickyBtn?.addEventListener('click', saveCurrentHero);
+    edResetBtn?.addEventListener('click', resetCurrentHero);
+    edDiscardBtn?.addEventListener('click', () => {
+      draft = buildEffectiveState(activeSlug);
+      renderEditor();
+      showToast('Perubahan dibatalkan.');
+    });
+
+    // Dialog events
+    itemSearchInput?.addEventListener('input', renderItemPickerGrid);
+    itemCatBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        itemCatFilter = btn.dataset.itemCat || 'all';
+        itemCatBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.itemCat === itemCatFilter ? 'true' : 'false')
+        );
+        renderItemPickerGrid();
+      })
+    );
+
+    talentFilterBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        talentFilterMode = (btn.dataset.talentTierFilter as 'matched' | 'all') || 'matched';
+        talentFilterBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.talentTierFilter === talentFilterMode ? 'true' : 'false')
+        );
+        renderTalentPickerGrid();
+      })
+    );
+
+    heroSearchInput?.addEventListener('input', renderHeroPickerGrid);
+    heroLaneBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        heroPickerLane = btn.dataset.heroLane || 'all';
+        heroLaneBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.heroLane === heroPickerLane ? 'true' : 'false')
+        );
+        renderHeroPickerGrid();
+      })
+    );
+
+    qa<HTMLButtonElement>('[data-dialog-close]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        btn.closest('dialog')?.close();
+      })
+    );
+    [itemDialog, talentDialog, heroDialog].forEach((dlg) =>
+      dlg?.addEventListener('click', (e) => {
+        if (e.target === dlg) dlg.close();
+      })
+    );
+
+    // Export & Import JSON
+    q<HTMLButtonElement>('[data-export-json]')?.addEventListener('click', () => {
+      const stamp = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify({ overrides }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wsp-hero-overrides-${stamp}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Backup JSON diunduh (${Object.keys(overrides).length} hero kustom).`);
+    });
+
+    q<HTMLInputElement>('[data-import-json]')?.addEventListener('change', async (e) => {
+      const input = e.currentTarget as HTMLInputElement;
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const res = await fetch('/api/admin/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(parsed),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          error?: string;
+          savedCount?: number;
+          overrides?: HeroOverridesMap;
+        };
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Gagal mengimpor file JSON.', true);
+          return;
+        }
+        if (data.overrides) {
+          Object.assign(overrides, data.overrides);
+        }
+        draft = buildEffectiveState(activeSlug);
+        savedSnapshot = serializeState(draft);
+        renderRoster();
+        renderEditor();
+        showToast(`Berhasil mengimpor ${data.savedCount ?? 0} hero kustom!`);
+      } catch {
+        showToast('File JSON tidak valid atau gagal dibaca.', true);
+      } finally {
+        input.value = '';
+      }
+    });
+
+    // Logout
+    q<HTMLButtonElement>('[data-admin-logout]')?.addEventListener('click', async () => {
+      if (isDirty() && !window.confirm('Ada perubahan belum disimpan. Tetap keluar?')) return;
+      await fetch('/api/admin/logout', { method: 'POST' });
+      window.location.reload();
+    });
+
+    // Global Keyboard Shortcuts: Ctrl/Cmd+S to save, / to search hero
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveCurrentHero();
+      } else if (
+        e.key === '/' &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA' &&
+        !document.querySelector('dialog[open]')
+      ) {
+        e.preventDefault();
+        rosterSearchEl?.focus();
+      }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (isDirty()) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // Initial render
+    switchHero(activeSlug, true);
+  }
+</script>
