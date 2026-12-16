@@ -1,11 +1,15 @@
 import type { APIRoute } from 'astro';
-import { communityInfo, formRoles, formTiers } from '../../data/community';
+import { communityInfo } from '../../data/community';
+import {
+  REGISTRATION_TTL_DAYS,
+  createRegistration,
+  validateRegistrationInput,
+} from '../../lib/registration-store';
 
 export const prerender = false;
 
 interface JoinPayload {
   nickname?: unknown;
-  contact?: unknown;
   roles?: unknown;
   tier?: unknown;
   website?: unknown;
@@ -14,6 +18,12 @@ interface JoinPayload {
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_REQUESTS = 3;
 const ipHits = new Map<string, number[]>();
+
+const readEnv = (key: string): string => {
+  const fromProcess = typeof process !== 'undefined' ? process.env[key] : undefined;
+  const fromMeta = (import.meta.env as Record<string, string | undefined>)[key];
+  return (fromProcess || fromMeta || '').trim();
+};
 
 const jsonResponse = (body: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -70,59 +80,24 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  // Honeypot anti-spam: diam-diam kembalikan sukses tanpa mengirim ke Discord
+  // Honeypot anti-spam: diam-diam kembalikan sukses palsu tanpa menyimpan atau mengirim ke Discord
   if (typeof body.website === 'string' && body.website.trim().length > 0) {
-    return jsonResponse({ ok: true, sent: true }, 200);
-  }
-
-  const nickname = typeof body.nickname === 'string' ? body.nickname.trim() : '';
-  const contact = typeof body.contact === 'string' ? body.contact.trim() : '';
-  const tier = typeof body.tier === 'string' ? body.tier.trim() : '';
-  const rawRoles = Array.isArray(body.roles) ? body.roles : [];
-  const roles = Array.from(
-    new Set(rawRoles.filter((r): r is string => typeof r === 'string' && formRoles.includes(r)))
-  );
-
-  if (nickname.length < 2 || nickname.length > 60) {
     return jsonResponse(
-      { ok: false, code: 'VALIDATION_ERROR', error: 'Nickname / ID Mobile Legends harus 2–60 karakter.' },
-      400
+      {
+        ok: true,
+        sent: true,
+        persisted: false,
+        verificationCode: 'WSP-000000',
+        expiresAt: new Date(Date.now() + 3600_000).toISOString(),
+        discordUrl: communityInfo.channels.discordUrl,
+      },
+      200
     );
   }
 
-  if (contact.length < 3 || contact.length > 60) {
-    return jsonResponse(
-      { ok: false, code: 'VALIDATION_ERROR', error: 'Username Discord harus 3–60 karakter.' },
-      400
-    );
-  }
-
-  if (roles.length === 0) {
-    return jsonResponse(
-      { ok: false, code: 'VALIDATION_ERROR', error: 'Pilih setidaknya satu role utama Mobile Legends.' },
-      400
-    );
-  }
-
-  if (roles.includes('All Role / Flex') && roles.length > 1) {
-    return jsonResponse(
-      { ok: false, code: 'VALIDATION_ERROR', error: 'Pilihan All Role / Flex tidak dapat digabung dengan role lain.' },
-      400
-    );
-  }
-
-  if (roles.length > 4) {
-    return jsonResponse(
-      { ok: false, code: 'VALIDATION_ERROR', error: 'Maksimal pilih 4 role utama Mobile Legends, atau pilih All Role / Flex.' },
-      400
-    );
-  }
-
-  if (!formTiers.includes(tier)) {
-    return jsonResponse(
-      { ok: false, code: 'VALIDATION_ERROR', error: 'Pilihan tier tidak valid.' },
-      400
-    );
+  const validated = validateRegistrationInput(body);
+  if (!validated.ok) {
+    return jsonResponse({ ok: false, code: 'VALIDATION_ERROR', error: validated.error }, 400);
   }
 
   const forwardedFor = request.headers.get('x-forwarded-for') || '';
@@ -132,75 +107,96 @@ export const POST: APIRoute = async ({ request }) => {
       {
         ok: false,
         code: 'RATE_LIMITED',
-        error: 'Terlalu banyak percobaan pengiriman. Tunggu beberapa menit lalu coba lagi.',
+        error: 'Terlalu banyak percobaan pendaftaran. Tunggu beberapa menit lalu coba lagi.',
       },
       429
     );
   }
 
-  const webhookUrl = (process.env.DISCORD_WEBHOOK_URL || import.meta.env.DISCORD_WEBHOOK_URL || '').trim();
-  if (!webhookUrl || !isAllowedWebhook(webhookUrl)) {
+  let saved: Awaited<ReturnType<typeof createRegistration>>;
+  try {
+    saved = await createRegistration(validated.data);
+  } catch (err) {
     return jsonResponse(
       {
         ok: false,
-        code: 'WEBHOOK_NOT_CONFIGURED',
-        error: 'Webhook Discord belum dikonfigurasi oleh admin.',
+        code: 'STORAGE_ERROR',
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Gagal membuat kode verifikasi di penyimpanan server.',
+      },
+      500
+    );
+  }
+
+  if (!saved.persisted) {
+    return jsonResponse(
+      {
+        ok: false,
+        code: 'STORAGE_UNCONFIGURED',
+        error: 'Penyimpanan kode verifikasi (Upstash Redis) belum dikonfigurasi di server.',
       },
       503
     );
   }
 
-  const fields = [
-    { name: 'Nickname / ID MLBB', value: nickname, inline: true },
-    { name: 'Tier Saat Ini', value: tier, inline: true },
-    { name: 'Username Discord', value: contact, inline: true },
-    { name: 'Role Utama', value: roles.join(', '), inline: false },
-  ];
+  const { entry } = saved;
+  const discordUrl = readEnv('DISCORD_INVITE_URL') || communityInfo.channels.discordUrl;
+  const webhookUrl = readEnv('DISCORD_WEBHOOK_URL');
 
-  const discordPayload = {
-    username: `${communityInfo.name} — Pendaftaran`,
-    avatar_url: `https://${communityInfo.domain}/images/brand/wsp-logo-mark.png`,
-    allowed_mentions: { parse: [] },
-    embeds: [
-      {
-        title: `Pendaftar Member Baru — ${communityInfo.name}`,
-        color: 0xfbb03b,
-        fields,
-        footer: {
-          text: `${communityInfo.domain} • ${communityInfo.eventTheme}`,
-        },
-        timestamp: new Date().toISOString(),
-      },
-    ],
-  };
-
-  try {
-    const discordRes = await fetch(webhookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(discordPayload),
-    });
-
-    if (!discordRes.ok) {
-      return jsonResponse(
+  let webhookSent = false;
+  if (webhookUrl && isAllowedWebhook(webhookUrl)) {
+    const discordPayload = {
+      username: `${communityInfo.name} — Pendaftaran`,
+      avatar_url: `https://${communityInfo.domain}/images/brand/wsp-logo-mark.png`,
+      allowed_mentions: { parse: [] },
+      embeds: [
         {
-          ok: false,
-          code: 'DISCORD_ERROR',
-          error: 'Gagal meneruskan biodata ke Discord saat ini. Kamu tetap bisa menyalin biodata secara manual.',
+          title: `Pendaftar Member Baru — ${communityInfo.name}`,
+          color: 0xfbb03b,
+          fields: [
+            { name: 'Kode Verifikasi', value: `\`${entry.code}\``, inline: true },
+            { name: 'Nickname / ID MLBB', value: entry.nickname, inline: true },
+            { name: 'Tier Saat Ini', value: entry.tier, inline: true },
+            { name: 'Role Utama', value: entry.roles.join(', '), inline: false },
+            {
+              name: 'Konfirmasi Admin di Discord',
+              value: `Gunakan \`/terima member:@pendaftar kode:${entry.code}\` setelah pendaftar melampirkan kartu & kode di channel verifikasi.`,
+              inline: false,
+            },
+          ],
+          footer: {
+            text: `${communityInfo.domain} • Berlaku ${REGISTRATION_TTL_DAYS} hari · Role: Member`,
+          },
+          timestamp: entry.createdAt,
         },
-        502
-      );
-    }
+      ],
+    };
 
-    return jsonResponse({ ok: true, sent: true }, 200);
-  } catch {
-    return jsonResponse(
-      {
-        ok: false,
-        code: 'DISCORD_NETWORK_ERROR',
-        error: 'Koneksi ke server Discord sedang terkendala. Kamu tetap bisa menyalin biodata secara manual.',
-      },
-      502
-    );
+    try {
+      const discordRes = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(discordPayload),
+      });
+      webhookSent = discordRes.ok;
+    } catch {
+      webhookSent = false;
+    }
   }
+
+  return jsonResponse(
+    {
+      ok: true,
+      sent: webhookSent,
+      persisted: saved.persisted,
+      storage: saved.storage,
+      verificationCode: entry.code,
+      expiresAt: entry.expiresAt,
+      ttlDays: REGISTRATION_TTL_DAYS,
+      discordUrl,
+    },
+    200
+  );
 };

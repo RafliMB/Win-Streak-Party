@@ -15,9 +15,9 @@ import RoleIcon from './RoleIcon.astro';
   <div class="wrap join-grid">
     <div class="join-channels">
       <div class="join-intro">
-        <h2 id="join-title" class="join-heading">MASUK LOBI &amp; BUAT KARTU MEMBER</h2>
+        <h2 id="join-title" class="join-heading">DAFTAR &amp; GABUNG DISCORD WSP</h2>
         <p class="join-lead">
-          Gabung langsung ke server Discord atau grup WhatsApp Win Streak Party, atau isi formulir singkat di samping agar biodatamu otomatis terkirim ke channel Discord sekaligus menghasilkan kartu member PNG siap unduh.
+          Akses penuh ke server Discord Win Streak Party menggunakan verifikasi kartu dan kode unik dari website. Isi formulir singkat di samping untuk mendapatkan Kartu Member PNG, kode verifikasi, dan tautan masuk server Discord.
         </p>
       </div>
 
@@ -30,26 +30,20 @@ import RoleIcon from './RoleIcon.astro';
               </svg>
             </span>
             <div>
-              <h3 class="channel-title">Server Discord</h3>
-              <p class="channel-desc">Kanal voice push rank, antrean mabar tim, pengumuman event internal, dan koordinasi klaim reward bersama admin. Gabung langsung lewat <code>{communityInfo.channels.discordDisplay}</code> atau isi formulir di samping agar biodatamu otomatis masuk ke channel pendaftaran Discord.</p>
+              <h3 class="channel-title">Server Discord (Verifikasi Member)</h3>
+              <p class="channel-desc">Saat pertama masuk server, bot akan menyambut di channel terbatas. Untuk membuka seluruh kanal mabar, voice, dan event:</p>
             </div>
           </div>
 
+          <ol class="discord-gate-steps">
+            <li>Isi formulir pendaftaran di samping (tanpa perlu menulis username Discord).</li>
+            <li>Unduh <strong>Kartu Member PNG</strong> dan salin <strong>Kode Verifikasi</strong> unik yang muncul.</li>
+            <li>Klik tautan masuk Discord di hasil pendaftaran, lalu kirim kartu &amp; kode di channel <code>#verifikasi</code> agar Admin memberi role <strong>Member</strong>.</li>
+          </ol>
+
           <div class="channel-actions">
-            <a
-              class="btn btn-gold"
-              href={communityInfo.channels.discordUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Masuk Discord
-            </a>
-            <button
-              type="button"
-              class="btn btn-secondary-dark"
-              data-copy-text={communityInfo.channels.discordDisplay}
-            >
-              Salin tautan
+            <button type="button" class="btn btn-gold" data-focus-join-form>
+              Isi Formulir Pendaftaran
             </button>
           </div>
         </div>
@@ -85,9 +79,9 @@ import RoleIcon from './RoleIcon.astro';
     </div>
 
     <div class="join-form-box">
-      <h3 class="form-heading">FORMULIR PENDAFTARAN &amp; KARTU MEMBER</h3>
+      <h3 class="form-heading">FORMULIR PENDAFTARAN &amp; KODE VERIFIKASI</h3>
       <p class="form-sub">
-        Isi data singkat untuk mengirim biodata otomatis ke channel Discord Win Streak Party sekaligus membuat kartu member PNG.
+        Isi data Mobile Legends di bawah untuk menghasilkan Kartu Member PNG, kode verifikasi unik, dan tautan masuk server Discord Win Streak Party.
       </p>
 
       <form class="member-form" id="member-form" novalidate>
@@ -124,22 +118,6 @@ import RoleIcon from './RoleIcon.astro';
             aria-describedby="err-name"
           />
           <p class="field-error" id="err-name" role="alert" hidden></p>
-        </div>
-
-        <div class="field-group">
-          <label for="member-contact" class="field-label">Username Discord</label>
-          <input
-            id="member-contact"
-            name="contact"
-            type="text"
-            class="field-input"
-            placeholder="Contoh: @raka.gg atau raka#1234…"
-            autocomplete="username"
-            spellcheck="false"
-            required
-            aria-describedby="err-contact"
-          />
-          <p class="field-error" id="err-contact" role="alert" hidden></p>
         </div>
 
         <fieldset class="field-group field-set" id="fieldset-roles">
@@ -269,20 +247,31 @@ import RoleIcon from './RoleIcon.astro';
 
         <div class="form-footer">
           <button type="submit" class="btn btn-primary submit-btn" data-submit-btn>
-            Kirim ke Discord &amp; buat kartu member
+            Daftar &amp; dapatkan kartu + kode Discord
           </button>
           <p class="form-hint">
-            Biodata dikirim otomatis ke channel pendaftaran Discord komunitas sekaligus menghasilkan kartu member PNG siap unduh.
+            Kode verifikasi unik berlaku 7 hari (sekali pakai) untuk mendapatkan role <strong>Member</strong> di server Discord WSP.
           </p>
         </div>
       </form>
 
       <div class="form-success" id="form-success" hidden tabindex="-1">
         <div class="success-head">
-          <h4 class="success-title" id="success-title">Biodata terkirim otomatis ke Discord</h4>
+          <h4 class="success-title" id="success-title">Pendaftaran berhasil — kartu &amp; kode verifikasi siap</h4>
           <p class="success-desc" id="success-desc">
-            Data pendaftaranmu sudah masuk ke channel Discord Win Streak Party. Unduh kartu member di bawah atau langsung gabung ke grup WhatsApp dan Discord.
+            Unduh kartu member di bawah, masuk ke server Discord WSP, lalu kirim kartu beserta kode verifikasimu di channel verifikasi untuk dikonfirmasi Admin.
           </p>
+        </div>
+
+        <div class="verify-code-card" aria-label="Kode verifikasi Discord">
+          <div class="verify-code-meta">
+            <span class="verify-code-label">KODE VERIFIKASI DISCORD</span>
+            <strong class="verify-code-value" id="verify-code-value">WSP-XXXXXX</strong>
+            <span class="verify-code-note" id="verify-code-note">Berlaku 7 hari · Sekali pakai untuk klaim role Member</span>
+          </div>
+          <button type="button" class="btn btn-gold verify-copy-btn" id="copy-code-btn">
+            Salin Kode
+          </button>
         </div>
 
         <div class="success-split">
@@ -292,37 +281,37 @@ import RoleIcon from './RoleIcon.astro';
               class="member-card-canvas"
               width="1080"
               height="1080"
-              aria-label="Pratinjau kartu perkenalan member Win Streak Party"
+              aria-label="Pratinjau kartu verifikasi member Win Streak Party"
             ></canvas>
-            <button type="button" class="btn btn-gold download-card-btn" id="download-card-btn">
+            <button type="button" class="btn btn-primary download-card-btn" id="download-card-btn">
               Unduh kartu member (.png)
             </button>
           </div>
 
           <div class="summary-col">
+            <ol class="verify-next-steps">
+              <li>Unduh <strong>Kartu Member (.png)</strong> di sebelah kiri.</li>
+              <li>Klik tombol <strong>Masuk Server Discord</strong> di bawah ini.</li>
+              <li>Kirim kartu + kode verifikasi di channel <code>#verifikasi</code> agar Admin memberi role <strong>Member</strong>.</li>
+            </ol>
+
             <pre class="summary-preview" id="summary-preview"></pre>
+
             <div class="success-actions">
               <a
-                class="btn btn-primary"
-                href={communityInfo.channels.whatsappUrl}
+                class="btn btn-gold"
+                id="discord-access-btn"
+                href="#gabung"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Gabung Grup WhatsApp
-              </a>
-              <a
-                class="btn btn-secondary"
-                href={communityInfo.channels.discordUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Masuk Discord
+                Masuk Server Discord
               </a>
               <button type="button" class="btn btn-secondary" id="copy-summary-btn">
-                Salin biodata
+                Salin pesan verifikasi
               </button>
               <button type="button" class="btn btn-secondary" id="reset-form-btn">
-                Isi ulang
+                Daftar lagi
               </button>
             </div>
           </div>
@@ -806,6 +795,94 @@ import RoleIcon from './RoleIcon.astro';
     color: var(--color-ink-muted);
   }
 
+  .discord-gate-steps {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.45rem;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  .discord-gate-steps strong {
+    color: var(--color-ink-on-dark);
+  }
+
+  .discord-gate-steps code {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--gold-flood);
+    font-size: 0.84em;
+    font-weight: 700;
+  }
+
+  .verify-code-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1.25rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-md);
+    background-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+    border: 1.5px solid var(--gold-flood);
+  }
+
+  .verify-code-meta {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .verify-code-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--gold-flood);
+  }
+
+  .verify-code-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    color: var(--color-ink-on-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .verify-code-note {
+    font-size: 0.76rem;
+    color: var(--color-ink-on-dark-muted);
+  }
+
+  .verify-copy-btn {
+    flex-shrink: 0;
+  }
+
+  .verify-next-steps {
+    margin: 0;
+    padding: 0.85rem 1rem 0.85rem 2rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-border-strong);
+    display: grid;
+    gap: 0.38rem;
+    font-size: 0.86rem;
+    line-height: 1.48;
+    color: var(--color-ink);
+  }
+
+  .verify-next-steps code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background-color: var(--color-surface-muted);
+    font-weight: 700;
+  }
+
   .success-split {
     display: grid;
     grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
@@ -902,21 +979,16 @@ import RoleIcon from './RoleIcon.astro';
     if (liveStatusEl) liveStatusEl.textContent = msg;
   };
 
-  document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const value = btn.dataset.copyText || '';
-      const original = btn.textContent || 'Salin tautan';
-      try {
-        await navigator.clipboard.writeText(value);
-        btn.textContent = 'Tersalin';
-        announce(`Tautan ${value} tersalin ke papan klip.`);
-      } catch {
-        btn.textContent = value;
-        announce(`Tautan ditampilkan: ${value}`);
+  document.querySelectorAll<HTMLButtonElement>('[data-focus-join-form]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetInput = document.getElementById('member-name') as HTMLInputElement | null;
+      const formBox = document.querySelector<HTMLElement>('.join-form-box');
+      if (formBox) {
+        formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
       window.setTimeout(() => {
-        btn.textContent = original;
-      }, 2200);
+        targetInput?.focus();
+      }, 220);
     });
   });
 
@@ -930,6 +1002,10 @@ import RoleIcon from './RoleIcon.astro';
   const successBox = document.getElementById('form-success') as HTMLElement | null;
   const successTitleEl = document.getElementById('success-title') as HTMLElement | null;
   const successDescEl = document.getElementById('success-desc') as HTMLElement | null;
+  const verifyCodeValueEl = document.getElementById('verify-code-value') as HTMLElement | null;
+  const verifyCodeNoteEl = document.getElementById('verify-code-note') as HTMLElement | null;
+  const copyCodeBtn = document.getElementById('copy-code-btn') as HTMLButtonElement | null;
+  const discordAccessBtn = document.getElementById('discord-access-btn') as HTMLAnchorElement | null;
   const previewEl = document.getElementById('summary-preview') as HTMLElement | null;
   const copySummaryBtn = document.getElementById('copy-summary-btn') as HTMLButtonElement | null;
   const resetFormBtn = document.getElementById('reset-form-btn') as HTMLButtonElement | null;
@@ -999,7 +1075,7 @@ import RoleIcon from './RoleIcon.astro';
 
   const renderMemberCard = async (payload: {
     nickname: string;
-    contact: string;
+    verificationCode: string;
     roles: string[];
     tier: string;
     tierIcon: string;
@@ -1110,24 +1186,23 @@ import RoleIcon from './RoleIcon.astro';
       ctx.fillText(line, 540, metaY + 52 + idx * roleStepY);
     });
 
-    // Gold ticket stub panel for Discord & status
-    const boxY = Math.max(metaY + 136, 712);
-    drawRoundedRect(ctx, 76, boxY, W - 152, 192, 16);
+    // Gold ticket stub panel for Discord Verification Code
+    const boxY = Math.max(metaY + 136, 704);
+    drawRoundedRect(ctx, 76, boxY, W - 152, 206, 16);
     ctx.fillStyle = colStub;
     ctx.fill();
 
     ctx.fillStyle = colPine;
     ctx.font = '800 22px "Asta Sans", sans-serif';
-    ctx.fillText('USERNAME DISCORD', 108, boxY + 52);
+    ctx.fillText('KODE VERIFIKASI DISCORD', 108, boxY + 50);
 
     ctx.fillStyle = colPine;
-    ctx.font = '800 34px "Asta Sans", sans-serif';
-    const contactLines = wrapLines(ctx, payload.contact, W - 216, 1);
-    ctx.fillText(contactLines[0] || payload.contact, 108, boxY + 104);
+    ctx.font = '800 58px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+    ctx.fillText(payload.verificationCode, 108, boxY + 118);
 
-    ctx.fillStyle = 'rgba(19, 36, 30, 0.78)';
-    ctx.font = '600 24px "Asta Sans", sans-serif';
-    ctx.fillText('Anggota Resmi Divisi Mobile Legends · Win Streak Party', 108, boxY + 150);
+    ctx.fillStyle = 'rgba(19, 36, 30, 0.82)';
+    ctx.font = '700 23px "Asta Sans", sans-serif';
+    ctx.fillText('Lampirkan kartu & kode ini di #verifikasi Discord untuk role Member', 108, boxY + 168);
 
     // Bottom footer strip
     ctx.fillStyle = colMuted;
@@ -1141,10 +1216,10 @@ import RoleIcon from './RoleIcon.astro';
 
   if (form && successBox && previewEl) {
     let latestSummary = '';
+    let latestCode = '';
     let latestNickname = 'member-wsp';
 
     const nameInput = document.getElementById('member-name') as HTMLInputElement | null;
-    const contactInput = document.getElementById('member-contact') as HTMLInputElement | null;
     const roleCheckboxes = form.querySelectorAll<HTMLInputElement>('input[name="roles"]');
     const errRolesEl = document.getElementById('err-roles');
     const errorSummaryEl = document.getElementById('form-error-summary');
@@ -1258,12 +1333,6 @@ import RoleIcon from './RoleIcon.astro';
       }
     });
 
-    contactInput?.addEventListener('input', () => {
-      if (contactInput.value.trim().length >= 3) {
-        setFieldError('member-contact', 'err-contact', '');
-      }
-    });
-
     const ALL_ROLE_VALUE = 'All Role / Flex';
     const MAX_ROLES = 4;
 
@@ -1315,7 +1384,6 @@ import RoleIcon from './RoleIcon.astro';
       event.preventDefault();
       const data = new FormData(form);
       const nickname = String(data.get('nickname') || '').trim();
-      const contact = String(data.get('contact') || '').trim();
       const roles = data.getAll('roles').map((v) => String(v));
       const tier = String(data.get('tier') || '');
       const website = String(data.get('website') || '').trim();
@@ -1335,14 +1403,6 @@ import RoleIcon from './RoleIcon.astro';
         validationErrors.push({ fieldId: 'member-name', message: msg });
       } else {
         setFieldError('member-name', 'err-name', '');
-      }
-
-      if (contact.length < 3) {
-        const msg = 'Masukkan username Discord yang bisa dihubungi.';
-        setFieldError('member-contact', 'err-contact', msg);
-        validationErrors.push({ fieldId: 'member-contact', message: msg });
-      } else {
-        setFieldError('member-contact', 'err-contact', '');
       }
 
       if (roles.length === 0) {
@@ -1388,15 +1448,23 @@ import RoleIcon from './RoleIcon.astro';
         return;
       }
 
-      const defaultBtnLabel = submitBtn?.textContent?.trim() || 'Kirim ke Discord & buat kartu member';
+      const defaultBtnLabel =
+        submitBtn?.textContent?.trim() || 'Daftar & dapatkan kartu + kode Discord';
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.setAttribute('aria-busy', 'true');
-        submitBtn.textContent = 'Mengirim ke Discord…';
+        submitBtn.textContent = 'Membuat kode & kartu…';
       }
 
-      let discordSent = false;
-      let fallbackMessage = '';
+      let result: {
+        ok?: boolean;
+        sent?: boolean;
+        verificationCode?: string;
+        expiresAt?: string;
+        ttlDays?: number;
+        discordUrl?: string;
+        error?: string;
+      } = {};
 
       try {
         const response = await fetch('/api/join', {
@@ -1404,43 +1472,29 @@ import RoleIcon from './RoleIcon.astro';
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             nickname,
-            contact,
             roles,
             tier,
             website,
           }),
         });
 
-        const result = (await response.json().catch(() => ({}))) as {
-          ok?: boolean;
-          sent?: boolean;
-          code?: string;
-          error?: string;
-        };
+        result = (await response.json().catch(() => ({}))) as typeof result;
 
-        if (response.status === 429 || response.status === 400) {
+        if (!response.ok || !result.ok || !result.verificationCode) {
           if (errFormEl) {
-            errFormEl.textContent = result.error || 'Pengiriman tidak dapat diproses. Periksa kembali data kamu.';
+            errFormEl.textContent =
+              result.error || 'Pendaftaran belum dapat diproses saat ini. Coba lagi beberapa saat.';
             errFormEl.hidden = false;
-          }
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.removeAttribute('aria-busy');
-            submitBtn.textContent = defaultBtnLabel;
           }
           return;
         }
-
-        if (response.ok && result.sent) {
-          discordSent = true;
-        } else {
-          fallbackMessage =
-            result.error ||
-            'Pengiriman otomatis ke Discord belum aktif. Kamu tetap bisa menyalin biodata di bawah untuk perkenalan manual.';
-        }
       } catch {
-        fallbackMessage =
-          'Koneksi pengiriman otomatis ke Discord sedang terkendala. Kamu tetap bisa menyalin biodata di bawah untuk perkenalan manual.';
+        if (errFormEl) {
+          errFormEl.textContent =
+            'Koneksi ke server sedang terkendala. Periksa internetmu lalu coba kirim ulang.';
+          errFormEl.hidden = false;
+        }
+        return;
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -1449,46 +1503,70 @@ import RoleIcon from './RoleIcon.astro';
         }
       }
 
+      const verificationCode = result.verificationCode;
+      const ttlDays = result.ttlDays ?? 7;
+      latestCode = verificationCode;
       latestNickname = nickname.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'member';
       latestSummary = [
-        'Halo Win Streak Party, perkenalkan member baru Mobile Legends:',
+        `Kode Verifikasi: ${verificationCode}`,
         `Nickname / ID MLBB: ${nickname}`,
-        `Username Discord: ${contact}`,
-        `Role utama: ${roles.join(', ')}`,
-        `Tier saat ini: ${tier}`,
+        `Role Utama: ${roles.join(', ')}`,
+        `Tier Saat Ini: ${tier}`,
       ].join('\n');
 
       previewEl.textContent = latestSummary;
+      if (verifyCodeValueEl) verifyCodeValueEl.textContent = verificationCode;
+      if (verifyCodeNoteEl) {
+        verifyCodeNoteEl.textContent = `Berlaku ${ttlDays} hari · Sekali pakai untuk klaim role Member`;
+      }
+      if (discordAccessBtn && result.discordUrl) {
+        discordAccessBtn.href = result.discordUrl;
+      }
 
       if (successTitleEl && successDescEl) {
-        if (discordSent) {
-          successTitleEl.textContent = 'Biodata terkirim otomatis ke Discord';
-          successTitleEl.classList.remove('is-warning');
-          successDescEl.textContent =
-            'Data pendaftaranmu sudah masuk ke channel Discord Win Streak Party. Unduh kartu member di bawah atau langsung gabung ke grup WhatsApp dan Discord.';
-        } else {
-          successTitleEl.textContent = 'Kartu member siap — kirim biodata manual';
-          successTitleEl.classList.add('is-warning');
-          successDescEl.textContent = fallbackMessage;
-        }
+        successTitleEl.textContent = 'Pendaftaran berhasil — kartu & kode verifikasi siap';
+        successTitleEl.classList.remove('is-warning');
+        successDescEl.textContent = result.sent
+          ? 'Kode unikmu sudah tercatat di sistem dan diteruskan ke Admin Discord. Unduh kartu member PNG, masuk ke server Discord WSP, lalu kirim kartu & kode di channel #verifikasi.'
+          : 'Kode unikmu sudah tercatat di database verifikasi. Unduh kartu member PNG, masuk ke server Discord WSP, lalu kirim kartu & kode di channel #verifikasi untuk dikonfirmasi Admin.';
       }
 
       form.hidden = true;
       successBox.hidden = false;
       isDirty = false;
-      await renderMemberCard({ nickname, contact, roles, tier, tierIcon: selectedTierIcon });
+      await renderMemberCard({
+        nickname,
+        verificationCode,
+        roles,
+        tier,
+        tierIcon: selectedTierIcon,
+      });
       announce(
-        discordSent
-          ? 'Biodata terkirim ke Discord dan kartu member berhasil dibuat.'
-          : 'Kartu member berhasil dibuat. Salin biodata untuk dikirim manual.'
+        `Pendaftaran berhasil. Kode verifikasi ${verificationCode} dan kartu member siap digunakan.`
       );
       successBox.focus();
+    });
+
+    copyCodeBtn?.addEventListener('click', async () => {
+      if (!latestCode) return;
+      const original = copyCodeBtn.textContent || 'Salin Kode';
+      try {
+        await navigator.clipboard.writeText(latestCode);
+        copyCodeBtn.textContent = 'Kode tersalin';
+        announce(`Kode verifikasi ${latestCode} tersalin ke papan klip.`);
+      } catch {
+        copyCodeBtn.textContent = latestCode;
+        announce(`Kode verifikasi: ${latestCode}`);
+      }
+      window.setTimeout(() => {
+        copyCodeBtn.textContent = original;
+      }, 2200);
     });
 
     downloadCardBtn?.addEventListener('click', () => {
       if (!canvas) return;
       const link = document.createElement('a');
-      link.download = `kartu-member-wsp-${latestNickname}.png`;
+      link.download = `kartu-member-wsp-${latestNickname}-${latestCode.toLowerCase()}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
       announce('Kartu member PNG mulai diunduh.');
@@ -1496,14 +1574,14 @@ import RoleIcon from './RoleIcon.astro';
 
     copySummaryBtn?.addEventListener('click', async () => {
       if (!latestSummary) return;
-      const original = copySummaryBtn.textContent || 'Salin biodata';
+      const original = copySummaryBtn.textContent || 'Salin pesan verifikasi';
       try {
         await navigator.clipboard.writeText(latestSummary);
-        copySummaryBtn.textContent = 'Biodata tersalin';
-        announce('Biodata member tersalin ke papan klip.');
+        copySummaryBtn.textContent = 'Pesan tersalin';
+        announce('Pesan verifikasi tersalin ke papan klip.');
       } catch {
         copySummaryBtn.textContent = 'Gagal menyalin';
-        announce('Gagal menyalin biodata otomatis.');
+        announce('Gagal menyalin pesan otomatis.');
       }
       window.setTimeout(() => {
         copySummaryBtn.textContent = original;
@@ -1514,8 +1592,7 @@ import RoleIcon from './RoleIcon.astro';
 
     form.addEventListener('input', () => {
       const nick = (form.querySelector<HTMLInputElement>('#member-name')?.value || '').trim();
-      const cont = (form.querySelector<HTMLInputElement>('#member-contact')?.value || '').trim();
-      isDirty = Boolean(nick || cont);
+      isDirty = Boolean(nick);
     });
 
     window.addEventListener('beforeunload', (event) => {

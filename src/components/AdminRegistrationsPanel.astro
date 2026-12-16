@@ -1,0 +1,867 @@
+---
+import {
+  REGISTRATION_STATUSES,
+  type RegistrationEntry,
+} from '../lib/registration-store';
+
+interface Props {
+  initialItems: RegistrationEntry[];
+}
+
+const { initialItems } = Astro.props;
+---
+
+<section class="reg-admin-shell" data-reg-admin-root aria-label="Daftar Verifikasi Pendaftar Member">
+  <!-- Summary KPI Strip -->
+  <div class="reg-kpi-grid" aria-label="Ringkasan Pendaftar">
+    <article class="reg-kpi-card">
+      <span class="reg-kpi-label">Total Pendaftar</span>
+      <strong class="reg-kpi-value" data-reg-stat-total>0</strong>
+      <span class="reg-kpi-sub">Semua kode tersimpan</span>
+    </article>
+
+    <article class="reg-kpi-card is-pending">
+      <span class="reg-kpi-label">Menunggu Konfirmasi</span>
+      <strong class="reg-kpi-value" data-reg-stat-pending>0</strong>
+      <span class="reg-kpi-sub">Aktif &amp; siap diverifikasi</span>
+    </article>
+
+    <article class="reg-kpi-card is-verified">
+      <span class="reg-kpi-label">Terverifikasi</span>
+      <strong class="reg-kpi-value" data-reg-stat-verified>0</strong>
+      <span class="reg-kpi-sub">Sudah mendapat role Member</span>
+    </article>
+
+    <article class="reg-kpi-card is-closed">
+      <span class="reg-kpi-label">Ditolak / Kedaluwarsa</span>
+      <strong class="reg-kpi-value" data-reg-stat-closed>0</strong>
+      <span class="reg-kpi-sub">Tidak berlaku lagi</span>
+    </article>
+  </div>
+
+  <!-- Info Banner Slash Command -->
+  <div class="reg-cmd-guide">
+    <p>
+      <strong>Konfirmasi cepat di Discord:</strong> jalankan
+      <code>/terima member:@user kode:WSP-XXXXXX</code> di channel <code>#verifikasi</code> agar bot otomatis memvalidasi kode dan memasang role <strong>Member</strong> beserta role lane pendaftar.
+    </p>
+  </div>
+
+  <!-- Toolbar Search & Filter -->
+  <div class="reg-toolbar-card">
+    <div class="reg-toolbar-top">
+      <div class="reg-search-wrap">
+        <svg
+          class="reg-search-ico"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          type="search"
+          class="reg-search-input"
+          placeholder="Cari kode WSP-..., nickname MLBB, role, atau akun Discord…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Cari pendaftar member"
+          data-reg-admin-search
+        />
+      </div>
+
+      <button type="button" class="reg-refresh-btn" data-reg-admin-refresh>
+        <svg
+          class="reg-refresh-ico"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+          <path d="M16 16h5v5" />
+        </svg>
+        <span data-reg-refresh-label>Muat Ulang</span>
+      </button>
+    </div>
+
+    <div class="reg-filter-row" role="group" aria-label="Filter status pendaftaran">
+      <button type="button" class="reg-filter-pill" data-reg-status-filter="all" aria-pressed="true">
+        Semua Status
+      </button>
+      {REGISTRATION_STATUSES.map((st) => (
+        <button type="button" class="reg-filter-pill" data-reg-status-filter={st.id} aria-pressed="false">
+          {st.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Registration List -->
+  <div class="reg-cards-list" data-reg-admin-list aria-live="polite"></div>
+
+  <script
+    id="admin-registrations-bootstrap"
+    type="application/json"
+    set:html={JSON.stringify(initialItems)}
+  />
+</section>
+
+<style>
+  .reg-admin-shell {
+    display: grid;
+    gap: 1rem;
+    padding-block: 1.25rem 3.5rem;
+  }
+
+  .reg-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .reg-kpi-card {
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1rem;
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .reg-kpi-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-subtle);
+  }
+
+  .reg-kpi-value {
+    font-family: var(--font-display);
+    font-size: 2.05rem;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--color-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reg-kpi-card.is-pending .reg-kpi-value {
+    color: #b4690e;
+  }
+
+  :global(:root[data-theme='dark']) .reg-kpi-card.is-pending .reg-kpi-value {
+    color: var(--gold-flood);
+  }
+
+  .reg-kpi-card.is-verified .reg-kpi-value {
+    color: var(--color-success);
+  }
+
+  .reg-kpi-card.is-closed .reg-kpi-value {
+    color: var(--color-ink-subtle);
+  }
+
+  .reg-kpi-sub {
+    font-size: 0.75rem;
+    color: var(--color-ink-subtle);
+  }
+
+  .reg-cmd-guide {
+    background-color: var(--color-surface-muted);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    padding: 0.78rem 1rem;
+    font-size: 0.85rem;
+    color: var(--color-ink);
+  }
+
+  .reg-cmd-guide p {
+    margin: 0;
+    max-width: none;
+  }
+
+  .reg-cmd-guide code {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .reg-toolbar-card {
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    padding: 0.95rem 1.05rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .reg-toolbar-top {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .reg-search-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .reg-search-ico {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-ink-subtle);
+    pointer-events: none;
+  }
+
+  .reg-search-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0.45rem 0.8rem 0.45rem 2.25rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .reg-search-input:focus {
+    border-color: var(--gold-flood);
+    background-color: var(--color-surface);
+  }
+
+  .reg-refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      transform 140ms var(--ease-out);
+  }
+
+  .reg-refresh-btn:active {
+    transform: scale(0.96);
+  }
+
+  .reg-refresh-btn.is-loading .reg-refresh-ico {
+    animation: regSpin 750ms linear infinite;
+  }
+
+  @keyframes regSpin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .reg-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .reg-filter-pill {
+    min-height: 34px;
+    padding: 0.28rem 0.72rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink-muted);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .reg-filter-pill[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+  }
+
+  :global(:root[data-theme='dark']) .reg-filter-pill[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .reg-cards-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .reg-admin-shell :global(.reg-empty) {
+    background-color: var(--color-surface);
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+    padding: 2.25rem 1.25rem;
+    text-align: center;
+    color: var(--color-ink-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .reg-admin-shell :global(.reg-card) {
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.1rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .reg-admin-shell :global(.reg-card.is-pending) {
+    border-left: 4px solid var(--gold-flood);
+  }
+
+  .reg-admin-shell :global(.reg-card.is-verified) {
+    border-left: 4px solid var(--color-success);
+  }
+
+  .reg-admin-shell :global(.reg-card-top) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .reg-admin-shell :global(.reg-code-group) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .reg-admin-shell :global(.reg-code-badge) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.62rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  .reg-admin-shell :global(.reg-status-pill) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink);
+  }
+
+  .reg-admin-shell :global(.reg-status-pill.is-menunggu) {
+    background-color: var(--gold-stub);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .reg-admin-shell :global(.reg-status-pill.is-terverifikasi) {
+    background-color: rgba(21, 128, 61, 0.14);
+    border-color: rgba(21, 128, 61, 0.45);
+    color: var(--color-success);
+  }
+
+  .reg-admin-shell :global(.reg-status-pill.is-ditolak),
+  .reg-admin-shell :global(.reg-status-pill.is-kedaluwarsa) {
+    background-color: rgba(214, 63, 46, 0.12);
+    border-color: rgba(214, 63, 46, 0.4);
+    color: var(--color-danger);
+  }
+
+  .reg-admin-shell :global(.reg-time) {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reg-admin-shell :global(.reg-meta-grid) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem 1rem;
+    padding-block: 0.65rem;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .reg-admin-shell :global(.reg-meta-cell) {
+    display: grid;
+    gap: 0.12rem;
+    min-width: 0;
+  }
+
+  .reg-admin-shell :global(.reg-meta-label) {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-subtle);
+  }
+
+  .reg-admin-shell :global(.reg-meta-val) {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--color-heading);
+    overflow-wrap: anywhere;
+  }
+
+  .reg-admin-shell :global(.reg-audit-line) {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--color-ink-muted);
+  }
+
+  .reg-admin-shell :global(.reg-card-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .reg-admin-shell :global(.reg-btn-group) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .reg-admin-shell :global(.reg-act-btn) {
+    min-height: 36px;
+    padding: 0.35rem 0.72rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .reg-admin-shell :global(.reg-act-btn.is-primary) {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+  }
+
+  :global(:root[data-theme='dark']) .reg-admin-shell :global(.reg-act-btn.is-primary) {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .reg-admin-shell :global(.reg-act-btn.is-danger) {
+    border-color: rgba(214, 63, 46, 0.45);
+    color: var(--color-danger);
+  }
+
+  .reg-admin-shell :global(.reg-act-btn.is-danger.is-armed) {
+    background-color: var(--color-danger);
+    border-color: var(--color-danger);
+    color: #fff;
+  }
+
+  @media (max-width: 900px) {
+    .reg-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .reg-meta-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reg-act-btn {
+      min-height: 42px;
+    }
+  }
+</style>
+
+<script>
+  import type { RegistrationEntry, RegistrationStatus } from '../lib/registration-store';
+
+  const root = document.querySelector<HTMLElement>('[data-reg-admin-root]');
+  const bootstrapEl = document.getElementById('admin-registrations-bootstrap');
+
+  if (root) {
+    let items: RegistrationEntry[] = [];
+    try {
+      items = bootstrapEl?.textContent ? (JSON.parse(bootstrapEl.textContent) as RegistrationEntry[]) : [];
+    } catch {
+      items = [];
+    }
+
+    let searchQuery = '';
+    let statusFilter: 'all' | RegistrationStatus = 'all';
+    let armedDeleteCode: string | null = null;
+
+    const listEl = root.querySelector<HTMLElement>('[data-reg-admin-list]');
+    const searchEl = root.querySelector<HTMLInputElement>('[data-reg-admin-search]');
+    const refreshBtn = root.querySelector<HTMLButtonElement>('[data-reg-admin-refresh]');
+    const refreshLabel = root.querySelector<HTMLElement>('[data-reg-refresh-label]');
+    const statusBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-reg-status-filter]'));
+
+    const statTotal = root.querySelector<HTMLElement>('[data-reg-stat-total]');
+    const statPending = root.querySelector<HTMLElement>('[data-reg-stat-pending]');
+    const statVerified = root.querySelector<HTMLElement>('[data-reg-stat-verified]');
+    const statClosed = root.querySelector<HTMLElement>('[data-reg-stat-closed]');
+
+    const toast = (message: string, isError = false) => {
+      window.dispatchEvent(new CustomEvent('wsp:admin-toast', { detail: { message, isError } }));
+    };
+
+    const isExpired = (entry: RegistrationEntry): boolean => {
+      if (entry.status !== 'menunggu') return false;
+      const exp = Date.parse(entry.expiresAt);
+      return Number.isFinite(exp) && Date.now() > exp;
+    };
+
+    const formatDate = (iso: string): string => {
+      try {
+        return new Intl.DateTimeFormat('id-ID', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }).format(new Date(iso));
+      } catch {
+        return iso;
+      }
+    };
+
+    const escapeHtml = (str: string): string =>
+      str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const updateCounts = () => {
+      let pending = 0;
+      let verified = 0;
+      let closed = 0;
+      for (const item of items) {
+        if (item.status === 'terverifikasi') verified += 1;
+        else if (item.status === 'ditolak' || isExpired(item)) closed += 1;
+        else pending += 1;
+      }
+      if (statTotal) statTotal.textContent = String(items.length);
+      if (statPending) statPending.textContent = String(pending);
+      if (statVerified) statVerified.textContent = String(verified);
+      if (statClosed) statClosed.textContent = String(closed);
+
+      window.dispatchEvent(
+        new CustomEvent('wsp:registrations-pending-changed', { detail: { pending } })
+      );
+    };
+
+    const renderList = () => {
+      if (!listEl) return;
+      updateCounts();
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = items.filter((item) => {
+        if (statusFilter !== 'all' && item.status !== statusFilter) return false;
+        if (!q) return true;
+        const haystack = [
+          item.code,
+          item.nickname,
+          item.tier,
+          item.roles.join(' '),
+          item.discordUsername || '',
+          item.discordUserId || '',
+          item.verifiedBy || '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="reg-empty">${
+          items.length === 0
+            ? 'Belum ada pendaftar masuk dari formulir website.'
+            : 'Tidak ada pendaftar yang cocok dengan pencarian atau filter.'
+        }</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((item) => {
+          const expired = isExpired(item);
+          const pillKey = expired ? 'kedaluwarsa' : item.status;
+          const pillLabel =
+            item.status === 'terverifikasi'
+              ? 'Terverifikasi'
+              : item.status === 'ditolak'
+                ? 'Ditolak'
+                : expired
+                  ? 'Kedaluwarsa'
+                  : 'Menunggu';
+
+          const cardTone =
+            item.status === 'terverifikasi'
+              ? ' is-verified'
+              : item.status === 'menunggu' && !expired
+                ? ' is-pending'
+                : '';
+
+          const auditBits: string[] = [];
+          if (item.discordUserId) {
+            auditBits.push(
+              `Discord: ${item.discordUsername ? `${escapeHtml(item.discordUsername)} ` : ''}(${escapeHtml(item.discordUserId)})`
+            );
+          }
+          if (item.assignedRoles?.length) {
+            auditBits.push(`Role diberikan: ${escapeHtml(item.assignedRoles.join(', '))}`);
+          }
+          if (item.verifiedBy) {
+            auditBits.push(`Diproses oleh: ${escapeHtml(item.verifiedBy)}`);
+          }
+          if (item.note) {
+            auditBits.push(`Catatan: ${escapeHtml(item.note)}`);
+          }
+
+          const isArmed = armedDeleteCode === item.code;
+
+          return `
+            <article class="reg-card${cardTone}" data-reg-code="${escapeHtml(item.code)}">
+              <div class="reg-card-top">
+                <div class="reg-code-group">
+                  <span class="reg-code-badge">${escapeHtml(item.code)}</span>
+                  <span class="reg-status-pill is-${pillKey}">${pillLabel}</span>
+                </div>
+                <span class="reg-time">Daftar: ${escapeHtml(formatDate(item.createdAt))}</span>
+              </div>
+
+              <div class="reg-meta-grid">
+                <div class="reg-meta-cell">
+                  <span class="reg-meta-label">Nickname / ID MLBB</span>
+                  <span class="reg-meta-val">${escapeHtml(item.nickname)}</span>
+                </div>
+                <div class="reg-meta-cell">
+                  <span class="reg-meta-label">Tier Saat Ini</span>
+                  <span class="reg-meta-val">${escapeHtml(item.tier)}</span>
+                </div>
+                <div class="reg-meta-cell">
+                  <span class="reg-meta-label">Role Utama</span>
+                  <span class="reg-meta-val">${escapeHtml(item.roles.join(', '))}</span>
+                </div>
+              </div>
+
+              ${
+                auditBits.length > 0
+                  ? `<p class="reg-audit-line">${auditBits.join(' · ')}</p>`
+                  : `<p class="reg-audit-line">Berlaku hingga ${escapeHtml(formatDate(item.expiresAt))}</p>`
+              }
+
+              <div class="reg-card-actions">
+                <div class="reg-btn-group">
+                  <button type="button" class="reg-act-btn is-primary" data-reg-copy-cmd="${escapeHtml(item.code)}">
+                    Salin /terima
+                  </button>
+                  ${
+                    item.status !== 'terverifikasi'
+                      ? `<button type="button" class="reg-act-btn" data-reg-set-status="${escapeHtml(item.code)}" data-status="terverifikasi">Tandai Terverifikasi</button>`
+                      : `<button type="button" class="reg-act-btn" data-reg-set-status="${escapeHtml(item.code)}" data-status="menunggu">Kembalikan Menunggu</button>`
+                  }
+                  ${
+                    item.status !== 'ditolak'
+                      ? `<button type="button" class="reg-act-btn" data-reg-set-status="${escapeHtml(item.code)}" data-status="ditolak">Tolak</button>`
+                      : ''
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="reg-act-btn is-danger${isArmed ? ' is-armed' : ''}"
+                  data-reg-delete="${escapeHtml(item.code)}"
+                >
+                  ${isArmed ? 'Klik lagi untuk hapus' : 'Hapus'}
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    };
+
+    const fetchLatest = async (silent = false) => {
+      if (refreshBtn) refreshBtn.classList.add('is-loading');
+      if (refreshLabel) refreshLabel.textContent = 'Memuat…';
+      try {
+        const res = await fetch('/api/admin/registrations');
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          items?: RegistrationEntry[];
+          error?: string;
+        };
+        if (!res.ok || !data.ok) {
+          if (!silent) toast(data.error || 'Gagal memuat daftar pendaftar.', true);
+          return;
+        }
+        items = data.items || [];
+        renderList();
+        if (!silent) toast('Daftar pendaftar diperbarui.');
+      } catch {
+        if (!silent) toast('Gagal terhubung ke server saat memuat pendaftar.', true);
+      } finally {
+        if (refreshBtn) refreshBtn.classList.remove('is-loading');
+        if (refreshLabel) refreshLabel.textContent = 'Muat Ulang';
+      }
+    };
+
+    searchEl?.addEventListener('input', () => {
+      searchQuery = searchEl.value;
+      renderList();
+    });
+
+    statusBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = (btn.dataset.regStatusFilter || 'all') as 'all' | RegistrationStatus;
+        statusFilter = val;
+        statusBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false')
+        );
+        renderList();
+      });
+    });
+
+    refreshBtn?.addEventListener('click', () => {
+      void fetchLatest(false);
+    });
+
+    listEl?.addEventListener('click', async (e) => {
+      const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('button');
+      if (!target) return;
+
+      const copyCode = target.dataset.regCopyCmd;
+      if (copyCode) {
+        const cmd = `/terima member:@ kode:${copyCode}`;
+        try {
+          await navigator.clipboard.writeText(cmd);
+          toast(`Perintah disalin: ${cmd}`);
+        } catch {
+          toast('Gagal menyalin perintah otomatis.', true);
+        }
+        return;
+      }
+
+      const statusCode = target.dataset.regSetStatus;
+      const nextStatus = target.dataset.status as RegistrationStatus | undefined;
+      if (statusCode && nextStatus) {
+        target.disabled = true;
+        try {
+          const res = await fetch('/api/admin/registrations', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: statusCode, status: nextStatus }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            entry?: RegistrationEntry;
+            error?: string;
+          };
+          if (!res.ok || !data.ok || !data.entry) {
+            toast(data.error || 'Gagal memperbarui status.', true);
+            return;
+          }
+          items = items.map((it) => (it.code === statusCode ? data.entry! : it));
+          armedDeleteCode = null;
+          renderList();
+          toast(`Kode ${statusCode} diubah ke ${nextStatus}.`);
+        } catch {
+          toast('Koneksi bermasalah saat memperbarui status.', true);
+        } finally {
+          target.disabled = false;
+        }
+        return;
+      }
+
+      const delCode = target.dataset.regDelete;
+      if (delCode) {
+        if (armedDeleteCode !== delCode) {
+          armedDeleteCode = delCode;
+          renderList();
+          return;
+        }
+        target.disabled = true;
+        try {
+          const res = await fetch(`/api/admin/registrations?code=${encodeURIComponent(delCode)}`, {
+            method: 'DELETE',
+          });
+          const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+          if (!res.ok || !data.ok) {
+            toast(data.error || 'Gagal menghapus data pendaftar.', true);
+            return;
+          }
+          items = items.filter((it) => it.code !== delCode);
+          armedDeleteCode = null;
+          renderList();
+          toast(`Kode ${delCode} dihapus.`);
+        } catch {
+          toast('Gagal menghapus data pendaftar.', true);
+        } finally {
+          target.disabled = false;
+        }
+      }
+    });
+
+    window.addEventListener('wsp:admin-registrations-shown', () => {
+      void fetchLatest(true);
+    });
+
+    renderList();
+  }
+</script>

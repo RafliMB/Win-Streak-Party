@@ -1,8 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AdminFeedbackPanel from '../components/AdminFeedbackPanel.astro';
+import AdminRegistrationsPanel from '../components/AdminRegistrationsPanel.astro';
 import { getConfiguredAdminPassword, isAdminRequestAuthenticated } from '../lib/admin-auth';
 import { getAllFeedback, type FeedbackEntry } from '../lib/feedback-store';
+import {
+  computeRegistrationCounts,
+  getAllRegistrations,
+  type RegistrationEntry,
+} from '../lib/registration-store';
 import { getAllHeroOverrides, getStorageBackend, type HeroOverridesMap } from '../lib/hero-overrides';
 import { mlbbHeroes, heroLanes } from '../data/heroes';
 
@@ -14,6 +20,7 @@ const storage = getStorageBackend();
 
 let initialOverrides: HeroOverridesMap = {};
 let initialFeedback: FeedbackEntry[] = [];
+let initialRegistrations: RegistrationEntry[] = [];
 let loadError = '';
 if (authenticated) {
   try {
@@ -28,9 +35,16 @@ if (authenticated) {
   } catch {
     initialFeedback = [];
   }
+  try {
+    const regData = await getAllRegistrations();
+    initialRegistrations = regData.items;
+  } catch {
+    initialRegistrations = [];
+  }
 }
 
 const unreadFeedbackCount = initialFeedback.filter((f) => f.status === 'baru').length;
+const pendingRegistrationsCount = computeRegistrationCounts(initialRegistrations).menunggu;
 
 const bootstrapPayload = authenticated
   ? {
@@ -192,6 +206,21 @@ const bootstrapPayload = authenticated
                   aria-pressed="true"
                 >
                   <span>Hero</span>
+                </button>
+                <button
+                  type="button"
+                  class="studio-view-btn"
+                  data-studio-view="registrations"
+                  aria-pressed="false"
+                >
+                  <span>Pendaftar</span>
+                  <span
+                    class="studio-view-badge"
+                    data-reg-pending-badge
+                    hidden={pendingRegistrationsCount === 0}
+                  >
+                    {pendingRegistrationsCount}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -612,6 +641,10 @@ const bootstrapPayload = authenticated
               </div>
             </div>
           </section>
+        </div>
+
+        <div class="wrap studio-registrations-pane" data-studio-pane="registrations" hidden>
+          <AdminRegistrationsPanel initialItems={initialRegistrations} />
         </div>
 
         <div class="wrap studio-feedback-pane" data-studio-pane="feedback" hidden>
@@ -1393,10 +1426,12 @@ const bootstrapPayload = authenticated
   }
 
   .studio-layout[hidden],
+  .studio-registrations-pane[hidden],
   .studio-feedback-pane[hidden] {
     display: none;
   }
 
+  .studio-registrations-pane,
   .studio-feedback-pane {
     padding-top: 1.35rem;
   }
@@ -3566,43 +3601,73 @@ const bootstrapPayload = authenticated
       }, isError ? 4500 : 3000);
     };
 
-    // ==================== WORKSPACE SWITCHER (HERO <-> FEEDBACK) ====================
-    let activeStudioView: 'heroes' | 'feedback' = 'heroes';
+    // ==================== WORKSPACE SWITCHER (HERO <-> PENDAFTAR <-> FEEDBACK) ====================
+    type StudioView = 'heroes' | 'registrations' | 'feedback';
+    let activeStudioView: StudioView = 'heroes';
     const studioViewBtns = qa<HTMLButtonElement>('[data-studio-view]');
     const heroesPane = q<HTMLElement>('[data-studio-pane="heroes"]');
+    const registrationsPane = q<HTMLElement>('[data-studio-pane="registrations"]');
     const feedbackPane = q<HTMLElement>('[data-studio-pane="feedback"]');
     const fbUnreadBadge = q<HTMLElement>('[data-fb-unread-badge]');
+    const regPendingBadge = q<HTMLElement>('[data-reg-pending-badge]');
 
-    const setStudioView = (view: 'heroes' | 'feedback', updateUrl = true) => {
+    const resolveViewFromLocation = (): StudioView => {
+      if (window.location.hash === '#feedback' || urlParams.get('tab') === 'feedback') return 'feedback';
+      if (
+        window.location.hash === '#pendaftar' ||
+        window.location.hash === '#registrations' ||
+        urlParams.get('tab') === 'pendaftar' ||
+        urlParams.get('tab') === 'registrations'
+      ) {
+        return 'registrations';
+      }
+      return 'heroes';
+    };
+
+    const setStudioView = (view: StudioView, updateUrl = true) => {
       activeStudioView = view;
       studioViewBtns.forEach((btn) => {
         btn.setAttribute('aria-pressed', btn.dataset.studioView === view ? 'true' : 'false');
       });
       if (heroesPane) heroesPane.hidden = view !== 'heroes';
+      if (registrationsPane) registrationsPane.hidden = view !== 'registrations';
       if (feedbackPane) feedbackPane.hidden = view !== 'feedback';
 
       if (updateUrl) {
         const nextUrl = new URL(window.location.href);
         nextUrl.searchParams.delete('tab');
-        nextUrl.hash = view === 'feedback' ? '#feedback' : '';
+        nextUrl.hash =
+          view === 'feedback' ? '#feedback' : view === 'registrations' ? '#pendaftar' : '';
         window.history.replaceState(null, '', nextUrl.toString());
       }
 
       if (view === 'feedback') {
         window.dispatchEvent(new CustomEvent('wsp:admin-feedback-shown'));
+      } else if (view === 'registrations') {
+        window.dispatchEvent(new CustomEvent('wsp:admin-registrations-shown'));
       }
     };
 
     studioViewBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const targetView = btn.dataset.studioView === 'feedback' ? 'feedback' : 'heroes';
+        const raw = btn.dataset.studioView;
+        const targetView: StudioView =
+          raw === 'feedback' ? 'feedback' : raw === 'registrations' ? 'registrations' : 'heroes';
         setStudioView(targetView, true);
       });
     });
 
     window.addEventListener('hashchange', () => {
-      const targetView = window.location.hash === '#feedback' ? 'feedback' : 'heroes';
-      setStudioView(targetView, false);
+      setStudioView(resolveViewFromLocation(), false);
+    });
+
+    window.addEventListener('wsp:registrations-pending-changed', (e) => {
+      const custom = e as CustomEvent<{ pending?: number }>;
+      const count = typeof custom.detail?.pending === 'number' ? custom.detail.pending : 0;
+      if (regPendingBadge) {
+        regPendingBadge.textContent = String(count);
+        regPendingBadge.hidden = count <= 0;
+      }
     });
 
     window.addEventListener('wsp:feedback-unread-changed', (e) => {
@@ -5102,8 +5167,9 @@ const bootstrapPayload = authenticated
 
     // Initial render
     void switchHero(activeSlug, true);
-    if (window.location.hash === '#feedback' || urlParams.get('tab') === 'feedback') {
-      setStudioView('feedback', false);
+    const initialView = resolveViewFromLocation();
+    if (initialView !== 'heroes') {
+      setStudioView(initialView, false);
     }
   }
 </script>
