@@ -2,9 +2,11 @@ import type { APIRoute } from 'astro';
 import { heroBySlug, mlbbCounterItems } from '../../data/heroes';
 import {
   getEmblemIcon,
+  getEmblemStats,
   getItemIcon,
   getSpellIcon,
   getTalentIcon,
+  getTalentInfo,
 } from '../../data/mlbb-assets';
 import {
   getAllHeroOverrides,
@@ -40,11 +42,20 @@ const resolveOverrideForPage = (ov: HeroOverrideRecord) => {
       .split('/')
       .map((t) => t.trim())
       .filter(Boolean)
-      .map((name) => ({ name, icon: getTalentIcon(name) }));
+      .map((name) => {
+        const info = getTalentInfo(name);
+        return {
+          name,
+          icon: getTalentIcon(name),
+          tierLabel: info?.tierLabel ?? '',
+          effect: info?.effect ?? '',
+        };
+      });
     resolved.emblemSpec = {
       raw: ov.emblem,
       emblem,
       emblemIcon: getEmblemIcon(emblem),
+      stats: getEmblemStats(emblem),
       talents,
     };
   }

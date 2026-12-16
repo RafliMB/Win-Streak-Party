@@ -2,9 +2,12 @@
 import {
   blessingIconMap,
   emblemIconMap,
+  getEmblemStats,
   getItemIcon,
+  getTalentInfo,
   spellIconMap,
   talentIconMap,
+  type EmblemStatEntry,
 } from './mlbb-assets';
 
 export type ItemCategory =
@@ -240,9 +243,14 @@ export const mlbbItemCatalog: readonly CatalogItem[] = [
   { name: 'Immortality', icon: '/images/items/immortality.webp', category: 'Defense' },
 ];
 
-export const mlbbEmblemCatalog = Object.entries(emblemIconMap).map(([name, icon]) => ({
+export const mlbbEmblemCatalog: ReadonlyArray<{
+  name: string;
+  icon: string;
+  stats: readonly EmblemStatEntry[];
+}> = Object.entries(emblemIconMap).map(([name, icon]) => ({
   name,
   icon,
+  stats: getEmblemStats(name),
 }));
 
 export const mlbbSpellCatalog = Object.entries(spellIconMap).map(([name, icon]) => ({
@@ -253,13 +261,14 @@ export const mlbbSpellCatalog = Object.entries(spellIconMap).map(([name, icon]) 
 export interface TalentTierGroup {
   tier: 1 | 2 | 3;
   label: string;
-  talents: { name: string; icon: string }[];
+  talents: { name: string; icon: string; effect: string }[];
 }
 
 const pickTalents = (names: string[]) =>
   names.map((name) => ({
     name,
     icon: talentIconMap[name] ?? `/images/talents/${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.webp`,
+    effect: getTalentInfo(name)?.effect ?? '',
   }));
 
 export const mlbbTalentGroups: readonly TalentTierGroup[] = [

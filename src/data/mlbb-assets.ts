@@ -255,6 +255,172 @@ export const getEmblemIcon = (emblemName: string): string =>
 export const getTalentIcon = (talentName: string): string =>
   talentIconMap[talentName.trim()] ?? `/images/talents/${talentName.trim().toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')}.webp`;
 
+export interface EmblemStatEntry {
+  label: string;
+  value: string;
+}
+
+export interface TalentInfo {
+  tier: 1 | 2 | 3;
+  tierLabel: string;
+  effect: string;
+}
+
+// Stat resmi Emblem MLBB Lv. 60 (Max)
+export const emblemLv60Stats: Record<string, readonly EmblemStatEntry[]> = {
+  Common: [
+    { label: 'Hybrid Regen', value: '+12' },
+    { label: 'HP', value: '+275' },
+    { label: 'Adaptive Attack', value: '+22' },
+  ],
+  Tank: [
+    { label: 'HP', value: '+500' },
+    { label: 'Hybrid Defense', value: '+10' },
+    { label: 'HP Regen', value: '+4' },
+  ],
+  Assassin: [
+    { label: 'Adaptive Penetration', value: '+14' },
+    { label: 'Adaptive Attack', value: '+10' },
+    { label: 'Movement Speed', value: '+3%' },
+  ],
+  Mage: [
+    { label: 'Magic Power', value: '+30' },
+    { label: 'Cooldown Reduction', value: '+5%' },
+    { label: 'Magic Penetration', value: '+8' },
+  ],
+  Fighter: [
+    { label: 'Hybrid Lifesteal', value: '+10%' },
+    { label: 'Adaptive Attack', value: '+16' },
+    { label: 'Hybrid Defense', value: '+8' },
+  ],
+  Support: [
+    { label: 'Healing Effect', value: '+12%' },
+    { label: 'Cooldown Reduction', value: '+10%' },
+    { label: 'Movement Speed', value: '+6%' },
+  ],
+  Marksman: [
+    { label: 'Attack Speed', value: '+15%' },
+    { label: 'Adaptive Attack', value: '+16' },
+    { label: 'Adaptive Penetration', value: '+10%' },
+  ],
+};
+
+// Efek & stat resmi seluruh 26 Talent Emblem MLBB
+export const talentInfoMap: Record<string, TalentInfo> = {
+  // Tier 1 · Talent Dasar
+  Thrill: { tier: 1, tierLabel: 'Tier 1', effect: '+16 Adaptive Attack' },
+  Swift: { tier: 1, tierLabel: 'Tier 1', effect: '+10% Attack Speed' },
+  Vitality: { tier: 1, tierLabel: 'Tier 1', effect: '+225 Max HP' },
+  Rupture: { tier: 1, tierLabel: 'Tier 1', effect: '+5 Adaptive Penetration' },
+  Inspire: { tier: 1, tierLabel: 'Tier 1', effect: '+5% Cooldown Reduction & +2 Mana Regen' },
+  Firmness: { tier: 1, tierLabel: 'Tier 1', effect: '+8 Physical & Magic Defense' },
+  Agility: { tier: 1, tierLabel: 'Tier 1', effect: '+4% Movement Speed' },
+  Fatal: { tier: 1, tierLabel: 'Tier 1', effect: '+5% Crit Chance & +5% Crit Damage' },
+
+  // Tier 2 · Talent Master
+  'Wilderness Blessing': {
+    tier: 2,
+    tierLabel: 'Tier 2',
+    effect: '+10% Movement Speed di Jungle & Sungai (50% saat bertarung)',
+  },
+  'Seasoned Hunter': {
+    tier: 2,
+    tierLabel: 'Tier 2',
+    effect: '+15% Damage ke Lord & Turtle (+7,5% ke Creep biasa)',
+  },
+  Tenacity: {
+    tier: 2,
+    tierLabel: 'Tier 2',
+    effect: '+5% Damage Reduction saat HP di bawah 50%',
+  },
+  'Master Assassin': {
+    tier: 2,
+    tierLabel: 'Tier 2',
+    effect: '+7% Damage saat hanya ada 1 hero lawan di sekitar',
+  },
+  'Bargain Hunter': {
+    tier: 2,
+    tierLabel: 'Tier 2',
+    effect: 'Diskon 5% harga pembelian semua item equipment',
+  },
+  'Festival of Blood': {
+    tier: 2,
+    tierLabel: 'Tier 2',
+    effect: '+6% Spell Vamp (+0,5% per kill/assist, maks. 12 stack / +12%)',
+  },
+  'Pull Yourself Together': {
+    tier: 2,
+    tierLabel: 'Tier 2',
+    effect: '-12% CD Battle Spell & skill aktif item (-1% per kill/assist, maks. 8 stack)',
+  },
+  'Weapon Master': {
+    tier: 2,
+    tierLabel: 'Tier 2',
+    effect: '+8% bonus Physical Attack & Magic Power dari item, emblem, talent & skill',
+  },
+
+  // Tier 3 · Core Talent
+  'Impure Rage': {
+    tier: 3,
+    tierLabel: 'Core',
+    effect: 'Skill beri bonus 4% Max HP Adaptive Damage & pulihkan 2% Mana / 1% HP (CD 5 dtk)',
+  },
+  'Quantum Charge': {
+    tier: 3,
+    tierLabel: 'Core',
+    effect: 'Basic Attack beri +30% Movement Speed 1,5 dtk & pulihkan 75–180 HP (CD 10 dtk)',
+  },
+  'War Cry': {
+    tier: 3,
+    tierLabel: 'Core',
+    effect: 'Tiap 3 serangan/skill berbeda ke hero lawan, +8% semua damage selama 6 dtk (CD 6 dtk)',
+  },
+  'Temporal Reign': {
+    tier: 3,
+    tierLabel: 'Core',
+    effect: 'Setelah Ultimate, cooldown skill aktif lain berkurang 1,5× selama 4 dtk (CD 20 dtk)',
+  },
+  'Concussive Blast': {
+    tier: 3,
+    tierLabel: 'Core',
+    effect: 'Basic Attack berikutnya ledakkan 100 (+7% Total HP) Magic Damage area (CD 15 dtk)',
+  },
+  'Killing Spree': {
+    tier: 3,
+    tierLabel: 'Core',
+    effect: 'Serang hero HP < 30% pulihkan 15% HP hilang & +20% Move Speed 3 dtk; reset CD saat kill',
+  },
+  'Lethal Ignition': {
+    tier: 3,
+    tierLabel: 'Core',
+    effect: '3× damage > 7% Max HP dalam 5 dtk bakar target 162–750 Adaptive Damage (CD 15 dtk)',
+  },
+  'Brave Smite': {
+    tier: 3,
+    tierLabel: 'Core',
+    effect: 'Skill yang mengenai hero lawan pulihkan 5% Max HP (CD 6 dtk)',
+  },
+  'Focusing Mark': {
+    tier: 3,
+    tierLabel: 'Core',
+    effect: 'Damage ke hero lawan bikin rekan tim beri +6% damage & +10% Move Speed 3 dtk (CD 4 dtk)',
+  },
+  'Weakness Finder': {
+    tier: 3,
+    tierLabel: 'Core',
+    effect: 'Basic Attack slow lawan 50% & kurangi Attack Speed 30% selama 1 dtk (CD 10→3 dtk)',
+  },
+};
+
+export const getEmblemStats = (emblemName: string): readonly EmblemStatEntry[] =>
+  emblemLv60Stats[emblemName.trim()] ?? [];
+
+export const getTalentInfo = (talentName: string): TalentInfo | null => {
+  const cleaned = talentName.trim();
+  const normalized = cleaned === 'Weapons Master' ? 'Weapon Master' : cleaned;
+  return talentInfoMap[normalized] ?? null;
+};
+
 export const defaultHeroSkills: HeroSkill[] = [
   {
     "slot": "Pasif",

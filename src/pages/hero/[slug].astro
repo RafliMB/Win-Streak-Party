@@ -16,10 +16,12 @@ import {
 } from '../../data/heroes';
 import {
   getEmblemIcon,
+  getEmblemStats,
   getHeroSplashArt,
   getItemIcon,
   getSpellIcon,
   getTalentIcon,
+  getTalentInfo,
   type HeroSkill,
 } from '../../data/mlbb-assets';
 
@@ -128,6 +130,8 @@ const parseEmblemSpec = (raw: string) => {
 };
 
 const emblemSpec = parseEmblemSpec(detail.emblem);
+const emblemStats = getEmblemStats(emblemSpec.emblem);
+const emblemTierDefaults = ['Tier 1', 'Tier 2', 'Core'] as const;
 
 const clientPayload = {
   hero: {
@@ -675,7 +679,10 @@ const heroPageSchemas = [
 
               <div class="loadout-row">
                 <div class="loadout-card loadout-emblem">
-                  <span class="loadout-label">EMBLEM &amp; TALENT</span>
+                  <div class="emblem-card-head">
+                    <span class="loadout-label">EMBLEM &amp; TALENT</span>
+                    <span class="emblem-lv-badge">EMBLEM LV. 60</span>
+                  </div>
                   <div class="emblem-loadout-bar">
                     <div class="emblem-base-chip">
                       <img
@@ -693,26 +700,45 @@ const heroPageSchemas = [
                         {emblemSpec.emblem}
                       </strong>
                     </div>
-                    <ul class="talent-chip-list" data-live-talents aria-label="Susunan talent emblem">
-                      {emblemSpec.talents.map((talentName, tIdx) => (
-                        <li class="talent-chip">
-                          <span class={`talent-icon-wrap${tIdx === 2 ? ' is-core' : ''}`}>
-                            <img
-                              class="talent-icon"
-                              src={getTalentIcon(talentName)}
-                              alt=""
-                              width="26"
-                              height="26"
-                              loading="lazy"
-                              decoding="async"
-                              aria-hidden="true"
-                            />
-                          </span>
-                          <span class="talent-name" translate="no">{talentName}</span>
+                    <ul class="emblem-stat-list" data-live-emblem-stats aria-label="Atribut Emblem Level 60">
+                      {emblemStats.map((st) => (
+                        <li class="emblem-stat-pill">
+                          <strong class="emblem-stat-val">{st.value}</strong>
+                          <span class="emblem-stat-lbl">{st.label}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
+
+                  <ul class="talent-detail-grid" data-live-talents aria-label="Susunan talent emblem dan efeknya">
+                    {emblemSpec.talents.map((talentName, tIdx) => {
+                      const info = getTalentInfo(talentName);
+                      const tierLbl = info?.tierLabel ?? emblemTierDefaults[tIdx] ?? `Tier ${tIdx + 1}`;
+                      return (
+                        <li class="talent-detail-card">
+                          <div class="talent-detail-top">
+                            <span class={`talent-icon-wrap${tIdx === 2 ? ' is-core' : ''}`}>
+                              <img
+                                class="talent-icon"
+                                src={getTalentIcon(talentName)}
+                                alt=""
+                                width="26"
+                                height="26"
+                                loading="lazy"
+                                decoding="async"
+                                aria-hidden="true"
+                              />
+                            </span>
+                            <div class="talent-detail-meta">
+                              <span class="talent-tier-tag">{tierLbl}</span>
+                              <strong class="talent-name" translate="no">{talentName}</strong>
+                            </div>
+                          </div>
+                          {info?.effect && <p class="talent-effect-text">{info.effect}</p>}
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
                 <div class="loadout-card loadout-spell">
                   <img
@@ -1879,18 +1905,45 @@ const heroPageSchemas = [
 
   .loadout-row {
     display: grid;
-    grid-template-columns: minmax(0, 2.35fr) minmax(0, 0.72fr);
+    grid-template-columns: minmax(0, 2.75fr) minmax(0, 0.72fr);
     gap: 0.65rem;
+    align-items: stretch;
   }
 
   .loadout-card {
     display: grid;
-    gap: 0.42rem;
-    align-content: center;
-    padding: 0.72rem 0.95rem;
+    gap: 0.58rem;
+    align-content: start;
+    padding: 0.82rem 0.95rem;
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border-strong);
     background-color: var(--color-surface-muted);
+  }
+
+  .emblem-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  .emblem-lv-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.12rem 0.48rem;
+    border-radius: 4px;
+    background-color: var(--pine-deep);
+    color: var(--gold-flood);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(:root[data-theme='dark']) .emblem-lv-badge {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
   }
 
   .emblem-loadout-bar {
@@ -1920,30 +1973,88 @@ const heroPageSchemas = [
   }
 
   .emblem-base-name {
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     font-weight: 800;
     color: var(--color-heading);
     white-space: nowrap;
   }
 
-  .talent-chip-list {
+  .emblem-stat-list {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.38rem;
   }
 
-  .talent-chip {
+  .emblem-stat-pill {
     display: inline-flex;
-    align-items: center;
-    gap: 0.42rem;
-    padding: 0.24rem 0.58rem 0.24rem 0.28rem;
-    border-radius: var(--radius-pill);
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0.22rem 0.56rem;
+    border-radius: 5px;
     border: 1px solid var(--color-border-strong);
     background-color: var(--color-canvas);
+    font-size: 0.74rem;
+    line-height: 1.25;
+  }
+
+  .emblem-stat-val {
+    font-weight: 800;
+    color: var(--pine-deep);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(:root[data-theme='dark']) .emblem-stat-val {
+    color: var(--gold-flood);
+  }
+
+  .emblem-stat-lbl {
+    font-weight: 600;
+    color: var(--color-ink-muted);
+  }
+
+  .talent-detail-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0.58rem 0 0;
+    border-top: 1px dashed var(--color-border-strong);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .talent-detail-card {
+    display: grid;
+    gap: 0.34rem;
+    align-content: start;
+    padding: 0.55rem 0.65rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+  }
+
+  .talent-detail-top {
+    display: flex;
+    align-items: center;
+    gap: 0.48rem;
+    min-width: 0;
+  }
+
+  .talent-detail-meta {
+    display: grid;
+    gap: 0.04rem;
+    min-width: 0;
+  }
+
+  .talent-tier-tag {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-ink-subtle);
   }
 
   .talent-icon-wrap {
@@ -1974,13 +2085,22 @@ const heroPageSchemas = [
   .talent-name {
     font-size: 0.78rem;
     font-weight: 800;
+    line-height: 1.18;
     color: var(--color-heading);
-    white-space: nowrap;
+    overflow-wrap: break-word;
+  }
+
+  .talent-effect-text {
+    margin: 0;
+    font-size: 0.72rem;
+    line-height: 1.42;
+    color: var(--color-ink-muted);
   }
 
   .loadout-spell {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.75rem;
     background-color: var(--gold-stub);
     border-color: var(--color-rule);
@@ -2879,6 +2999,14 @@ const heroPageSchemas = [
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .loadout-spell {
+      justify-content: flex-start;
+    }
+
+    .talent-detail-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .emblem-base-chip {
       padding-right: 0;
       border-right: 0;
@@ -3289,7 +3417,8 @@ const heroPageSchemas = [
         raw: string;
         emblem: string;
         emblemIcon: string;
-        talents: Array<{ name: string; icon: string }>;
+        stats?: Array<{ label: string; value: string }>;
+        talents: Array<{ name: string; icon: string; tierLabel?: string; effect?: string }>;
       };
       spellInfo?: { name: string; icon: string };
       playstyle?: string;
@@ -3354,13 +3483,28 @@ const heroPageSchemas = [
       if (resolved.emblemSpec) {
         const embIconEl = document.querySelector<HTMLImageElement>('[data-live-emblem-icon]');
         const embNameEl = document.querySelector<HTMLElement>('[data-live-emblem-name]');
+        const embStatsEl = document.querySelector<HTMLUListElement>('[data-live-emblem-stats]');
         const talentsEl = document.querySelector<HTMLUListElement>('[data-live-talents]');
         if (embIconEl) embIconEl.src = resolved.emblemSpec.emblemIcon;
         if (embNameEl) embNameEl.textContent = resolved.emblemSpec.emblem;
+        if (embStatsEl && Array.isArray(resolved.emblemSpec.stats)) {
+          embStatsEl.replaceChildren();
+          resolved.emblemSpec.stats.forEach((st) => {
+            const li = makeScoped('li', 'emblem-stat-pill');
+            const val = makeScoped('strong', 'emblem-stat-val');
+            val.textContent = st.value;
+            const lbl = makeScoped('span', 'emblem-stat-lbl');
+            lbl.textContent = st.label;
+            li.append(val, lbl);
+            embStatsEl.append(li);
+          });
+        }
         if (talentsEl && resolved.emblemSpec.talents.length > 0) {
+          const fallbackTiers = ['Tier 1', 'Tier 2', 'Core'];
           talentsEl.replaceChildren();
           resolved.emblemSpec.talents.forEach((talent, tIdx) => {
-            const li = makeScoped('li', 'talent-chip');
+            const li = makeScoped('li', 'talent-detail-card');
+            const top = makeScoped('div', 'talent-detail-top');
             const wrap = makeScoped('span', `talent-icon-wrap${tIdx === 2 ? ' is-core' : ''}`);
             const img = makeScoped('img', 'talent-icon');
             img.src = talent.icon;
@@ -3371,10 +3515,20 @@ const heroPageSchemas = [
             img.decoding = 'async';
             img.setAttribute('aria-hidden', 'true');
             wrap.append(img);
-            const nm = makeScoped('span', 'talent-name');
+            const meta = makeScoped('div', 'talent-detail-meta');
+            const tierTag = makeScoped('span', 'talent-tier-tag');
+            tierTag.textContent = talent.tierLabel || fallbackTiers[tIdx] || `Tier ${tIdx + 1}`;
+            const nm = makeScoped('strong', 'talent-name');
             nm.translate = false;
             nm.textContent = talent.name;
-            li.append(wrap, nm);
+            meta.append(tierTag, nm);
+            top.append(wrap, meta);
+            li.append(top);
+            if (talent.effect) {
+              const eff = makeScoped('p', 'talent-effect-text');
+              eff.textContent = talent.effect;
+              li.append(eff);
+            }
             talentsEl.append(li);
           });
         }
