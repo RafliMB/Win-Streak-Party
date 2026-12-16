@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AdminFeedbackPanel from '../components/AdminFeedbackPanel.astro';
 import { getConfiguredAdminPassword, isAdminRequestAuthenticated } from '../lib/admin-auth';
+import { getAllFeedback, type FeedbackEntry } from '../lib/feedback-store';
 import { getAllHeroOverrides, getStorageBackend, type HeroOverridesMap } from '../lib/hero-overrides';
 import { mlbbHeroes, heroLanes } from '../data/heroes';
 
@@ -11,6 +13,7 @@ const { password, isLocalFallback } = getConfiguredAdminPassword();
 const storage = getStorageBackend();
 
 let initialOverrides: HeroOverridesMap = {};
+let initialFeedback: FeedbackEntry[] = [];
 let loadError = '';
 if (authenticated) {
   try {
@@ -19,7 +22,15 @@ if (authenticated) {
   } catch (err) {
     loadError = err instanceof Error ? err.message : 'Gagal memuat data kustomisasi dari penyimpanan.';
   }
+  try {
+    const fbData = await getAllFeedback();
+    initialFeedback = fbData.items;
+  } catch {
+    initialFeedback = [];
+  }
 }
+
+const unreadFeedbackCount = initialFeedback.filter((f) => f.status === 'baru').length;
 
 const bootstrapPayload = authenticated
   ? {
@@ -34,6 +45,7 @@ const bootstrapPayload = authenticated
   title="Admin Studio — Kelola Build, Counter & Tips Hero | Win Streak Party"
   description="Panel admin Win Streak Party untuk mengelola build item, emblem, talent, battle spell, counter hero, dan tips semua 133 hero Mobile Legends."
   noindex={true}
+  hideFeedbackWidget={true}
 >
   <main id="konten-utama" class="admin-main">
     {!authenticated ? (
@@ -171,6 +183,32 @@ const bootstrapPayload = authenticated
                 />
               </a>
               <h1 class="studio-badge">ADMIN STUDIO</h1>
+
+              <nav class="studio-view-switch" aria-label="Pilih ruang kerja admin">
+                <button
+                  type="button"
+                  class="studio-view-btn"
+                  data-studio-view="heroes"
+                  aria-pressed="true"
+                >
+                  <span>Hero</span>
+                </button>
+                <button
+                  type="button"
+                  class="studio-view-btn"
+                  data-studio-view="feedback"
+                  aria-pressed="false"
+                >
+                  <span>Feedback</span>
+                  <span
+                    class="studio-view-badge"
+                    data-fb-unread-badge
+                    hidden={unreadFeedbackCount === 0}
+                  >
+                    {unreadFeedbackCount}
+                  </span>
+                </button>
+              </nav>
             </div>
 
             <div class="studio-util-actions">
@@ -296,7 +334,7 @@ const bootstrapPayload = authenticated
         )}
 
         <!-- Main Master-Detail Studio Workspace -->
-        <div class="wrap studio-layout">
+        <div class="wrap studio-layout" data-studio-pane="heroes">
           <!-- Left Sidebar: 133 Hero Roster -->
           <aside class="roster-panel" aria-label="Daftar 133 Hero Mobile Legends">
             <div class="roster-controls">
@@ -574,6 +612,10 @@ const bootstrapPayload = authenticated
               </div>
             </div>
           </section>
+        </div>
+
+        <div class="wrap studio-feedback-pane" data-studio-pane="feedback" hidden>
+          <AdminFeedbackPanel initialItems={initialFeedback} />
         </div>
 
         <!-- Visual Item Picker Modal -->
@@ -1113,6 +1155,72 @@ const bootstrapPayload = authenticated
     letter-spacing: 0.06em;
   }
 
+  .studio-view-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.22rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--color-band-deep);
+    border: 1px solid var(--color-border-dark-strong);
+  }
+
+  .studio-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 30px;
+    padding: 0.22rem 0.68rem;
+    border-radius: 4px;
+    border: 0;
+    background-color: transparent;
+    color: var(--color-ink-on-dark-muted);
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      color 140ms ease,
+      transform 140ms var(--ease-out);
+  }
+
+  .studio-view-btn:active {
+    transform: scale(0.96);
+  }
+
+  .studio-view-btn[aria-pressed='true'] {
+    background-color: var(--color-band-elevated);
+    color: var(--gold-flood);
+    box-shadow: inset 0 0 0 1px rgba(251, 176, 59, 0.35);
+  }
+
+  .studio-view-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 0.32rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-size: 0.68rem;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .studio-view-badge[hidden] {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .studio-view-btn:hover {
+      color: var(--color-ink-on-dark);
+    }
+  }
+
   .studio-util-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1281,6 +1389,15 @@ const bootstrapPayload = authenticated
     grid-template-columns: 310px minmax(0, 1fr);
     gap: 1.35rem;
     align-items: start;
+    padding-top: 1.35rem;
+  }
+
+  .studio-layout[hidden],
+  .studio-feedback-pane[hidden] {
+    display: none;
+  }
+
+  .studio-feedback-pane {
     padding-top: 1.35rem;
   }
 
@@ -2941,6 +3058,22 @@ const bootstrapPayload = authenticated
     }
   }
 
+  @media (max-width: 640px) {
+    .studio-badge {
+      display: none;
+    }
+
+    .studio-title-group {
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+    }
+
+    .studio-view-btn {
+      min-height: 34px;
+      padding: 0.24rem 0.62rem;
+    }
+  }
+
   @media (max-width: 680px) {
     .roster-controls {
       padding: 0.72rem;
@@ -3059,6 +3192,7 @@ const bootstrapPayload = authenticated
   @media (prefers-reduced-motion: reduce) {
     .ed-btn,
     .util-btn,
+    .studio-view-btn,
     .ed-tab,
     .studio-toast,
     .toast-region,
@@ -3431,6 +3565,61 @@ const bootstrapPayload = authenticated
         toastEl.dataset.open = 'false';
       }, isError ? 4500 : 3000);
     };
+
+    // ==================== WORKSPACE SWITCHER (HERO <-> FEEDBACK) ====================
+    let activeStudioView: 'heroes' | 'feedback' = 'heroes';
+    const studioViewBtns = qa<HTMLButtonElement>('[data-studio-view]');
+    const heroesPane = q<HTMLElement>('[data-studio-pane="heroes"]');
+    const feedbackPane = q<HTMLElement>('[data-studio-pane="feedback"]');
+    const fbUnreadBadge = q<HTMLElement>('[data-fb-unread-badge]');
+
+    const setStudioView = (view: 'heroes' | 'feedback', updateUrl = true) => {
+      activeStudioView = view;
+      studioViewBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.studioView === view ? 'true' : 'false');
+      });
+      if (heroesPane) heroesPane.hidden = view !== 'heroes';
+      if (feedbackPane) feedbackPane.hidden = view !== 'feedback';
+
+      if (updateUrl) {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.delete('tab');
+        nextUrl.hash = view === 'feedback' ? '#feedback' : '';
+        window.history.replaceState(null, '', nextUrl.toString());
+      }
+
+      if (view === 'feedback') {
+        window.dispatchEvent(new CustomEvent('wsp:admin-feedback-shown'));
+      }
+    };
+
+    studioViewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetView = btn.dataset.studioView === 'feedback' ? 'feedback' : 'heroes';
+        setStudioView(targetView, true);
+      });
+    });
+
+    window.addEventListener('hashchange', () => {
+      const targetView = window.location.hash === '#feedback' ? 'feedback' : 'heroes';
+      setStudioView(targetView, false);
+    });
+
+    window.addEventListener('wsp:feedback-unread-changed', (e) => {
+      const custom = e as CustomEvent<{ unread?: number }>;
+      const count = typeof custom.detail?.unread === 'number' ? custom.detail.unread : 0;
+      if (fbUnreadBadge) {
+        fbUnreadBadge.textContent = String(count);
+        fbUnreadBadge.hidden = count <= 0;
+      }
+    });
+
+    window.addEventListener('wsp:admin-toast', (e) => {
+      const custom = e as CustomEvent<{ message?: string; isError?: boolean }>;
+      if (custom.detail?.message) {
+        showToast(custom.detail.message, Boolean(custom.detail.isError));
+      }
+    });
 
     const isDirty = (): boolean => serializeState(draft) !== savedSnapshot;
 
@@ -4889,7 +5078,7 @@ const bootstrapPayload = authenticated
 
     // Global Keyboard Shortcuts (desktop only): Ctrl/Cmd+S to save, / to search hero
     window.addEventListener('keydown', (e) => {
-      if (mobileTouchMq.matches) return;
+      if (mobileTouchMq.matches || activeStudioView !== 'heroes') return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         saveCurrentHero();
@@ -4913,5 +5102,8 @@ const bootstrapPayload = authenticated
 
     // Initial render
     void switchHero(activeSlug, true);
+    if (window.location.hash === '#feedback' || urlParams.get('tab') === 'feedback') {
+      setStudioView('feedback', false);
+    }
   }
 </script>

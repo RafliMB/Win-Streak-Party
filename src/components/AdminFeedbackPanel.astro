@@ -1,0 +1,1147 @@
+---
+import {
+  FEEDBACK_CATEGORIES,
+  FEEDBACK_STATUSES,
+  type FeedbackEntry,
+} from '../lib/feedback-store';
+
+interface Props {
+  initialItems: FeedbackEntry[];
+}
+
+const { initialItems } = Astro.props;
+---
+
+<section class="fb-admin-shell" data-fb-admin-root aria-label="Inbox Feedback Masuk">
+  <!-- Summary KPI Strip -->
+  <div class="fb-kpi-grid" aria-label="Ringkasan Feedback">
+    <article class="fb-kpi-card">
+      <span class="fb-kpi-label">Total Masuk</span>
+      <strong class="fb-kpi-value" data-fb-stat-total>0</strong>
+      <span class="fb-kpi-sub">Semua masukan tersimpan</span>
+    </article>
+
+    <article class="fb-kpi-card is-unread" data-fb-kpi-unread>
+      <span class="fb-kpi-label">Belum Dibaca</span>
+      <strong class="fb-kpi-value" data-fb-stat-baru>0</strong>
+      <span class="fb-kpi-sub">Menunggu ditinjau admin</span>
+    </article>
+
+    <article class="fb-kpi-card is-done">
+      <span class="fb-kpi-label">Selesai</span>
+      <strong class="fb-kpi-value" data-fb-stat-selesai>0</strong>
+      <span class="fb-kpi-sub">Sudah ditindaklanjuti</span>
+    </article>
+
+    <article class="fb-kpi-card is-rating">
+      <span class="fb-kpi-label">Rating Rata-rata</span>
+      <strong class="fb-kpi-value" data-fb-stat-rating>—</strong>
+      <span class="fb-kpi-sub" data-fb-stat-rating-sub>Belum ada rating</span>
+    </article>
+  </div>
+
+  <!-- Toolbar Filter & Search -->
+  <div class="fb-toolbar-card">
+    <div class="fb-toolbar-top">
+      <div class="fb-search-wrap">
+        <svg
+          class="fb-search-ico"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          type="search"
+          class="fb-search-input"
+          placeholder="Cari pesan, pengirim, atau halaman…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Cari feedback masuk"
+          data-fb-admin-search
+        />
+      </div>
+
+      <button type="button" class="fb-refresh-btn" data-fb-admin-refresh>
+        <svg
+          class="fb-refresh-ico"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+          <path d="M16 16h5v5" />
+        </svg>
+        <span data-fb-refresh-label>Muat Ulang</span>
+      </button>
+    </div>
+
+    <div class="fb-filter-groups">
+      <div class="fb-filter-row" role="group" aria-label="Filter status feedback">
+        <button type="button" class="fb-filter-pill" data-fb-status-filter="all" aria-pressed="true">
+          Semua Status
+        </button>
+        {FEEDBACK_STATUSES.map((st) => (
+          <button type="button" class="fb-filter-pill" data-fb-status-filter={st.id} aria-pressed="false">
+            {st.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="fb-filter-row" role="group" aria-label="Filter kategori feedback">
+        <button type="button" class="fb-filter-pill" data-fb-cat-filter="all" aria-pressed="true">
+          Semua Kategori
+        </button>
+        {FEEDBACK_CATEGORIES.map((cat) => (
+          <button type="button" class="fb-filter-pill" data-fb-cat-filter={cat.id} aria-pressed="false">
+            {cat.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback List -->
+  <div class="fb-cards-list" data-fb-admin-list aria-live="polite"></div>
+
+  <script
+    id="admin-feedback-bootstrap"
+    type="application/json"
+    set:html={JSON.stringify(initialItems)}
+  />
+</section>
+
+<style>
+  .fb-admin-shell {
+    display: grid;
+    gap: 1.15rem;
+    padding-bottom: 2rem;
+  }
+
+  .fb-admin-shell :is(button, a, input) {
+    touch-action: manipulation;
+  }
+
+  .fb-admin-shell :is(button, a, input):focus-visible {
+    outline: 2.5px solid var(--gold-flood);
+    outline-offset: 2px;
+  }
+
+  /* ==================== KPI SUMMARY STRIP ==================== */
+  .fb-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .fb-kpi-card {
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    padding: 0.95rem 1.05rem;
+    display: grid;
+    gap: 0.2rem;
+    align-content: start;
+  }
+
+  .fb-kpi-card.is-unread[data-has-unread='true'] {
+    border-color: var(--gold-flood);
+    background-color: rgba(251, 176, 59, 0.08);
+  }
+
+  .fb-kpi-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+
+  .fb-kpi-value {
+    font-family: var(--font-display);
+    font-size: 2.15rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--color-heading);
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.1rem;
+  }
+
+  .fb-kpi-card.is-unread[data-has-unread='true'] .fb-kpi-value {
+    color: var(--gold-hover);
+  }
+
+  :global(:root[data-theme='dark']) .fb-kpi-card.is-unread[data-has-unread='true'] .fb-kpi-value {
+    color: var(--gold-flood);
+  }
+
+  .fb-kpi-card.is-done .fb-kpi-value {
+    color: var(--color-success);
+  }
+
+  .fb-kpi-sub {
+    font-size: 0.75rem;
+    color: var(--color-ink-subtle);
+  }
+
+  /* ==================== TOOLBAR FILTER ==================== */
+  .fb-toolbar-card {
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    padding: 0.95rem 1.05rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .fb-toolbar-top {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .fb-search-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .fb-search-ico {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-ink-subtle);
+    pointer-events: none;
+  }
+
+  .fb-search-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0.45rem 0.8rem 0.45rem 2.25rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .fb-search-input:focus {
+    border-color: var(--gold-flood);
+    background-color: var(--color-surface);
+  }
+
+  .fb-refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      transform 140ms var(--ease-out);
+  }
+
+  .fb-refresh-btn:active {
+    transform: scale(0.96);
+  }
+
+  .fb-refresh-btn.is-loading .fb-refresh-ico {
+    animation: fbSpin 750ms linear infinite;
+  }
+
+  @keyframes fbSpin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fb-refresh-btn:hover {
+      background-color: var(--color-surface-muted);
+      border-color: var(--color-heading);
+    }
+  }
+
+  .fb-filter-groups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .fb-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .fb-filter-pill {
+    min-height: 34px;
+    padding: 0.25rem 0.72rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink-muted);
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 130ms ease,
+      border-color 130ms ease,
+      color 130ms ease,
+      transform 130ms var(--ease-out);
+  }
+
+  .fb-filter-pill:active {
+    transform: scale(0.96);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fb-filter-pill:hover {
+      border-color: var(--color-heading);
+      color: var(--color-heading);
+    }
+  }
+
+  .fb-filter-pill[aria-pressed='true'] {
+    background-color: var(--color-btn-primary-bg);
+    border-color: var(--color-btn-primary-bg);
+    color: var(--color-btn-primary-text);
+  }
+
+  /* ==================== FEEDBACK CARDS LIST (GLOBAL FOR DYNAMIC NODES) ==================== */
+  .fb-cards-list {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .fb-admin-shell :global(.fb-item-card) {
+    background-color: var(--color-surface);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.15rem;
+    display: grid;
+    gap: 0.75rem;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .fb-admin-shell :global(.fb-item-card.is-status-baru) {
+    border-color: var(--color-rule);
+    border-left: 4px solid var(--gold-flood);
+  }
+
+  .fb-admin-shell :global(.fb-item-card.is-status-selesai) {
+    opacity: 0.88;
+  }
+
+  .fb-admin-shell :global(.fb-card-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.75rem;
+  }
+
+  .fb-admin-shell :global(.fb-card-badges) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .fb-admin-shell :global(.fb-cat-badge),
+  .fb-admin-shell :global(.fb-status-badge),
+  .fb-admin-shell :global(.fb-rating-badge) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.18rem 0.56rem;
+    border-radius: var(--radius-xs);
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  /* Kategori badges — Light & Dark safe */
+  .fb-admin-shell :global(.fb-cat-badge.cat-saran) {
+    background-color: rgba(251, 176, 59, 0.22);
+    color: #7c4d03;
+    border: 1px solid rgba(229, 155, 36, 0.45);
+  }
+
+  :global(:root[data-theme='dark']) .fb-admin-shell :global(.fb-cat-badge.cat-saran) {
+    background-color: rgba(251, 176, 59, 0.16);
+    color: #fcd37b;
+    border-color: rgba(251, 176, 59, 0.36);
+  }
+
+  .fb-admin-shell :global(.fb-cat-badge.cat-bug) {
+    background-color: var(--badge-attack-bg);
+    color: var(--badge-attack-ink);
+    border: 1px solid rgba(214, 63, 46, 0.3);
+  }
+
+  .fb-admin-shell :global(.fb-cat-badge.cat-koreksi-hero) {
+    background-color: var(--badge-magic-bg);
+    color: var(--badge-magic-ink);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+
+  .fb-admin-shell :global(.fb-cat-badge.cat-lainnya) {
+    background-color: var(--badge-defense-bg);
+    color: var(--badge-defense-ink);
+    border: 1px solid rgba(22, 163, 74, 0.28);
+  }
+
+  /* Status badges */
+  .fb-admin-shell :global(.fb-status-badge.st-baru) {
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  .fb-admin-shell :global(.fb-status-badge.st-dibaca) {
+    background-color: var(--color-surface-muted);
+    color: var(--color-heading);
+    border: 1px solid var(--color-border-strong);
+  }
+
+  .fb-admin-shell :global(.fb-status-badge.st-selesai) {
+    background-color: var(--color-success-bg);
+    color: var(--color-success);
+    border: 1px solid var(--color-success-border);
+  }
+
+  /* Rating badge */
+  .fb-admin-shell :global(.fb-rating-badge) {
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-border);
+    color: var(--color-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fb-admin-shell :global(.fb-rating-stars) {
+    color: var(--gold-hover);
+    letter-spacing: 0.04em;
+  }
+
+  :global(:root[data-theme='dark']) .fb-admin-shell :global(.fb-rating-stars) {
+    color: var(--gold-flood);
+  }
+
+  .fb-admin-shell :global(.fb-card-time) {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fb-admin-shell :global(.fb-card-msg) {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.58;
+    color: var(--color-ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-width: none;
+  }
+
+  .fb-admin-shell :global(.fb-card-foot) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .fb-admin-shell :global(.fb-card-meta) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.9rem;
+    font-size: 0.78rem;
+    color: var(--color-ink-muted);
+    min-width: 0;
+  }
+
+  .fb-admin-shell :global(.fb-sender) {
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  .fb-admin-shell :global(.fb-page-link),
+  .fb-admin-shell :global(.fb-page-text) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.16rem 0.5rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--color-heading);
+    text-decoration: none;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fb-admin-shell :global(.fb-page-link:hover) {
+      border-color: var(--gold-flood);
+      background-color: var(--color-surface-tint);
+    }
+  }
+
+  .fb-admin-shell :global(.fb-card-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .fb-admin-shell :global(.fb-act-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.3rem 0.72rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease,
+      transform 140ms var(--ease-out);
+  }
+
+  .fb-admin-shell :global(.fb-act-btn:active) {
+    transform: scale(0.96);
+  }
+
+  .fb-admin-shell :global(.fb-act-btn:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .fb-admin-shell :global(.fb-act-btn.is-done) {
+    background-color: var(--color-success-bg);
+    border-color: var(--color-success-border);
+    color: var(--color-success);
+  }
+
+  .fb-admin-shell :global(.fb-act-btn.is-danger) {
+    border-color: var(--color-error-border);
+    color: var(--color-error);
+    background-color: transparent;
+  }
+
+  .fb-admin-shell :global(.fb-act-btn.is-danger.is-confirming) {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fb-admin-shell :global(.fb-act-btn:not(:disabled):hover) {
+      border-color: var(--color-heading);
+      background-color: var(--color-surface-muted);
+    }
+
+    .fb-admin-shell :global(.fb-act-btn.is-done:not(:disabled):hover) {
+      filter: brightness(0.96);
+    }
+
+    .fb-admin-shell :global(.fb-act-btn.is-danger:not(:disabled):hover) {
+      background-color: var(--color-error-bg);
+      border-color: var(--color-error);
+    }
+
+    .fb-admin-shell :global(.fb-act-btn.is-danger.is-confirming:not(:disabled):hover) {
+      background-color: #b91c1c;
+      border-color: #b91c1c;
+      color: #ffffff;
+    }
+  }
+
+  /* Empty State */
+  .fb-admin-shell :global(.fb-empty-state) {
+    background-color: var(--color-surface);
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+    padding: 2.5rem 1.25rem;
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+  }
+
+  .fb-admin-shell :global(.fb-empty-title) {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--color-heading);
+  }
+
+  .fb-admin-shell :global(.fb-empty-sub) {
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+    max-width: 44ch;
+  }
+
+  @media (max-width: 900px) {
+    .fb-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .fb-toolbar-top {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .fb-search-input {
+      font-size: 16px;
+    }
+
+    .fb-refresh-btn {
+      min-height: 42px;
+    }
+
+    .fb-filter-pill {
+      min-height: 38px;
+    }
+
+    .fb-admin-shell :global(.fb-item-card) {
+      padding: 0.88rem 0.92rem;
+    }
+
+    .fb-admin-shell :global(.fb-card-foot) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .fb-admin-shell :global(.fb-card-actions) {
+      justify-content: flex-start;
+    }
+
+    .fb-admin-shell :global(.fb-act-btn) {
+      flex: 1 1 auto;
+      min-height: 40px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fb-refresh-btn.is-loading .fb-refresh-ico {
+      animation: none;
+    }
+
+    .fb-refresh-btn,
+    .fb-filter-pill,
+    .fb-admin-shell :global(.fb-item-card),
+    .fb-admin-shell :global(.fb-act-btn) {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  import type { FeedbackCategory, FeedbackEntry, FeedbackStatus } from '../lib/feedback-store';
+
+  const CATEGORY_LABEL: Record<FeedbackCategory, string> = {
+    saran: 'Saran Fitur',
+    bug: 'Lapor Bug',
+    'koreksi-hero': 'Koreksi Hero',
+    lainnya: 'Lainnya',
+  };
+
+  const STATUS_LABEL: Record<FeedbackStatus, string> = {
+    baru: 'Baru',
+    dibaca: 'Dibaca',
+    selesai: 'Selesai',
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-fb-admin-root]');
+  const bootstrapEl = document.getElementById('admin-feedback-bootstrap');
+
+  if (root && bootstrapEl) {
+    let items: FeedbackEntry[] = [];
+    try {
+      const parsed = JSON.parse(bootstrapEl.textContent || '[]');
+      if (Array.isArray(parsed)) items = parsed as FeedbackEntry[];
+    } catch {
+      items = [];
+    }
+
+    const totalEl = root.querySelector<HTMLElement>('[data-fb-stat-total]');
+    const baruEl = root.querySelector<HTMLElement>('[data-fb-stat-baru]');
+    const unreadCardEl = root.querySelector<HTMLElement>('[data-fb-kpi-unread]');
+    const selesaiEl = root.querySelector<HTMLElement>('[data-fb-stat-selesai]');
+    const ratingEl = root.querySelector<HTMLElement>('[data-fb-stat-rating]');
+    const ratingSubEl = root.querySelector<HTMLElement>('[data-fb-stat-rating-sub]');
+
+    const searchInput = root.querySelector<HTMLInputElement>('[data-fb-admin-search]');
+    const refreshBtn = root.querySelector<HTMLButtonElement>('[data-fb-admin-refresh]');
+    const refreshLabel = root.querySelector<HTMLElement>('[data-fb-refresh-label]');
+    const statusFilterBtns = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-fb-status-filter]')
+    );
+    const catFilterBtns = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-fb-cat-filter]')
+    );
+    const listEl = root.querySelector<HTMLElement>('[data-fb-admin-list]');
+
+    let filterStatus: 'all' | FeedbackStatus = 'all';
+    let filterCat: 'all' | FeedbackCategory = 'all';
+    let searchQuery = '';
+    let isRefreshing = false;
+
+    const confirmTimers = new Map<string, number>();
+    const confirmingDeleteIds = new Set<string>();
+
+    const dateFormatter = new Intl.DateTimeFormat('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    const formatTimestamp = (iso: string): string => {
+      const ts = Date.parse(iso);
+      if (Number.isNaN(ts)) return iso;
+      return dateFormatter.format(new Date(ts));
+    };
+
+    const emitToast = (message: string, isError = false) => {
+      window.dispatchEvent(
+        new CustomEvent('wsp:admin-toast', { detail: { message, isError } })
+      );
+    };
+
+    const emitUnreadCount = (unread: number) => {
+      window.dispatchEvent(
+        new CustomEvent('wsp:feedback-unread-changed', { detail: { unread } })
+      );
+    };
+
+    const updateKpis = () => {
+      let baru = 0;
+      let selesai = 0;
+      let ratingSum = 0;
+      let ratingCount = 0;
+
+      for (const item of items) {
+        if (item.status === 'baru') baru++;
+        else if (item.status === 'selesai') selesai++;
+        if (typeof item.rating === 'number' && item.rating >= 1 && item.rating <= 5) {
+          ratingSum += item.rating;
+          ratingCount++;
+        }
+      }
+
+      if (totalEl) totalEl.textContent = String(items.length);
+      if (baruEl) baruEl.textContent = String(baru);
+      if (unreadCardEl) unreadCardEl.dataset.hasUnread = baru > 0 ? 'true' : 'false';
+      if (selesaiEl) selesaiEl.textContent = String(selesai);
+
+      if (ratingEl && ratingSubEl) {
+        if (ratingCount > 0) {
+          const avg = (ratingSum / ratingCount).toFixed(1);
+          ratingEl.textContent = `★ ${avg} / 5`;
+          ratingSubEl.textContent = `Dari ${ratingCount} rating`;
+        } else {
+          ratingEl.textContent = '—';
+          ratingSubEl.textContent = 'Belum ada rating';
+        }
+      }
+
+      emitUnreadCount(baru);
+    };
+
+    const updateStatus = async (id: string, nextStatus: FeedbackStatus, triggerBtn: HTMLButtonElement) => {
+      const prevText = triggerBtn.textContent || '';
+      triggerBtn.disabled = true;
+      triggerBtn.textContent = 'Menyimpan…';
+
+      try {
+        const res = await fetch('/api/admin/feedback', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, status: nextStatus }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          entry?: FeedbackEntry;
+          error?: string;
+        };
+
+        if (!res.ok || !data.ok || !data.entry) {
+          emitToast(data.error || 'Gagal memperbarui status feedback.', true);
+          triggerBtn.disabled = false;
+          triggerBtn.textContent = prevText;
+          return;
+        }
+
+        const idx = items.findIndex((it) => it.id === id);
+        if (idx !== -1) items[idx] = data.entry;
+
+        renderAll();
+        emitToast(`Status feedback diubah menjadi "${STATUS_LABEL[nextStatus]}".`);
+      } catch {
+        emitToast('Gagal terhubung ke server untuk memperbarui status.', true);
+        triggerBtn.disabled = false;
+        triggerBtn.textContent = prevText;
+      }
+    };
+
+    const clearDeleteConfirm = (id: string) => {
+      confirmingDeleteIds.delete(id);
+      const t = confirmTimers.get(id);
+      if (t !== undefined) {
+        window.clearTimeout(t);
+        confirmTimers.delete(id);
+      }
+    };
+
+    const handleDeleteClick = async (id: string, btn: HTMLButtonElement) => {
+      if (!confirmingDeleteIds.has(id)) {
+        confirmingDeleteIds.add(id);
+        btn.classList.add('is-confirming');
+        btn.textContent = 'Yakin Hapus?';
+        const timer = window.setTimeout(() => {
+          confirmingDeleteIds.delete(id);
+          confirmTimers.delete(id);
+          if (document.contains(btn)) {
+            btn.classList.remove('is-confirming');
+            btn.textContent = 'Hapus';
+          }
+        }, 4000);
+        confirmTimers.set(id, timer);
+        return;
+      }
+
+      clearDeleteConfirm(id);
+      btn.disabled = true;
+      btn.textContent = 'Menghapus…';
+
+      try {
+        const res = await fetch('/api/admin/feedback', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          error?: string;
+        };
+
+        if (!res.ok || !data.ok) {
+          emitToast(data.error || 'Gagal menghapus feedback.', true);
+          btn.disabled = false;
+          btn.classList.remove('is-confirming');
+          btn.textContent = 'Hapus';
+          return;
+        }
+
+        items = items.filter((it) => it.id !== id);
+        renderAll();
+        emitToast('Feedback dihapus.');
+      } catch {
+        emitToast('Gagal terhubung ke server untuk menghapus feedback.', true);
+        btn.disabled = false;
+        btn.classList.remove('is-confirming');
+        btn.textContent = 'Hapus';
+      }
+    };
+
+    const buildStatusButtons = (entry: FeedbackEntry, actionsWrap: HTMLElement) => {
+      if (entry.status === 'baru') {
+        const readBtn = document.createElement('button');
+        readBtn.type = 'button';
+        readBtn.className = 'fb-act-btn';
+        readBtn.dataset.fbMarkStatus = 'dibaca';
+        readBtn.textContent = 'Tandai Dibaca';
+        readBtn.addEventListener('click', () => void updateStatus(entry.id, 'dibaca', readBtn));
+
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = 'fb-act-btn is-done';
+        doneBtn.dataset.fbMarkStatus = 'selesai';
+        doneBtn.textContent = 'Selesai';
+        doneBtn.addEventListener('click', () => void updateStatus(entry.id, 'selesai', doneBtn));
+
+        actionsWrap.append(readBtn, doneBtn);
+      } else if (entry.status === 'dibaca') {
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = 'fb-act-btn is-done';
+        doneBtn.dataset.fbMarkStatus = 'selesai';
+        doneBtn.textContent = 'Selesai';
+        doneBtn.addEventListener('click', () => void updateStatus(entry.id, 'selesai', doneBtn));
+
+        const unreadBtn = document.createElement('button');
+        unreadBtn.type = 'button';
+        unreadBtn.className = 'fb-act-btn';
+        unreadBtn.dataset.fbMarkStatus = 'baru';
+        unreadBtn.textContent = 'Tandai Baru';
+        unreadBtn.addEventListener('click', () => void updateStatus(entry.id, 'baru', unreadBtn));
+
+        actionsWrap.append(doneBtn, unreadBtn);
+      } else {
+        const reopenBtn = document.createElement('button');
+        reopenBtn.type = 'button';
+        reopenBtn.className = 'fb-act-btn';
+        reopenBtn.dataset.fbMarkStatus = 'dibaca';
+        reopenBtn.textContent = 'Buka Lagi';
+        reopenBtn.addEventListener('click', () => void updateStatus(entry.id, 'dibaca', reopenBtn));
+
+        actionsWrap.append(reopenBtn);
+      }
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'fb-act-btn is-danger';
+      delBtn.dataset.fbDeleteId = entry.id;
+      delBtn.textContent = confirmingDeleteIds.has(entry.id) ? 'Yakin Hapus?' : 'Hapus';
+      if (confirmingDeleteIds.has(entry.id)) delBtn.classList.add('is-confirming');
+      delBtn.addEventListener('click', () => void handleDeleteClick(entry.id, delBtn));
+      actionsWrap.append(delBtn);
+    };
+
+    const renderList = () => {
+      if (!listEl) return;
+      const qTerm = searchQuery.trim().toLowerCase();
+
+      const filtered = items.filter((entry) => {
+        if (filterStatus !== 'all' && entry.status !== filterStatus) return false;
+        if (filterCat !== 'all' && entry.category !== filterCat) return false;
+        if (qTerm) {
+          const hay = `${entry.message} ${entry.name || 'anonim'} ${entry.pageUrl} ${CATEGORY_LABEL[entry.category]}`.toLowerCase();
+          if (!hay.includes(qTerm)) return false;
+        }
+        return true;
+      });
+
+      listEl.replaceChildren();
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'fb-empty-state';
+        const title = document.createElement('h3');
+        title.className = 'fb-empty-title';
+        title.textContent = items.length === 0 ? 'BELUM ADA FEEDBACK MASUK' : 'TIDAK ADA HASIL COCOK';
+        const sub = document.createElement('p');
+        sub.className = 'fb-empty-sub';
+        sub.textContent =
+          items.length === 0
+            ? 'Masukan dari member melalui tombol Feedback di website akan langsung muncul di sini.'
+            : 'Ubah filter status, kategori, atau kata kunci pencarian untuk melihat masukan lain.';
+        empty.append(title, sub);
+        listEl.append(empty);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const entry of filtered) {
+        const card = document.createElement('article');
+        card.className = `fb-item-card is-status-${entry.status}`;
+        card.dataset.fbId = entry.id;
+
+        const head = document.createElement('div');
+        head.className = 'fb-card-head';
+
+        const badges = document.createElement('div');
+        badges.className = 'fb-card-badges';
+
+        const catBadge = document.createElement('span');
+        catBadge.className = `fb-cat-badge cat-${entry.category}`;
+        catBadge.textContent = CATEGORY_LABEL[entry.category] || entry.category;
+        badges.append(catBadge);
+
+        const stBadge = document.createElement('span');
+        stBadge.className = `fb-status-badge st-${entry.status}`;
+        stBadge.textContent = STATUS_LABEL[entry.status] || entry.status;
+        badges.append(stBadge);
+
+        if (typeof entry.rating === 'number' && entry.rating >= 1 && entry.rating <= 5) {
+          const ratingBadge = document.createElement('span');
+          ratingBadge.className = 'fb-rating-badge';
+          const starsSpan = document.createElement('span');
+          starsSpan.className = 'fb-rating-stars';
+          starsSpan.setAttribute('aria-hidden', 'true');
+          starsSpan.textContent = '★'.repeat(entry.rating) + '☆'.repeat(5 - entry.rating);
+          const numSpan = document.createElement('span');
+          numSpan.textContent = `${entry.rating}/5`;
+          ratingBadge.append(starsSpan, numSpan);
+          badges.append(ratingBadge);
+        }
+
+        const timeEl = document.createElement('time');
+        timeEl.className = 'fb-card-time';
+        timeEl.dateTime = entry.createdAt;
+        timeEl.textContent = formatTimestamp(entry.createdAt);
+
+        head.append(badges, timeEl);
+
+        const msgEl = document.createElement('p');
+        msgEl.className = 'fb-card-msg';
+        msgEl.textContent = entry.message;
+
+        const foot = document.createElement('div');
+        foot.className = 'fb-card-foot';
+
+        const meta = document.createElement('div');
+        meta.className = 'fb-card-meta';
+
+        const sender = document.createElement('span');
+        sender.className = 'fb-sender';
+        sender.textContent = entry.name ? entry.name : 'Anonim';
+        meta.append(sender);
+
+        const safeUrl = entry.pageUrl || '/';
+        if (safeUrl.startsWith('/') && !safeUrl.startsWith('//')) {
+          const link = document.createElement('a');
+          link.className = 'fb-page-link';
+          link.href = safeUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = `↗ ${safeUrl}`;
+          meta.append(link);
+        } else {
+          const spanUrl = document.createElement('span');
+          spanUrl.className = 'fb-page-text';
+          spanUrl.textContent = safeUrl;
+          meta.append(spanUrl);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'fb-card-actions';
+        buildStatusButtons(entry, actions);
+
+        foot.append(meta, actions);
+        card.append(head, msgEl, foot);
+        frag.append(card);
+      }
+
+      listEl.append(frag);
+    };
+
+    const renderAll = () => {
+      updateKpis();
+      renderList();
+    };
+
+    const refreshFromServer = async (quiet = false) => {
+      if (isRefreshing) return;
+      isRefreshing = true;
+      refreshBtn?.classList.add('is-loading');
+      if (refreshBtn) refreshBtn.disabled = true;
+      if (refreshLabel && !quiet) refreshLabel.textContent = 'Memuat…';
+
+      try {
+        const res = await fetch('/api/admin/feedback', { cache: 'no-store' });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          items?: FeedbackEntry[];
+          error?: string;
+        };
+        if (!res.ok || !data.ok || !Array.isArray(data.items)) {
+          if (!quiet) emitToast(data.error || 'Gagal memuat ulang daftar feedback.', true);
+          return;
+        }
+        items = data.items;
+        renderAll();
+        if (!quiet) emitToast(`Daftar feedback diperbarui (${items.length} masukan).`);
+      } catch {
+        if (!quiet) emitToast('Koneksi bermasalah saat memuat feedback.', true);
+      } finally {
+        isRefreshing = false;
+        refreshBtn?.classList.remove('is-loading');
+        if (refreshBtn) refreshBtn.disabled = false;
+        if (refreshLabel) refreshLabel.textContent = 'Muat Ulang';
+      }
+    };
+
+    searchInput?.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      renderList();
+    });
+
+    statusFilterBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        filterStatus = (btn.dataset.fbStatusFilter as 'all' | FeedbackStatus) || 'all';
+        statusFilterBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.fbStatusFilter === filterStatus ? 'true' : 'false')
+        );
+        renderList();
+      })
+    );
+
+    catFilterBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        filterCat = (btn.dataset.fbCatFilter as 'all' | FeedbackCategory) || 'all';
+        catFilterBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.fbCatFilter === filterCat ? 'true' : 'false')
+        );
+        renderList();
+      })
+    );
+
+    refreshBtn?.addEventListener('click', () => {
+      void refreshFromServer(false);
+    });
+
+    window.addEventListener('wsp:admin-feedback-shown', () => {
+      renderAll();
+      void refreshFromServer(true);
+    });
+
+    renderAll();
+  }
+</script>

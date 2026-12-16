@@ -1,6 +1,7 @@
 ---
 import '../styles/tokens.css';
 import '../styles/global.css';
+import FeedbackWidget from '../components/FeedbackWidget.astro';
 
 interface Props {
   title?: string;
@@ -10,6 +11,7 @@ interface Props {
   ogType?: 'website' | 'article';
   publishedTime?: string;
   noindex?: boolean;
+  hideFeedbackWidget?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -21,6 +23,7 @@ const {
   ogType = 'website',
   publishedTime,
   noindex = false,
+  hideFeedbackWidget = false,
   jsonLd,
 } = Astro.props;
 
@@ -90,6 +93,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
   <body>
     <a class="skip-link" href="#konten-utama">Loncat ke konten utama</a>
     <slot />
+    {!hideFeedbackWidget && <FeedbackWidget />}
     <script>
       import { inject } from '@vercel/analytics';
       inject();
