@@ -114,7 +114,44 @@ export const itemIconMap: Record<string, string> = {
     "Wishing Lantern": "/images/items/wishing-lantern.webp",
   "Chastise Pauldron": "/images/items/chastise-pauldron.webp",
   "Warrior Boots": "/images/items/warrior-boots.webp",
+  "Rapid Boots": "/images/items/rapid-boots.webp",
   "Blood Wings": "/images/items/blood-wings.webp"
+};
+
+export const blessingIconMap: Record<string, string> = {
+  "Ice Retribution": "/images/blessings/ice-retribution.webp",
+  "Flame Retribution": "/images/blessings/flame-retribution.webp",
+  "Bloody Retribution": "/images/blessings/bloody-retribution.webp",
+  "Conceal": "/images/blessings/conceal.webp",
+  "Encourage": "/images/blessings/encourage.webp",
+  "Favor": "/images/blessings/favor.webp",
+  "Dire Hit": "/images/blessings/dire-hit.webp",
+};
+
+const BOOT_BASE_SLUGS: Record<string, string> = {
+  "tough boots": "tough-boots",
+  "warrior boots": "warrior-boots",
+  "magic shoes": "magic-shoes",
+  "swift boots": "swift-boots",
+  "arcane boots": "arcane-boots",
+  "demon shoes": "demon-shoes",
+  "rapid boots": "rapid-boots",
+};
+
+const BOOT_BLESSING_SLUGS: Record<string, string> = {
+  "ice retribution": "ice-retribution",
+  "ice": "ice-retribution",
+  "ice hunter's": "ice-retribution",
+  "flame retribution": "flame-retribution",
+  "flame": "flame-retribution",
+  "flame hunter's": "flame-retribution",
+  "bloody retribution": "bloody-retribution",
+  "bloody": "bloody-retribution",
+  "behemoth hunter's": "bloody-retribution",
+  "conceal": "conceal",
+  "encourage": "encourage",
+  "favor": "favor",
+  "dire hit": "dire-hit",
 };
 
 export const spellIconMap: Record<string, string> = {
@@ -134,8 +171,30 @@ export const spellIconMap: Record<string, string> = {
 export const getItemIcon = (itemName: string): string => {
   if (itemIconMap[itemName]) return itemIconMap[itemName];
   if (spellIconMap[itemName]) return spellIconMap[itemName];
-  const base = itemName
-    .replace(/\u2019/g, "'")
+
+  const normalized = itemName.replace(/\u2019/g, "'").trim();
+
+  // Pattern 1: "<Boots> (<Blessing>)" e.g. "Tough Boots (Ice Retribution)" or "Magic Shoes (Encourage)"
+  const parenMatch = normalized.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+  if (parenMatch) {
+    const bootSlug = BOOT_BASE_SLUGS[parenMatch[1].trim().toLowerCase()];
+    const blessSlug = BOOT_BLESSING_SLUGS[parenMatch[2].trim().toLowerCase()];
+    if (bootSlug && blessSlug) {
+      return `/images/items/${bootSlug}-${blessSlug}.webp`;
+    }
+  }
+
+  // Pattern 2: "<Hunter's> <Boots>" e.g. "Ice Hunter's Tough Boots"
+  const hunterMatch = normalized.match(/^(ice hunter's|flame hunter's|behemoth hunter's)\s+(.+)$/i);
+  if (hunterMatch) {
+    const blessSlug = BOOT_BLESSING_SLUGS[hunterMatch[1].trim().toLowerCase()];
+    const bootSlug = BOOT_BASE_SLUGS[hunterMatch[2].trim().toLowerCase()];
+    if (bootSlug && blessSlug) {
+      return `/images/items/${bootSlug}-${blessSlug}.webp`;
+    }
+  }
+
+  const base = normalized
     .replace(/\s*\([^)]*\)\s*$/, '')
     .trim();
   const slug = base

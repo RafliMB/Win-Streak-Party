@@ -441,6 +441,14 @@ const bootstrapPayload = authenticated
                   </div>
                 </div>
                 <div class="build-slots-grid" data-build-slots></div>
+                <div class="boot-blessing-box" data-boot-blessing-box hidden>
+                  <div class="boot-blessing-head">
+                    <span class="boot-blessing-title">BLESSING SEPATU (JUNGLE / ROAM)</span>
+                    <span class="boot-blessing-target" data-boot-blessing-target>Slot 1 · Tough Boots</span>
+                  </div>
+                  <div class="boot-blessing-groups" data-boot-blessing-pills role="radiogroup" aria-label="Pilih Blessing Sepatu Jungle atau Roam"></div>
+                  <p class="boot-blessing-desc" data-boot-blessing-desc></p>
+                </div>
                 <p class="build-dup-warn" data-build-dup-warn role="status" hidden></p>
               </div>
 
@@ -583,16 +591,22 @@ const bootstrapPayload = authenticated
               <input
                 type="search"
                 class="dialog-search"
-                placeholder="Cari nama item: War Axe, Athena, Sky Piercer…"
+                placeholder="Cari item: Ice Retri, Conceal, Encourage, War Axe, Sky Piercer…"
                 autocomplete="off"
                 data-item-search
               />
               <div class="dialog-pills" role="group" aria-label="Kategori item">
                 <button type="button" class="dialog-pill" data-item-cat="all" aria-pressed="true">Semua</button>
-                <button type="button" class="dialog-pill" data-item-cat="Sepatu & Roam" aria-pressed="false">Sepatu &amp; Roam</button>
+                <button type="button" class="dialog-pill" data-item-cat="Sepatu" aria-pressed="false">Sepatu</button>
+                <button type="button" class="dialog-pill" data-item-cat="Sepatu Jungle" aria-pressed="false">Sepatu Jungle</button>
+                <button type="button" class="dialog-pill" data-item-cat="Sepatu Roam" aria-pressed="false">Sepatu Roam</button>
                 <button type="button" class="dialog-pill" data-item-cat="Attack" aria-pressed="false">Attack</button>
                 <button type="button" class="dialog-pill" data-item-cat="Magic" aria-pressed="false">Magic</button>
                 <button type="button" class="dialog-pill" data-item-cat="Defense" aria-pressed="false">Defense</button>
+              </div>
+              <div class="modal-blessing-bar" data-modal-blessing-bar hidden>
+                <div class="modal-blessing-pills" data-modal-blessing-pills role="radiogroup" aria-label="Pilih jenis blessing sepatu"></div>
+                <p class="modal-blessing-desc" data-modal-blessing-desc></p>
               </div>
             </div>
             <div class="picker-grid is-items" data-item-grid></div>
@@ -1735,6 +1749,133 @@ const bootstrapPayload = authenticated
     display: none;
   }
 
+  /* Quick Boot Blessing Switcher (Jungle & Roam) */
+  .boot-blessing-box {
+    padding: 0.85rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .boot-blessing-box[hidden] {
+    display: none;
+  }
+
+  .boot-blessing-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .boot-blessing-title {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-subtle);
+  }
+
+  .boot-blessing-target {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--color-heading);
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    background-color: var(--color-surface-muted);
+  }
+
+  .boot-blessing-groups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.42rem;
+  }
+
+  .studio-shell :global(.blessing-group-sep) {
+    width: 1px;
+    height: 22px;
+    background-color: var(--color-border-strong);
+    margin-inline: 0.1rem;
+  }
+
+  .studio-shell :global(.blessing-pill) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 36px;
+    padding: 0.24rem 0.64rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 130ms var(--ease-out), border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  }
+
+  .studio-shell :global(.blessing-pill:active) {
+    transform: scale(0.96);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .studio-shell :global(.blessing-pill:hover) {
+      border-color: var(--gold-flood);
+    }
+  }
+
+  .studio-shell :global(.blessing-pill[aria-checked='true']) {
+    background-color: var(--gold-stub);
+    border-color: var(--pine-deep);
+    color: var(--pine-deep);
+    box-shadow: inset 0 0 0 1px var(--pine-deep);
+  }
+
+  .studio-shell :global(.blessing-pill[aria-checked='true']::after) {
+    content: '✓';
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: var(--pine-deep);
+  }
+
+  .studio-shell :global(.blessing-pill-ico) {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #101b16;
+    flex-shrink: 0;
+  }
+
+  .boot-blessing-desc,
+  .modal-blessing-desc {
+    font-size: 0.74rem;
+    color: var(--color-ink-subtle);
+    line-height: 1.4;
+  }
+
+  .modal-blessing-bar {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+  }
+
+  .modal-blessing-bar[hidden] {
+    display: none;
+  }
+
+  .modal-blessing-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
   .studio-shell :global(.build-slot-trigger) {
     display: flex;
     flex-direction: column;
@@ -2705,6 +2846,14 @@ const bootstrapPayload = authenticated
       padding-inline: 0.68rem;
     }
 
+    .studio-shell :global(.blessing-group-sep) {
+      display: none;
+    }
+
+    .studio-shell :global(.blessing-pill) {
+      min-height: 38px;
+    }
+
     .studio-shell :global(.slot-move-btn) {
       min-width: 38px;
       min-height: 36px;
@@ -2760,6 +2909,7 @@ const bootstrapPayload = authenticated
     .studio-shell :global(.hero-chip-rm),
     .studio-shell :global(.citem-opt),
     .studio-shell :global(.tip-act-btn),
+    .studio-shell :global(.blessing-pill),
     .studio-shell :global(.pick-card) {
       transition: none !important;
       animation: none !important;
@@ -2784,10 +2934,14 @@ const bootstrapPayload = authenticated
     getTalentIcon,
   } from '../data/mlbb-assets';
   import {
+    composeBootName,
+    mlbbBaseBoots,
+    mlbbBootBlessings,
     mlbbEmblemCatalog,
     mlbbItemCatalog,
     mlbbSpellCatalog,
     mlbbTalentGroups,
+    parseBootName,
   } from '../data/mlbb-catalog';
   import type { HeroOverrideRecord, HeroOverridesMap } from '../lib/hero-overrides';
 
@@ -3000,6 +3154,10 @@ const bootstrapPayload = authenticated
     const tabCountTips = q<HTMLElement>('[data-tab-count-tips]');
 
     const buildSlotsEl = q<HTMLElement>('[data-build-slots]');
+    const bootBlessingBoxEl = q<HTMLElement>('[data-boot-blessing-box]');
+    const bootBlessingTargetEl = q<HTMLElement>('[data-boot-blessing-target]');
+    const bootBlessingPillsEl = q<HTMLElement>('[data-boot-blessing-pills]');
+    const bootBlessingDescEl = q<HTMLElement>('[data-boot-blessing-desc]');
     const buildDupWarnEl = q<HTMLElement>('[data-build-dup-warn]');
     const emblemPickerEl = q<HTMLElement>('[data-emblem-picker]');
     const talentSlotsEl = q<HTMLElement>('[data-talent-slots]');
@@ -3020,6 +3178,9 @@ const bootstrapPayload = authenticated
     const itemDialogTitle = q<HTMLElement>('[data-item-dialog-title]');
     const itemSearchInput = q<HTMLInputElement>('[data-item-search]');
     const itemCatBtns = qa<HTMLButtonElement>('[data-item-cat]');
+    const modalBlessingBarEl = q<HTMLElement>('[data-modal-blessing-bar]');
+    const modalBlessingPillsEl = q<HTMLElement>('[data-modal-blessing-pills]');
+    const modalBlessingDescEl = q<HTMLElement>('[data-modal-blessing-desc]');
     const itemGridEl = q<HTMLElement>('[data-item-grid]');
 
     const talentDialog = q<HTMLDialogElement>('[data-talent-dialog]');
@@ -3283,6 +3444,73 @@ const bootstrapPayload = authenticated
         moveRow.append(leftBtn, rightBtn);
         card.append(trigger, moveRow);
         buildSlotsEl.append(card);
+      });
+
+      renderQuickBootBlessingBar();
+    };
+
+    const renderQuickBootBlessingBar = () => {
+      if (!bootBlessingBoxEl || !bootBlessingPillsEl) return;
+      const bootSlotIdx = draft.build.findIndex((it) => Boolean(parseBootName(it).baseBoot));
+      if (bootSlotIdx === -1) {
+        bootBlessingBoxEl.hidden = true;
+        return;
+      }
+
+      const { baseBoot, blessing } = parseBootName(draft.build[bootSlotIdx]);
+      if (!baseBoot) {
+        bootBlessingBoxEl.hidden = true;
+        return;
+      }
+
+      bootBlessingBoxEl.hidden = false;
+      if (bootBlessingTargetEl) {
+        bootBlessingTargetEl.textContent = `Slot ${bootSlotIdx + 1} · ${baseBoot.name}`;
+      }
+      if (bootBlessingDescEl) {
+        bootBlessingDescEl.textContent = blessing.desc;
+      }
+
+      bootBlessingPillsEl.replaceChildren();
+      let prevGroup = '';
+      mlbbBootBlessings.forEach((bl) => {
+        if (prevGroup && prevGroup !== bl.group) {
+          const sep = document.createElement('span');
+          sep.className = 'blessing-group-sep';
+          sep.setAttribute('aria-hidden', 'true');
+          bootBlessingPillsEl.append(sep);
+        }
+        prevGroup = bl.group;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'blessing-pill';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', bl.id === blessing.id ? 'true' : 'false');
+        btn.dataset.quickBlessing = bl.id;
+        btn.title = bl.desc;
+
+        if (bl.icon) {
+          const ico = document.createElement('img');
+          ico.className = 'blessing-pill-ico';
+          ico.src = bl.icon;
+          ico.alt = '';
+          ico.width = 22;
+          ico.height = 22;
+          ico.setAttribute('aria-hidden', 'true');
+          btn.append(ico);
+        }
+
+        const txt = document.createElement('span');
+        txt.textContent = bl.shortLabel;
+        btn.append(txt);
+
+        btn.addEventListener('click', () => {
+          draft.build[bootSlotIdx] = composeBootName(baseBoot.name, bl.id);
+          renderBuildSlots();
+          syncDirtyUi();
+        });
+        bootBlessingPillsEl.append(btn);
       });
     };
 
@@ -3658,17 +3886,114 @@ const bootstrapPayload = authenticated
     // ==================== VISUAL ITEM PICKER MODAL ====================
     let activeBuildSlotIdx = 0;
     let itemCatFilter = 'all';
+    let modalJungleBlessing = 'ice-retribution';
+    let modalRoamBlessing = 'conceal';
+
+    const renderModalBlessingBar = (qTerm: string) => {
+      if (!modalBlessingBarEl || !modalBlessingPillsEl) return;
+      if (qTerm || (itemCatFilter !== 'Sepatu Jungle' && itemCatFilter !== 'Sepatu Roam')) {
+        modalBlessingBarEl.hidden = true;
+        return;
+      }
+
+      const group = itemCatFilter === 'Sepatu Jungle' ? 'jungle' : 'roam';
+      const activeId = group === 'jungle' ? modalJungleBlessing : modalRoamBlessing;
+      const list = mlbbBootBlessings.filter((bl) => bl.group === group);
+      const activeDef = list.find((bl) => bl.id === activeId) ?? list[0];
+
+      modalBlessingBarEl.hidden = false;
+      if (modalBlessingDescEl && activeDef) {
+        modalBlessingDescEl.textContent = `${activeDef.name}: ${activeDef.desc}`;
+      }
+
+      modalBlessingPillsEl.replaceChildren();
+      list.forEach((bl) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'blessing-pill';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', bl.id === activeId ? 'true' : 'false');
+        btn.dataset.modalBlessing = bl.id;
+
+        if (bl.icon) {
+          const ico = document.createElement('img');
+          ico.className = 'blessing-pill-ico';
+          ico.src = bl.icon;
+          ico.alt = '';
+          ico.width = 22;
+          ico.height = 22;
+          ico.setAttribute('aria-hidden', 'true');
+          btn.append(ico);
+        }
+
+        const txt = document.createElement('span');
+        txt.textContent = bl.shortLabel;
+        btn.append(txt);
+
+        btn.addEventListener('click', () => {
+          if (group === 'jungle') modalJungleBlessing = bl.id;
+          else modalRoamBlessing = bl.id;
+          renderItemPickerGrid();
+        });
+        modalBlessingPillsEl.append(btn);
+      });
+    };
 
     const renderItemPickerGrid = () => {
       if (!itemGridEl) return;
       const qTerm = (itemSearchInput?.value || '').trim().toLowerCase();
       const currentItem = draft.build[activeBuildSlotIdx];
 
-      const filtered = mlbbItemCatalog.filter((it) => {
-        if (qTerm) return it.name.toLowerCase().includes(qTerm) || it.category.toLowerCase().includes(qTerm);
-        if (itemCatFilter !== 'all' && it.category !== itemCatFilter) return false;
-        return true;
-      });
+      renderModalBlessingBar(qTerm);
+
+      let filtered: Array<{ value: string; label: string; icon: string; sub: string }> = [];
+
+      if (qTerm) {
+        filtered = mlbbItemCatalog
+          .filter(
+            (it) =>
+              it.name.toLowerCase().includes(qTerm) ||
+              it.category.toLowerCase().includes(qTerm) ||
+              (it.subLabel && it.subLabel.toLowerCase().includes(qTerm))
+          )
+          .map((it) => ({
+            value: it.name,
+            label: it.name,
+            icon: it.icon,
+            sub: it.subLabel ?? it.category,
+          }));
+      } else if (itemCatFilter === 'Sepatu Jungle' || itemCatFilter === 'Sepatu Roam') {
+        const activeBlessId =
+          itemCatFilter === 'Sepatu Jungle' ? modalJungleBlessing : modalRoamBlessing;
+        const activeBless = mlbbBootBlessings.find((bl) => bl.id === activeBlessId);
+        filtered = mlbbBaseBoots.map((boot) => {
+          const fullName = composeBootName(boot.name, activeBlessId);
+          return {
+            value: fullName,
+            label: boot.name,
+            icon: getItemIcon(fullName),
+            sub: `${activeBless?.shortLabel ?? ''} · ${boot.stat}`,
+          };
+        });
+      } else if (itemCatFilter === 'all') {
+        filtered = mlbbItemCatalog
+          .filter((it) => it.category !== 'Sepatu Jungle' && it.category !== 'Sepatu Roam')
+          .map((it) => ({
+            value: it.name,
+            label: it.name,
+            icon: it.icon,
+            sub: it.subLabel ?? it.category,
+          }));
+      } else {
+        filtered = mlbbItemCatalog
+          .filter((it) => it.category === itemCatFilter)
+          .map((it) => ({
+            value: it.name,
+            label: it.name,
+            icon: it.icon,
+            sub: it.subLabel ?? it.category,
+          }));
+      }
 
       itemGridEl.replaceChildren();
       if (filtered.length === 0) {
@@ -3682,7 +4007,8 @@ const bootstrapPayload = authenticated
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'pick-card';
-        btn.setAttribute('aria-pressed', it.name === currentItem ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', it.value === currentItem ? 'true' : 'false');
+        btn.title = it.value;
 
         const img = document.createElement('img');
         img.className = 'pick-card-img';
@@ -3696,15 +4022,15 @@ const bootstrapPayload = authenticated
         copy.className = 'pick-card-copy';
         const nm = document.createElement('span');
         nm.className = 'pick-card-name';
-        nm.textContent = it.name;
+        nm.textContent = it.label;
         const sub = document.createElement('span');
         sub.className = 'pick-card-sub';
-        sub.textContent = it.category;
+        sub.textContent = it.sub;
         copy.append(nm, sub);
 
         btn.append(img, copy);
         btn.addEventListener('click', () => {
-          draft.build[activeBuildSlotIdx] = it.name;
+          draft.build[activeBuildSlotIdx] = it.value;
           renderBuildSlots();
           syncDirtyUi();
           itemDialog?.close();
@@ -3716,7 +4042,18 @@ const bootstrapPayload = authenticated
     const openItemPicker = (slotIdx: number) => {
       lastDialogTrigger = document.activeElement as HTMLElement | null;
       activeBuildSlotIdx = slotIdx;
-      itemCatFilter = slotIdx === 0 ? 'Sepatu & Roam' : 'all';
+      const parsed = parseBootName(draft.build[slotIdx]);
+      if (parsed.baseBoot && parsed.blessing.group === 'jungle') {
+        itemCatFilter = 'Sepatu Jungle';
+        modalJungleBlessing = parsed.blessing.id;
+      } else if (parsed.baseBoot && parsed.blessing.group === 'roam') {
+        itemCatFilter = 'Sepatu Roam';
+        modalRoamBlessing = parsed.blessing.id;
+      } else if (parsed.baseBoot || slotIdx === 0) {
+        itemCatFilter = 'Sepatu';
+      } else {
+        itemCatFilter = 'all';
+      }
       if (itemSearchInput) itemSearchInput.value = '';
       if (itemDialogTitle) itemDialogTitle.textContent = `PILIH ITEM — SLOT ${slotIdx + 1}`;
       itemCatBtns.forEach((b) =>

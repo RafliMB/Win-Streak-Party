@@ -1,29 +1,190 @@
 // Katalog terstruktur aset resmi MLBB untuk visual picker di halaman Admin (/admin)
-import { emblemIconMap, spellIconMap, talentIconMap } from './mlbb-assets';
+import {
+  blessingIconMap,
+  emblemIconMap,
+  getItemIcon,
+  spellIconMap,
+  talentIconMap,
+} from './mlbb-assets';
 
-export type ItemCategory = 'Sepatu & Roam' | 'Attack' | 'Magic' | 'Defense';
+export type ItemCategory =
+  | 'Sepatu'
+  | 'Sepatu Jungle'
+  | 'Sepatu Roam'
+  | 'Attack'
+  | 'Magic'
+  | 'Defense';
 
 export interface CatalogItem {
   name: string;
   icon: string;
   category: ItemCategory;
+  subLabel?: string;
 }
 
+export interface BaseBootDef {
+  name: string;
+  slug: string;
+  icon: string;
+  stat: string;
+}
+
+export type BootBlessingGroup = 'standard' | 'jungle' | 'roam';
+
+export interface BootBlessingDef {
+  id: string;
+  name: string;
+  shortLabel: string;
+  group: BootBlessingGroup;
+  desc: string;
+  icon: string | null;
+}
+
+export const mlbbBaseBoots: readonly BaseBootDef[] = [
+  { name: 'Tough Boots', slug: 'tough-boots', icon: '/images/items/tough-boots.webp', stat: 'Magic Def · Anti-CC' },
+  { name: 'Warrior Boots', slug: 'warrior-boots', icon: '/images/items/warrior-boots.webp', stat: 'Physical Def' },
+  { name: 'Magic Shoes', slug: 'magic-shoes', icon: '/images/items/magic-shoes.webp', stat: 'Cooldown Reduction' },
+  { name: 'Swift Boots', slug: 'swift-boots', icon: '/images/items/swift-boots.webp', stat: 'Attack Speed' },
+  { name: 'Arcane Boots', slug: 'arcane-boots', icon: '/images/items/arcane-boots.webp', stat: 'Magic Penetration' },
+  { name: 'Demon Shoes', slug: 'demon-shoes', icon: '/images/items/demon-shoes.webp', stat: 'Mana Regen' },
+  { name: 'Rapid Boots', slug: 'rapid-boots', icon: '/images/items/rapid-boots.webp', stat: 'Move Speed Tinggi' },
+];
+
+export const mlbbBootBlessings: readonly BootBlessingDef[] = [
+  {
+    id: 'none',
+    name: '',
+    shortLabel: 'Biasa',
+    group: 'standard',
+    desc: 'Sepatu standar tanpa blessing Jungle/Roam',
+    icon: null,
+  },
+  // 3 Blessing Jungle (Retribution)
+  {
+    id: 'ice-retribution',
+    name: 'Ice Retribution',
+    shortLabel: 'Ice Retri',
+    group: 'jungle',
+    desc: 'Curi Movement Speed target (cocok Assassin/Marksman Jungler)',
+    icon: blessingIconMap['Ice Retribution'],
+  },
+  {
+    id: 'flame-retribution',
+    name: 'Flame Retribution',
+    shortLabel: 'Flame Retri',
+    group: 'jungle',
+    desc: 'Curi Physical Attack & Magic Power (cocok Fighter/Burst Jungler)',
+    icon: blessingIconMap['Flame Retribution'],
+  },
+  {
+    id: 'bloody-retribution',
+    name: 'Bloody Retribution',
+    shortLabel: 'Bloody Retri',
+    group: 'jungle',
+    desc: 'Curi Max HP lawan (cocok Tank/Utility Jungler)',
+    icon: blessingIconMap['Bloody Retribution'],
+  },
+  // 4 Blessing Roam
+  {
+    id: 'conceal',
+    name: 'Conceal',
+    shortLabel: 'Conceal',
+    group: 'roam',
+    desc: 'Aktif kamuflase & bonus Movement Speed untuk inisiasi tim',
+    icon: blessingIconMap['Conceal'],
+  },
+  {
+    id: 'encourage',
+    name: 'Encourage',
+    shortLabel: 'Encourage',
+    group: 'roam',
+    desc: 'Aura buff Attack & Attack Speed untuk rekan sekitar',
+    icon: blessingIconMap['Encourage'],
+  },
+  {
+    id: 'favor',
+    name: 'Favor',
+    shortLabel: 'Favor',
+    group: 'roam',
+    desc: 'Bonus Heal/Shield otomatis untuk rekan HP terendah',
+    icon: blessingIconMap['Favor'],
+  },
+  {
+    id: 'dire-hit',
+    name: 'Dire Hit',
+    shortLabel: 'Dire Hit',
+    group: 'roam',
+    desc: 'Bonus damage burst saat HP lawan di bawah 35%',
+    icon: blessingIconMap['Dire Hit'],
+  },
+];
+
+export const composeBootName = (baseBootName: string, blessingId: string): string => {
+  const b = mlbbBootBlessings.find((x) => x.id === blessingId);
+  if (!b || !b.name) return baseBootName;
+  return `${baseBootName} (${b.name})`;
+};
+
+export const parseBootName = (
+  itemName: string
+): { baseBoot: BaseBootDef | null; blessing: BootBlessingDef } => {
+  const defaultBless = mlbbBootBlessings[0];
+  const norm = itemName.replace(/\u2019/g, "'").trim();
+  const paren = norm.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+  const rawBase = (paren ? paren[1] : norm).trim().toLowerCase();
+  const rawBless = (paren ? paren[2] : '').trim().toLowerCase();
+
+  const baseBoot = mlbbBaseBoots.find((b) => b.name.toLowerCase() === rawBase) ?? null;
+  if (!baseBoot) return { baseBoot: null, blessing: defaultBless };
+
+  const blessing =
+    mlbbBootBlessings.find(
+      (bl) =>
+        bl.name.toLowerCase() === rawBless ||
+        bl.shortLabel.toLowerCase() === rawBless ||
+        bl.id === rawBless
+    ) ?? defaultBless;
+  return { baseBoot, blessing };
+};
+
+// Generate full catalog of standard + Jungle + Roam boots so search finds all 56 boot combinations
+const generatedBootItems: CatalogItem[] = [
+  ...mlbbBaseBoots.map((boot) => ({
+    name: boot.name,
+    icon: boot.icon,
+    category: 'Sepatu' as const,
+    subLabel: boot.stat,
+  })),
+  ...mlbbBootBlessings
+    .filter((bl) => bl.group === 'jungle')
+    .flatMap((bl) =>
+      mlbbBaseBoots.map((boot) => {
+        const fullName = composeBootName(boot.name, bl.id);
+        return {
+          name: fullName,
+          icon: getItemIcon(fullName),
+          category: 'Sepatu Jungle' as const,
+          subLabel: `Jungle · ${bl.shortLabel}`,
+        };
+      })
+    ),
+  ...mlbbBootBlessings
+    .filter((bl) => bl.group === 'roam')
+    .flatMap((bl) =>
+      mlbbBaseBoots.map((boot) => {
+        const fullName = composeBootName(boot.name, bl.id);
+        return {
+          name: fullName,
+          icon: getItemIcon(fullName),
+          category: 'Sepatu Roam' as const,
+          subLabel: `Roam · ${bl.shortLabel}`,
+        };
+      })
+    ),
+];
+
 export const mlbbItemCatalog: readonly CatalogItem[] = [
-  // Sepatu & Roam
-  { name: 'Tough Boots', icon: '/images/items/tough-boots.webp', category: 'Sepatu & Roam' },
-  { name: 'Warrior Boots', icon: '/images/items/warrior-boots.webp', category: 'Sepatu & Roam' },
-  { name: 'Magic Shoes', icon: '/images/items/magic-shoes.webp', category: 'Sepatu & Roam' },
-  { name: 'Swift Boots', icon: '/images/items/swift-boots.webp', category: 'Sepatu & Roam' },
-  { name: 'Arcane Boots', icon: '/images/items/arcane-boots.webp', category: 'Sepatu & Roam' },
-  { name: 'Demon Shoes', icon: '/images/items/demon-shoes.webp', category: 'Sepatu & Roam' },
-  { name: 'Tough Boots (Conceal)', icon: '/images/items/tough-boots-conceal.webp', category: 'Sepatu & Roam' },
-  { name: 'Rapid Boots (Conceal)', icon: '/images/items/rapid-boots-conceal.webp', category: 'Sepatu & Roam' },
-  { name: 'Tough Boots (Favor)', icon: '/images/items/tough-boots-favor.webp', category: 'Sepatu & Roam' },
-  { name: 'Demon Shoes (Favor)', icon: '/images/items/demon-shoes-favor.webp', category: 'Sepatu & Roam' },
-  { name: 'Magic Shoes (Favor)', icon: '/images/items/magic-shoes-favor.webp', category: 'Sepatu & Roam' },
-  { name: 'Tough Boots (Dire Hit)', icon: '/images/items/tough-boots-dire-hit.webp', category: 'Sepatu & Roam' },
-  { name: 'Rapid Boots (Dire Hit)', icon: '/images/items/rapid-boots-dire-hit.webp', category: 'Sepatu & Roam' },
+  ...generatedBootItems,
 
   // Attack
   { name: 'War Axe', icon: '/images/items/war-axe.webp', category: 'Attack' },
