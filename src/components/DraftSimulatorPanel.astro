@@ -72,6 +72,21 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     </div>
   </div>
 
+  <!-- Bar Status & Pilihan Tier Data Ladder Live (Rone Arena API + Cache Redis) -->
+  <div class="draft-live-bar" data-live-meta-bar>
+    <div class="draft-live-status">
+      <span class="draft-live-dot is-loading" aria-hidden="true" data-live-dot></span>
+      <span class="draft-live-text" data-live-text>Memuat data ladder live (Mythical Glory+ · 7 hari)…</span>
+      <span class="draft-live-time" data-live-time></span>
+    </div>
+    <div class="draft-live-tiers" role="group" aria-label="Pilih tier data ladder live untuk Bot AI">
+      <span class="draft-live-tiers-label">Data Bot:</span>
+      <button type="button" class="draft-live-tier-btn" data-live-rank="glory" aria-pressed="true">Glory+</button>
+      <button type="button" class="draft-live-tier-btn" data-live-rank="mythic" aria-pressed="false">Mythic</button>
+      <button type="button" class="draft-live-tier-btn" data-live-rank="all" aria-pressed="false">Semua</button>
+    </div>
+  </div>
+
   <!-- KONSOL GILIRAN DRAFT PICK ASLI (BANNER GILIRAN + STATUS BOT) -->
   <section class="draft-turn-console" aria-label="Kontrol Giliran Draft Pick" data-turn-console>
     <div class="turn-banner is-ally" data-turn-banner>
@@ -313,79 +328,25 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     <div class="draft-score-pills" data-draft-score-pills></div>
   </div>
 
-  <!-- 2-Column Deep Tactical Analysis -->
-  <div class="draft-analysis-grid">
-    <!-- KIRI: Rekomendasi Hero Counter Terbaik untuk Tim Kita -->
-    <div class="draft-card">
-      <div class="draft-card-head">
-        <h4 class="draft-card-title">REKOMENDASI COUNTER PICK (TIM KITA)</h4>
-        <span class="draft-count-badge" data-draft-rec-sub>Berdasarkan draft lawan</span>
-      </div>
-      <p class="draft-card-hint">
-        Diurutkan dari hero yang paling banyak meng-counter Tim Lawan sekaligus melengkapi komposisi tim dan menghindari hard counter lawan.
-      </p>
-
-      <div class="draft-lane-filter" role="group" aria-label="Filter lane rekomendasi counter" data-draft-rec-filters>
-        <button type="button" class="draft-chip-btn" data-draft-rec-lane="all" aria-pressed="true">
-          Semua Lane
-        </button>
-        {DRAFT_LANES.map((d) => (
-          <button type="button" class="draft-chip-btn" data-draft-rec-lane={d.lane} aria-pressed="false">
-            <span class="draft-lane-ico is-xs" aria-hidden="true" style={`--lane-mask: url('${d.icon}');`}></span>
-            {d.short}
-          </button>
-        ))}
-      </div>
-
-      <div class="draft-rec-list" data-draft-rec-list></div>
+  <!-- Checklist Komposisi 5-Stack, Sinergi Combo & Tempo -->
+  <div class="draft-card">
+    <div class="draft-card-head">
+      <h4 class="draft-card-title">KOMPOSISI TIM, SINERGI &amp; TEMPO</h4>
     </div>
-
-    <!-- KANAN: Item Counter Prioritas, Matriks Siapa Counter Siapa & Komposisi Tim -->
-    <div class="draft-side-col">
-      <!-- A. Prioritas Item & Spell Counter -->
-      <div class="draft-card">
-        <div class="draft-card-head">
-          <h4 class="draft-card-title">ITEM &amp; SPELL COUNTER PRIORITAS</h4>
-          <span class="draft-count-badge" data-draft-items-count>0 item</span>
-        </div>
-        <p class="draft-card-hint">
-          Agregasi otomatis item defensif, anti-heal, dan battle spell yang paling efektif meredam 5 hero Tim Lawan.
-        </p>
-        <div class="draft-items-list" data-draft-items-list></div>
-      </div>
-
-      <!-- B. Matriks Siapa Counter Siapa -->
-      <div class="draft-card">
-        <div class="draft-card-head">
-          <h4 class="draft-card-title">MATRIKS MATCHUP (SIAPA COUNTER SIAPA)</h4>
-        </div>
-        <div class="draft-matrix-grid">
-          <div class="draft-matrix-col is-ally">
-            <p class="draft-matrix-title">Keunggulan Tim Kita</p>
-            <ul class="draft-matrix-list" data-draft-ally-links></ul>
-          </div>
-          <div class="draft-matrix-col is-enemy">
-            <p class="draft-matrix-title">Ancaman Tim Lawan</p>
-            <ul class="draft-matrix-list" data-draft-enemy-links></ul>
-          </div>
-        </div>
-      </div>
-
-      <!-- C. Checklist Komposisi 5-Stack & Perbandingan Tim -->
-      <div class="draft-card">
-        <div class="draft-card-head">
-          <h4 class="draft-card-title">KOMPOSISI TIM (TB, CC, DAMAGE &amp; OBJEKTIF)</h4>
-        </div>
-        <p class="draft-card-hint">
-          Memeriksa siapa TB / badan di depan, kecukupan Crowd Control, keseimbangan Physical vs Magic, DPS objektif, serta wave clear Tim Kita.
-        </p>
-        <div class="draft-comp-pillars" data-draft-comp-pillars></div>
-        <div class="draft-comp-bars" data-draft-comp-bars></div>
-        <div class="draft-comp-dmg" data-draft-comp-dmg></div>
-        <ul class="draft-comp-alerts" data-draft-comp-alerts></ul>
-      </div>
-    </div>
+    <p class="draft-card-hint">
+      Memeriksa TB nyata, Crowd Control, keseimbangan Physical vs Magic, DPS objektif, wave clear, akses backline, kurva tempo Early/Mid/Late, sinergi combo, serta pola arketipe lawan.
+    </p>
+    <div class="draft-comp-pillars" data-draft-comp-pillars></div>
+    <div class="draft-comp-bars" data-draft-comp-bars></div>
+    <div class="draft-comp-dmg" data-draft-comp-dmg></div>
+    <ul class="draft-comp-alerts" data-draft-comp-alerts></ul>
   </div>
+
+  <p class="draft-attribution">
+    Data statistik ladder (Win Rate, Pick Rate, Ban Rate &amp; Matchup) dari
+    <a href="https://arena.rone.dev" target="_blank" rel="noopener noreferrer">Rone Arena API</a>.
+    Game data &copy; Moonton. Pengaturan counter manual dari Admin Studio tetap diprioritaskan.
+  </p>
 
   <!-- Native Dialog Smart Hero Picker untuk 5v5 Pick & Ban -->
   <dialog class="draft-picker-dialog" aria-labelledby="draft-picker-title" data-draft-picker-dialog>
@@ -451,6 +412,142 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     gap: 0.9rem 1.25rem;
     padding-bottom: 1.05rem;
     border-bottom: 1px solid var(--color-border);
+  }
+
+  .draft-live-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem 1rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-muted);
+    font-size: 0.75rem;
+  }
+
+  .draft-live-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .draft-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background-color: var(--color-ink-subtle);
+  }
+
+  .draft-live-dot.is-live {
+    background-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  }
+
+  .draft-live-dot.is-loading {
+    background-color: var(--gold-flood);
+    animation: liveDotPulse 1.2s ease-in-out infinite;
+  }
+
+  .draft-live-dot.is-stale {
+    background-color: var(--gold-flood);
+  }
+
+  @keyframes liveDotPulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .draft-live-text {
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  .draft-live-time {
+    color: var(--color-ink-subtle);
+    font-size: 0.71rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .draft-live-tiers {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+
+  .draft-live-tiers-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--color-ink-subtle);
+    margin-right: 0.15rem;
+  }
+
+  .draft-live-tier-btn {
+    min-height: 28px;
+    padding: 0.16rem 0.56rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-family: var(--font-body);
+    font-size: 0.71rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .draft-live-tier-btn[aria-pressed='true'] {
+    background-color: var(--pine-deep);
+    border-color: var(--pine-deep);
+    color: var(--gold-flood);
+  }
+
+  :global(:root[data-theme='dark']) .draft-live-tier-btn[aria-pressed='true'] {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .draft-live-tier-btn:not([aria-pressed='true']):hover {
+      border-color: var(--gold-flood);
+      background-color: var(--color-surface);
+    }
+  }
+
+  .draft-attribution {
+    margin: 0.15rem 0 0;
+    padding-top: 0.75rem;
+    width: 100%;
+    max-width: none;
+    border-top: 1px dashed var(--color-border);
+    font-size: 0.72rem;
+    line-height: 1.5;
+    color: var(--color-ink-subtle);
+  }
+
+  .draft-attribution a {
+    color: var(--color-heading);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .draft-attribution a:hover {
+    color: var(--gold-flood);
   }
 
   .draft-title-group {
@@ -1473,7 +1570,8 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
   /* Composition Checklist Pillars & Bars */
   .draft-comp-pillars {
     display: grid;
-    gap: 0.45rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
   }
 
   .draft-body :global(.draft-pillar-row) {
@@ -1654,6 +1752,10 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
   .draft-body :global(.draft-alert-item.is-warn) {
     border-left-color: #ef4444;
+  }
+
+  .draft-body :global(.draft-alert-item.is-tactic) {
+    border-left-color: #0ea5e9;
   }
 
   /* Native Hero Picker Dialog */
@@ -1864,6 +1966,10 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
   }
 
   @media (max-width: 780px) {
+    .draft-comp-pillars {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .draft-arena-head {
       display: none;
     }
@@ -2769,14 +2875,18 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     evaluateDraft5v5,
     evaluatePairwise,
     getLaneIndex,
+    getLiveHeroLadderStats,
     getUnavailableSlugs,
     pickBestOpenLaneForHero,
+    setAdminOverriddenCounterSlugs,
+    setLiveMetaMap,
     type BotOpponentMode,
     type DraftActionType,
     type DraftFormat,
     type DraftSide,
     type DraftState,
     type DraftTurnStep,
+    type LiveHeroLadderStats,
   } from '../data/mlbb-draft';
 
   interface TurnHistoryEntry {
@@ -2812,6 +2922,12 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     const guidedControlsEl = q<HTMLElement>('[data-guided-controls]');
     const freeControlsEl = q<HTMLElement>('[data-free-controls]');
     const copyMsg = q<HTMLElement>('[data-draft-copy-msg]');
+
+    // Live Ladder Status Bar elements
+    const liveDotEl = q<HTMLElement>('[data-live-dot]');
+    const liveTextEl = q<HTMLElement>('[data-live-text]');
+    const liveTimeEl = q<HTMLElement>('[data-live-time]');
+    const liveRankBtns = qa<HTMLButtonElement>('[data-live-rank]');
 
     // Guided Turn Console elements
     const turnConsoleEl = q<HTMLElement>('[data-turn-console]');
@@ -2850,14 +2966,6 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     const allyCountEl = q<HTMLElement>('[data-draft-ally-count]');
     const enemyCountEl = q<HTMLElement>('[data-draft-enemy-count]');
 
-    const recListEl = q<HTMLElement>('[data-draft-rec-list]');
-    const recSubEl = q<HTMLElement>('[data-draft-rec-sub]');
-    const recFilterBtns = qa<HTMLButtonElement>('[data-draft-rec-lane]');
-
-    const itemsListEl = q<HTMLElement>('[data-draft-items-list]');
-    const itemsCountEl = q<HTMLElement>('[data-draft-items-count]');
-    const allyLinksEl = q<HTMLElement>('[data-draft-ally-links]');
-    const enemyLinksEl = q<HTMLElement>('[data-draft-enemy-links]');
     const compPillarsEl = q<HTMLElement>('[data-draft-comp-pillars]');
     const compBarsEl = q<HTMLElement>('[data-draft-comp-bars]');
     const compDmgEl = q<HTMLElement>('[data-draft-comp-dmg]');
@@ -2915,7 +3023,6 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       }
     };
 
-    let recLaneFilter: HeroLane | 'all' = 'all';
     let pickerTarget: { group: 'ally' | 'enemy' | 'allyBan' | 'enemyBan'; idx: number } | null = null;
     let pickerLaneFilter: HeroLane | 'all' | 'meta' = 'all';
     let lastPickerTrigger: HTMLElement | null = null;
@@ -3139,12 +3246,13 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     };
 
     const pickAutoStepHero = (step: DraftTurnStep): { slug: string; laneIdx?: number } | null => {
+      const turnCtx = { phaseKey: step.phaseKey, orderInSide: step.orderInSide };
       if (step.action === 'ban') {
-        const bans = computeBanRecommendations(draft, step.side, allHeroes, heroMap, 1);
+        const bans = computeBanRecommendations(draft, step.side, allHeroes, heroMap, 1, turnCtx);
         return bans[0] ? { slug: bans[0].hero.slug } : null;
       }
       const openIndices = getOpenLaneIndices(step.side);
-      const recs = computeSidePickRecommendations(draft, step.side, allHeroes, heroMap, 'all', 12);
+      const recs = computeSidePickRecommendations(draft, step.side, allHeroes, heroMap, 'all', 12, turnCtx);
       const valid = recs.find((r) => openIndices.includes(r.suggestedSlotIdx)) ?? recs[0];
       if (valid) {
         const laneIdx = openIndices.includes(valid.suggestedSlotIdx)
@@ -3261,7 +3369,11 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           nm.translate = false;
           nm.textContent = selectedHero.name;
           const sub = document.createElement('span');
-          sub.textContent = `${selectedHero.lanes.join(' / ')} · ${selectedHero.roles.join('/')} · ${selectedHero.damageType}`;
+          const liveSel = getLiveHeroLadderStats(selectedHero.slug);
+          const livePart = liveSel
+            ? ` · WR ${liveSel.winRate.toFixed(1)}%${liveSel.banRate >= 5 ? ` · Ban ${liveSel.banRate.toFixed(1)}%` : ''}`
+            : '';
+          sub.textContent = `${selectedHero.lanes.join(' / ')} · ${selectedHero.roles.join('/')} · ${selectedHero.damageType}${livePart}`;
           copy.append(nm, sub);
           turnSelPreviewEl.append(img, copy);
         } else {
@@ -3460,7 +3572,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       if (turnDescEl) {
         if (isDone) {
           turnDescEl.textContent =
-            'Seluruh 10 ban dan 10 pick telah selesai. Periksa skor draft, duel per lane, kelengkapan TB/CC, dan item counter di bawah.';
+            'Seluruh 10 ban dan 10 pick telah selesai. Periksa skor draft, duel per lane, serta komposisi TB, CC, sinergi & tempo di bawah.';
         } else if (isBotTurn) {
           turnDescEl.textContent =
             step.action === 'ban'
@@ -3544,12 +3656,13 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       // Render Quick Recommendations for THIS Turn (1-click lock)
       if (turnRecLabelEl && turnRecListEl) {
         turnRecListEl.replaceChildren();
+        const stepCtx = { phaseKey: step.phaseKey, orderInSide: step.orderInSide };
         if (step.action === 'ban') {
           turnRecLabelEl.textContent =
             step.side === 'ally'
               ? 'SARAN BAN PRIORITAS TIM KITA (1 KLIK LANGSUNG BAN):'
               : 'SARAN SIMULASI BAN TIM LAWAN (1 KLIK):';
-          const banRecs = computeBanRecommendations(draft, step.side, allHeroes, heroMap, 5);
+          const banRecs = computeBanRecommendations(draft, step.side, allHeroes, heroMap, 5, stepCtx);
           banRecs.forEach((rec) => {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -3582,7 +3695,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
               ? 'SARAN PICK COUNTER & KOMPOSISI TIM KITA (1 KLIK LANGSUNG PICK):'
               : 'SARAN SIMULASI PICK TIM LAWAN (1 KLIK):';
           const openIndices = getOpenLaneIndices(step.side);
-          const pickRecs = computeSidePickRecommendations(draft, step.side, allHeroes, heroMap, 'all', 12)
+          const pickRecs = computeSidePickRecommendations(draft, step.side, allHeroes, heroMap, 'all', 12, stepCtx)
             .filter((r) => openIndices.includes(r.suggestedSlotIdx))
             .slice(0, 5);
           pickRecs.forEach((rec) => {
@@ -3801,7 +3914,10 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           `Counter Kita: ${allyHits} vs ${enemyHits} Lawan`,
           `TB Kita: ${tbNames.length > 0 ? tbNames.join(', ') : 'Belum ada!'}`,
           `Hard CC Kita: ${ccCount} hero`,
-          `Item Wajib: ${evalRes.priorityItems.filter((p) => p.priority === 'Wajib').length}`,
+          ...(evalRes.allyComp.count >= 3 ? [`Tempo: ${evalRes.allyComp.tempoLabel}`] : []),
+          ...(evalRes.allyComp.synergies.length > 0
+            ? [`Sinergi: ${evalRes.allyComp.synergies.length} Combo`]
+            : []),
         ];
         pills.forEach((txt) => {
           const sp = document.createElement('span');
@@ -3830,172 +3946,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         if (note) note.textContent = duel.note;
       });
 
-      // 4. Render Counter Recommendations for Tim Kita
-      const recs = computeCounterRecommendations(draft, allHeroes, heroMap, recLaneFilter, 8);
-      if (recSubEl) {
-        recSubEl.textContent =
-          evalRes.enemyCount > 0
-            ? `Melawan ${evalRes.enemyCount} hero lawan`
-            : 'Pilih lawan untuk rekomendasi akurat';
-      }
-      if (recListEl) {
-        recListEl.replaceChildren();
-        if (recs.length === 0) {
-          const p = document.createElement('p');
-          p.className = 'draft-empty-msg';
-          p.textContent = 'Belum ada rekomendasi untuk filter lane ini.';
-          recListEl.append(p);
-        } else {
-          const curStep = getCurrentStep();
-          const canLockNow =
-            mode === 'free' || Boolean(curStep && curStep.side === 'ally' && curStep.action === 'pick');
-
-          recs.forEach((rec) => {
-            const card = document.createElement('div');
-            card.className = 'draft-rec-card';
-
-            const img = document.createElement('img');
-            img.className = 'draft-rec-ico';
-            img.src = rec.hero.icon;
-            img.alt = '';
-            img.width = 44;
-            img.height = 44;
-            img.setAttribute('aria-hidden', 'true');
-
-            const info = document.createElement('div');
-            info.className = 'draft-rec-info';
-
-            const top = document.createElement('div');
-            top.className = 'draft-rec-top';
-            const nm = document.createElement('strong');
-            nm.className = 'draft-rec-name';
-            nm.translate = false;
-            nm.textContent = rec.hero.name;
-            const meta = document.createElement('span');
-            meta.className = 'draft-rec-meta';
-            meta.textContent = `${rec.hero.lanes.join(' / ')} · ${rec.hero.damageType}`;
-            top.append(nm, meta);
-
-            const tags = document.createElement('div');
-            tags.className = 'draft-rec-tags';
-            rec.reasonTags.forEach((rt) => {
-              const sp = document.createElement('span');
-              sp.className = `draft-tag${rt.startsWith('Counter') || rt.startsWith('Menang') ? ' is-good' : ''}`;
-              sp.textContent = rt;
-              tags.append(sp);
-            });
-            if (rec.risks.length > 0) {
-              const rk = document.createElement('span');
-              rk.className = 'draft-tag is-risk';
-              rk.textContent = `Waspada: ${rec.risks.map((r) => r.name).join(', ')}`;
-              tags.append(rk);
-            }
-
-            info.append(top, tags);
-
-            if (rec.counters.length > 0) {
-              const p = document.createElement('p');
-              p.className = 'draft-rec-targets';
-              p.textContent = `Efektif melawan: ${rec.counters.map((c) => c.name).join(', ')}`;
-              info.append(p);
-            }
-
-            const slotShort = DRAFT_LANES[rec.suggestedSlotIdx].short;
-            const slotOccupied = Boolean(draft.ally[rec.suggestedSlotIdx]);
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'draft-rec-pick-btn';
-            btn.dataset.draftQuickPick = `${rec.hero.slug}:${rec.suggestedSlotIdx}`;
-            btn.disabled = !canLockNow || (mode === 'guided' && slotOccupied);
-            btn.textContent =
-              mode === 'guided'
-                ? canLockNow && !slotOccupied
-                  ? `Kunci ${slotShort}`
-                  : slotOccupied
-                    ? `${slotShort} Terisi`
-                    : 'Tunggu Giliran'
-                : slotOccupied
-                  ? `Ganti ${slotShort}`
-                  : `+ Pick ${slotShort}`;
-            btn.setAttribute(
-              'aria-label',
-              `Pilih ${rec.hero.name} ke slot ${DRAFT_LANES[rec.suggestedSlotIdx].lane} Tim Kita`
-            );
-
-            card.append(img, info, btn);
-            recListEl.append(card);
-          });
-        }
-      }
-
-      // 5. Render Priority Counter Items
-      if (itemsCountEl) itemsCountEl.textContent = `${evalRes.priorityItems.length} item`;
-      if (itemsListEl) {
-        itemsListEl.replaceChildren();
-        if (evalRes.priorityItems.length === 0) {
-          const p = document.createElement('p');
-          p.className = 'draft-empty-msg';
-          p.textContent = 'Pilih hero Tim Lawan untuk melihat item & battle spell counter prioritas.';
-          itemsListEl.append(p);
-        } else {
-          evalRes.priorityItems.forEach((pi) => {
-            const row = document.createElement('div');
-            row.className = 'draft-item-row';
-
-            const img = document.createElement('img');
-            img.className = 'draft-item-ico';
-            img.src = pi.icon;
-            img.alt = '';
-            img.width = 38;
-            img.height = 38;
-            img.setAttribute('aria-hidden', 'true');
-
-            const copy = document.createElement('div');
-            copy.className = 'draft-item-copy';
-            const nm = document.createElement('strong');
-            nm.translate = false;
-            nm.textContent = pi.item.name;
-            const tgt = document.createElement('span');
-            tgt.textContent = `Counter ${pi.targets.map((t) => t.name).join(', ')} — ${pi.item.effect}`;
-            copy.append(nm, tgt);
-
-            const prio = document.createElement('span');
-            prio.className = `draft-prio-badge ${
-              pi.priority === 'Wajib' ? 'is-must' : pi.priority === 'Sangat Disarankan' ? 'is-high' : 'is-opt'
-            }`;
-            prio.textContent = `${pi.priority} (${pi.count})`;
-
-            row.append(img, copy, prio);
-            itemsListEl.append(row);
-          });
-        }
-      }
-
-      // 6. Render Matchup Matrix
-      const fillLinks = (el: HTMLElement | null, groups: typeof evalRes.allyCountersEnemy, emptyTxt: string) => {
-        if (!el) return;
-        el.replaceChildren();
-        if (groups.length === 0) {
-          const li = document.createElement('li');
-          li.className = 'draft-empty-msg';
-          li.textContent = emptyTxt;
-          el.append(li);
-          return;
-        }
-        groups.forEach((g) => {
-          const li = document.createElement('li');
-          li.className = 'draft-matrix-item';
-          const st = document.createElement('strong');
-          st.translate = false;
-          st.textContent = g.source.name;
-          li.append(st, ` → counter ${g.targets.map((t) => t.name).join(', ')}`);
-          el.append(li);
-        });
-      };
-      fillLinks(allyLinksEl, evalRes.allyCountersEnemy, 'Belum ada keunggulan counter langsung.');
-      fillLinks(enemyLinksEl, evalRes.enemyCountersAlly, 'Belum ada hard counter lawan yang mengancam.');
-
-      // 7. Render 5-Stack Team Comp Checklist & Bars
+      // 4. Render 5-Stack Team Comp Checklist, Synergy & Tempo Bars
       if (compPillarsEl) {
         compPillarsEl.replaceChildren();
         if (evalRes.allyComp.pillars.length === 0) {
@@ -4096,6 +4047,12 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           const li = document.createElement('li');
           li.className = 'draft-alert-item is-warn';
           li.textContent = `⚠ ${w}`;
+          compAlertsEl.append(li);
+        });
+        evalRes.enemyArchetypeAlerts.forEach((al) => {
+          const li = document.createElement('li');
+          li.className = 'draft-alert-item is-tactic';
+          li.textContent = `◆ Taktik Lawan: ${al}`;
           compAlertsEl.append(li);
         });
         evalRes.allyComp.strengths.forEach((st) => {
@@ -4348,29 +4305,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         return;
       }
 
-      // 5. Quick Pick from bottom Counter Recommendations Card
-      const quickPickBtn = targetEl?.closest<HTMLButtonElement>('[data-draft-quick-pick]');
-      if (quickPickBtn && !quickPickBtn.disabled) {
-        const [slug, idxStr] = (quickPickBtn.dataset.draftQuickPick || '').split(':');
-        const idx = Number(idxStr);
-        if (slug && !Number.isNaN(idx)) {
-          if (mode === 'guided') {
-            const curStep = getCurrentStep();
-            if (curStep && curStep.side === 'ally' && curStep.action === 'pick') {
-              lockCurrentTurn(slug, { laneIdx: idx });
-            }
-          } else {
-            const unavail = getUnavailableSlugs(draft);
-            if (!unavail.has(slug)) {
-              draft.ally[idx] = slug;
-              renderDraft();
-            }
-          }
-        }
-        return;
-      }
-
-      // 6. Modal Hero Picker selection
+      // 5. Modal Hero Picker selection
       const dpBtn = targetEl?.closest<HTMLButtonElement>('[data-dp-select-hero]');
       if (dpBtn && pickerTarget && !dpBtn.disabled) {
         const slug = dpBtn.dataset.dpSelectHero || null;
@@ -4497,17 +4432,6 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     });
     pickerDialog?.addEventListener('close', () => lastPickerTrigger?.focus());
 
-    // Recommendation lane filters
-    recFilterBtns.forEach((b) =>
-      b.addEventListener('click', () => {
-        recLaneFilter = (b.dataset.draftRecLane as HeroLane | 'all') || 'all';
-        recFilterBtns.forEach((x) =>
-          x.setAttribute('aria-pressed', x.dataset.draftRecLane === recLaneFilter ? 'true' : 'false')
-        );
-        renderDraft();
-      })
-    );
-
     // Free-mode & shared actions
     q<HTMLButtonElement>('[data-draft-autofill]')?.addEventListener('click', () => {
       DRAFT_LANES.forEach((d) => {
@@ -4621,15 +4545,18 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         };
         if (!json.ok || !json.overrides) return;
         let touched = false;
+        const adminCounterSlugs: string[] = [];
         for (const [slug, ov] of Object.entries(json.overrides)) {
           const base = heroCounterProfiles[slug];
           if (!base || !ov) continue;
           if (Array.isArray(ov.counteredBy)) {
             base.counteredBy = [...ov.counteredBy];
+            adminCounterSlugs.push(slug);
             touched = true;
           }
           if (Array.isArray(ov.strongAgainst)) {
             base.strongAgainst = [...ov.strongAgainst];
+            adminCounterSlugs.push(slug);
             touched = true;
           }
           if (Array.isArray(ov.counterItems)) {
@@ -4641,6 +4568,9 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
             touched = true;
           }
         }
+        if (adminCounterSlugs.length > 0) {
+          setAdminOverriddenCounterSlugs(adminCounterSlugs);
+        }
         if (touched) {
           renderDraft();
         }
@@ -4648,5 +4578,85 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         // Static counter profiles remain intact on network failure
       }
     })();
+
+    // Hydrate live ladder statistics (Win Rate, Pick Rate, Ban Rate & matchup deltas) via /api/live-meta
+    type LiveRankKey = 'glory' | 'mythic' | 'all';
+    const LIVE_RANK_LABELS: Record<LiveRankKey, string> = {
+      glory: 'Mythical Glory+',
+      mythic: 'Mythic',
+      all: 'Semua Rank',
+    };
+    let activeLiveRank: LiveRankKey = 'glory';
+    let liveFetchSeq = 0;
+
+    const formatSyncTime = (iso: string): string => {
+      try {
+        const dt = new Date(iso);
+        if (Number.isNaN(dt.getTime())) return '';
+        return new Intl.DateTimeFormat('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(dt);
+      } catch {
+        return '';
+      }
+    };
+
+    const loadLiveMeta = async (rank: LiveRankKey) => {
+      activeLiveRank = rank;
+      const reqId = ++liveFetchSeq;
+      liveRankBtns.forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.liveRank === rank));
+      });
+      if (liveDotEl) liveDotEl.className = 'draft-live-dot is-loading';
+      if (liveTextEl) liveTextEl.textContent = `Memuat data ladder live (${LIVE_RANK_LABELS[rank]} · 7 hari)…`;
+      if (liveTimeEl) liveTimeEl.textContent = '';
+
+      try {
+        const res = await fetch(`/api/live-meta?rank=${encodeURIComponent(rank)}`);
+        if (reqId !== liveFetchSeq) return;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = (await res.json()) as {
+          ok?: boolean;
+          cacheStatus?: 'hit' | 'refreshed' | 'stale' | 'unavailable';
+          snapshot?: {
+            fetchedAt: string;
+            heroCount: number;
+            heroes: Record<string, LiveHeroLadderStats>;
+          };
+        };
+        if (!json.ok || !json.snapshot?.heroes) {
+          throw new Error('Data tidak tersedia');
+        }
+        setLiveMetaMap(json.snapshot.heroes);
+        const isStale = json.cacheStatus === 'stale';
+        if (liveDotEl) liveDotEl.className = `draft-live-dot ${isStale ? 'is-stale' : 'is-live'}`;
+        if (liveTextEl) {
+          liveTextEl.textContent = `Ladder Live: ${LIVE_RANK_LABELS[rank]} (7 hr · ${json.snapshot.heroCount} hero)${isStale ? ' · Cache Cadangan' : ''}`;
+        }
+        const tsLabel = formatSyncTime(json.snapshot.fetchedAt);
+        if (liveTimeEl) liveTimeEl.textContent = tsLabel ? `Sinkron ${tsLabel}` : '';
+        renderDraft();
+      } catch {
+        if (reqId !== liveFetchSeq) return;
+        setLiveMetaMap(null);
+        if (liveDotEl) liveDotEl.className = 'draft-live-dot';
+        if (liveTextEl) liveTextEl.textContent = 'Mode Data Lokal & Admin (Ladder Live sedang tidak terjangkau)';
+        if (liveTimeEl) liveTimeEl.textContent = '';
+        renderDraft();
+      }
+    };
+
+    liveRankBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = (btn.dataset.liveRank || 'glory') as LiveRankKey;
+        if (target === activeLiveRank && liveDotEl?.classList.contains('is-live')) return;
+        void loadLiveMeta(target);
+      });
+    });
+
+    void loadLiveMeta('glory');
   }
 </script>

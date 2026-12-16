@@ -209,6 +209,61 @@ export const getItemIcon = (itemName: string): string => {
 export const getSpellIcon = (spellName: string): string =>
   spellIconMap[spellName] ?? `/images/spells/${spellName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.webp`;
 
+export interface BattleSpellInfo {
+  cooldown: string;
+  effect: string;
+}
+
+export const spellInfoMap: Record<string, BattleSpellInfo> = {
+  Retribution: {
+    cooldown: 'CD 35 dtk',
+    effect: 'Beri True Damage ke Creep/Minion untuk amankan Turtle & Lord; upgrade lewat sepatu Jungle.',
+  },
+  Flicker: {
+    cooldown: 'CD 120 dtk',
+    effect: 'Blink instan ke arah target + bonus Hybrid Defense singkat untuk inisiasi atau kabur.',
+  },
+  Purify: {
+    cooldown: 'CD 90 dtk',
+    effect: 'Lepas seluruh efek CC (kecuali Suppress) serta kebal CC & +15% Move Speed selama 1,2 detik.',
+  },
+  Vengeance: {
+    cooldown: 'CD 75 dtk',
+    effect: 'Kurangi 35% damage diterima & pantulkan Magic Damage ke penyerang selama 3 detik.',
+  },
+  Sprint: {
+    cooldown: 'CD 100 dtk',
+    effect: 'Kebal efek slow & dapat +50% Movement Speed selama 6 detik untuk mengejar atau kabur.',
+  },
+  Aegis: {
+    cooldown: 'CD 75 dtk',
+    effect: 'Aktifkan shield tebal instan selama 5 detik untuk meredam burst damage lawan.',
+  },
+  Revitalize: {
+    cooldown: 'CD 75 dtk',
+    effect: 'Panggil zona penyembuhan 4 detik yang memulihkan HP diri & rekan sekitar secara berkala.',
+  },
+  Petrify: {
+    cooldown: 'CD 75 dtk',
+    effect: 'Berikan Magic Damage & stun area 0,8 detik ke lawan sekitar, dilanjutkan slow 50%.',
+  },
+  Flameshot: {
+    cooldown: 'CD 50 dtk',
+    effect: 'Tembakkan proyektil jarak jauh yang mendorong lawan dekat (knockback) & eksekusi target jauh.',
+  },
+  Execute: {
+    cooldown: 'CD 90 dtk',
+    effect: 'Beri True Damage menembus shield sesuai HP lawan yang hilang (kurangi 40% CD saat kill).',
+  },
+  Inspire: {
+    cooldown: 'CD 75 dtk',
+    effect: 'Lonjakan Attack Speed maksimal, abaikan Physical Defense & pulihkan HP tiap Basic Attack.',
+  },
+};
+
+export const getSpellInfo = (spellName: string): BattleSpellInfo | null =>
+  spellInfoMap[spellName.trim()] ?? null;
+
 export const emblemIconMap: Record<string, string> = {
   "Assassin": "/images/emblems/assassin.webp",
   "Common": "/images/emblems/common.webp",

@@ -1,7 +1,7 @@
 export interface CounterItem {
   id: string;
   name: string;
-  category: 'Defense' | 'Attack' | 'Magic' | 'Battle Spell';
+  category: 'Defense' | 'Attack' | 'Magic' | 'Sepatu' | 'Battle Spell';
   effect: string;
 }
 
@@ -10,30 +10,19 @@ export interface HeroCounterProfile {
   counteredBy: string[];
   /** Slug hero yang relatif lemah melawan hero ini */
   strongAgainst: string[];
-  /** ID item atau battle spell counter dari mlbbCounterItems */
+  /** ID item atau battle spell counter dari mlbbCounterItems (maks. 3 slot) */
   counterItems: string[];
   /** Tips praktis menghadapi hero ini di Draft Pick & Match 5-stack */
   tips: string[];
 }
 
 export const mlbbCounterItems: Record<string, CounterItem> = {
+  // Defense (13)
   'dominance-ice': {
     id: 'dominance-ice',
     name: 'Dominance Ice',
     category: 'Defense',
     effect: 'Kurangi regen/shield lawan dan perlambat attack speed di sekitar pengguna.',
-  },
-  'sea-halberd': {
-    id: 'sea-halberd',
-    name: 'Sea Halberd',
-    category: 'Attack',
-    effect: 'Anti-heal physical plus bonus damage terhadap hero ber-HP lebih besar.',
-  },
-  'glowing-wand': {
-    id: 'glowing-wand',
-    name: 'Glowing Wand',
-    category: 'Magic',
-    effect: 'Anti-heal magic disertai efek burn berdasarkan persentase Max HP lawan.',
   },
   'athenas-shield': {
     id: 'athenas-shield',
@@ -59,17 +48,67 @@ export const mlbbCounterItems: Record<string, CounterItem> = {
     category: 'Defense',
     effect: 'Memantulkan damage basic attack lawan sekaligus mengurangi critical damage.',
   },
+  'brute-force-breastplate': {
+    id: 'brute-force-breastplate',
+    name: 'Brute Force Breastplate',
+    category: 'Defense',
+    effect: 'Stack Adaptive Attack, Move Speed & pengurangan durasi CC saat bertarung.',
+  },
+  oracle: {
+    id: 'oracle',
+    name: 'Oracle',
+    category: 'Defense',
+    effect: 'Tingkatkan efek Shield & pemulihan HP +30% sekaligus beri Magic Defense.',
+  },
+  'queens-wings': {
+    id: 'queens-wings',
+    name: "Queen's Wings",
+    category: 'Defense',
+    effect: 'Redam damage saat HP rendah dan tambah Spell Vamp untuk bertahan dari burst.',
+  },
+  'thunder-belt': {
+    id: 'thunder-belt',
+    name: 'Thunder Belt',
+    category: 'Defense',
+    effect: 'Stack Hybrid Defense permanen dan basic attack slow untuk mengunci lawan lincah.',
+  },
+  'cursed-helmet': {
+    id: 'cursed-helmet',
+    name: 'Cursed Helmet',
+    category: 'Defense',
+    effect: 'Beri HP tebal + burn magic area di sekitar untuk menekan hero melee & clear cepat.',
+  },
+  'guardian-helmet': {
+    id: 'guardian-helmet',
+    name: 'Guardian Helmet',
+    category: 'Defense',
+    effect: 'Max HP sangat tinggi dan regenerasi HP besar untuk menahan poke & True Damage.',
+  },
+  'chastise-pauldron': {
+    id: 'chastise-pauldron',
+    name: 'Chastise Pauldron',
+    category: 'Defense',
+    effect: 'Kurangi Attack Speed penyerang dan tambah Physical Defense tinggi lawan DPS cepat.',
+  },
+  immortality: {
+    id: 'immortality',
+    name: 'Immortality',
+    category: 'Defense',
+    effect: 'Bangkit kembali dengan HP & shield setelah tereliminasi — aman dari kombo one-shot.',
+  },
+
+  // Attack (18)
+  'sea-halberd': {
+    id: 'sea-halberd',
+    name: 'Sea Halberd',
+    category: 'Attack',
+    effect: 'Anti-heal physical plus bonus damage terhadap hero ber-HP lebih besar.',
+  },
   'wind-of-nature': {
     id: 'wind-of-nature',
     name: 'Wind of Nature',
     category: 'Attack',
     effect: 'Aktifkan untuk kebal seluruh Physical Damage selama 2 detik (wajib Marksman).',
-  },
-  'winter-crown': {
-    id: 'winter-crown',
-    name: 'Winter Crown',
-    category: 'Magic',
-    effect: 'Aktifkan freeze 2 detik untuk menghindari burst/lock mematikan saat teamfight.',
   },
   'demon-hunter-sword': {
     id: 'demon-hunter-sword',
@@ -83,17 +122,299 @@ export const mlbbCounterItems: Record<string, CounterItem> = {
     category: 'Attack',
     effect: 'Penetrasi Physical Defense tinggi untuk menembus Tank/Fighter armor tebal.',
   },
+  'malefic-gun': {
+    id: 'malefic-gun',
+    name: 'Malefic Gun',
+    category: 'Attack',
+    effect: 'Tambah jarak serang Basic Attack & Physical PEN untuk kite hero jarak dekat.',
+  },
+  'rose-gold-meteor': {
+    id: 'rose-gold-meteor',
+    name: 'Rose Gold Meteor',
+    category: 'Attack',
+    effect: 'Aktifkan shield tebal + Magic Defense saat HP rendah untuk menahan burst Assassin/Mage.',
+  },
+  'war-axe': {
+    id: 'war-axe',
+    name: 'War Axe',
+    category: 'Attack',
+    effect: 'Stack True Damage & Spell Vamp untuk unggul dalam duel panjang melawan Fighter/Tank.',
+  },
+  'hunter-strike': {
+    id: 'hunter-strike',
+    name: 'Hunter Strike',
+    category: 'Attack',
+    effect: 'Physical PEN & ledakan Movement Speed untuk mengejar atau menghindari hero lincah.',
+  },
+  'blade-of-the-heptaseas': {
+    id: 'blade-of-the-heptaseas',
+    name: 'Blade of the Heptaseas',
+    category: 'Attack',
+    effect: 'Burst ambush + slow 40% pada serangan pertama untuk menjatuhkan target tipis.',
+  },
+  'blade-of-despair': {
+    id: 'blade-of-despair',
+    name: 'Blade of Despair',
+    category: 'Attack',
+    effect: 'Physical Attack tertinggi + bonus damage ke target HP < 50% untuk eksekusi cepat.',
+  },
+  'endless-battle': {
+    id: 'endless-battle',
+    name: 'Endless Battle',
+    category: 'Attack',
+    effect: 'Beri True Damage setelah skill untuk menembus armor tinggi & tambah mobilitas.',
+  },
+  'sky-piercer': {
+    id: 'sky-piercer',
+    name: 'Sky Piercer',
+    category: 'Attack',
+    effect: 'Eksekusi instan lawan ber-HP kritis sebelum mereka sempat mengaktifkan heal/shield.',
+  },
+  'corrosion-scythe': {
+    id: 'corrosion-scythe',
+    name: 'Corrosion Scythe',
+    category: 'Attack',
+    effect: 'Basic attack memberi efek slow bertumpuk untuk menghentikan hero tanpa banyak dash.',
+  },
+  'golden-staff': {
+    id: 'golden-staff',
+    name: 'Golden Staff',
+    category: 'Attack',
+    effect: 'Gandakan pemicu efek on-hit (sinergi DHS) untuk meruntuhkan frontline ber-HP tebal.',
+  },
+  'haass-claws': {
+    id: 'haass-claws',
+    name: "Haas's Claws",
+    category: 'Attack',
+    effect: 'Lifesteal + Crit tinggi agar tetap bertahan saat adu pukul melawan hero DPS.',
+  },
+  windtalker: {
+    id: 'windtalker',
+    name: 'Windtalker',
+    category: 'Attack',
+    effect: 'Attack Speed, Move Speed & damage area cepat untuk clear wave dan rotasi kite.',
+  },
+  'berserkers-fury': {
+    id: 'berserkers-fury',
+    name: "Berserker's Fury",
+    category: 'Attack',
+    effect: 'Tingkatkan Crit Damage drastis untuk menjatuhkan hero sustain sebelum sempat heal.',
+  },
+  'great-dragon-spear': {
+    id: 'great-dragon-spear',
+    name: 'Great Dragon Spear',
+    category: 'Attack',
+    effect: 'Bonus Movement Speed besar setelah Ultimate untuk mengejar backline atau kabur.',
+  },
+
+  // Magic (16)
+  'glowing-wand': {
+    id: 'glowing-wand',
+    name: 'Glowing Wand',
+    category: 'Magic',
+    effect: 'Anti-heal magic disertai efek burn berdasarkan persentase Max HP lawan.',
+  },
+  'winter-crown': {
+    id: 'winter-crown',
+    name: 'Winter Crown',
+    category: 'Magic',
+    effect: 'Aktifkan freeze 2 detik untuk menghindari burst/lock mematikan saat teamfight.',
+  },
   'divine-glaive': {
     id: 'divine-glaive',
     name: 'Divine Glaive',
     category: 'Magic',
     effect: 'Penetrasi Magic Defense tinggi untuk tetap menumbangkan hero ber-Athena/Radiant.',
   },
+  'wishing-lantern': {
+    id: 'wishing-lantern',
+    name: 'Wishing Lantern',
+    category: 'Magic',
+    effect: 'Beri bonus Magic Damage berdasarkan HP saat ini — efektif mengikis Tank ber-HP besar.',
+  },
+  'ice-queen-wand': {
+    id: 'ice-queen-wand',
+    name: 'Ice Queen Wand',
+    category: 'Magic',
+    effect: 'Skill memberi slow bertumpuk hingga 20% untuk menghentikan hero melee yang mengejar.',
+  },
+  'genius-wand': {
+    id: 'genius-wand',
+    name: 'Genius Wand',
+    category: 'Magic',
+    effect: 'Mengurangi Magic Defense lawan secara bertumpuk untuk memperkuat burst magic tim.',
+  },
+  'clock-of-destiny': {
+    id: 'clock-of-destiny',
+    name: 'Clock of Destiny',
+    category: 'Magic',
+    effect: 'Tambah Hybrid Defense bertumpuk + pemulihan HP/Mana saat HP rendah.',
+  },
+  'enchanted-talisman': {
+    id: 'enchanted-talisman',
+    name: 'Enchanted Talisman',
+    category: 'Magic',
+    effect: 'CDR +20% dan regen Mana deras agar bisa spam skill poke/CC terus-menerus.',
+  },
+  'lightning-truncheon': {
+    id: 'lightning-truncheon',
+    name: 'Lightning Truncheon',
+    category: 'Magic',
+    effect: 'Burst magic pantulan area + bonus Move Speed untuk poke hero yang berkumpul.',
+  },
+  'holy-crystal': {
+    id: 'holy-crystal',
+    name: 'Holy Crystal',
+    category: 'Magic',
+    effect: 'Lonjakan Magic Power persentase besar untuk langsung menumbangkan carry lawan.',
+  },
+  'blood-wings': {
+    id: 'blood-wings',
+    name: 'Blood Wings',
+    category: 'Magic',
+    effect: 'Shield otomatis tebal + bonus Move Speed agar Mage/Assassin Magic aman dari cidukan.',
+  },
+  'concentrated-energy': {
+    id: 'concentrated-energy',
+    name: 'Concentrated Energy',
+    category: 'Magic',
+    effect: 'Hybrid Lifesteal & bonus Magic Damage bertumpuk untuk menang duel jarak dekat.',
+  },
+  'feather-of-heaven': {
+    id: 'feather-of-heaven',
+    name: 'Feather of Heaven',
+    category: 'Magic',
+    effect: 'Attack Speed + Magic Damage on-hit untuk DPS berkelanjutan melawan target tebal.',
+  },
+  'starlium-scythe': {
+    id: 'starlium-scythe',
+    name: 'Starlium Scythe',
+    category: 'Magic',
+    effect: 'Basic attack setelah skill hasilkan True Damage tinggi yang menembus Magic Defense.',
+  },
+  'fleeting-time': {
+    id: 'fleeting-time',
+    name: 'Fleeting Time',
+    category: 'Magic',
+    effect: 'Kurangi CD Ultimate 30% tiap kill/assist agar skill CC/counter selalu siap tiap war.',
+  },
+  'flask-of-the-oasis': {
+    id: 'flask-of-the-oasis',
+    name: 'Flask of the Oasis',
+    category: 'Magic',
+    effect: 'Beri shield penyelamat otomatis saat heal/shield rekan HP rendah dari burst lawan.',
+  },
+
+  // Sepatu (7)
+  'tough-boots': {
+    id: 'tough-boots',
+    name: 'Tough Boots',
+    category: 'Sepatu',
+    effect: 'Magic Defense & kurangi durasi crowd control/slow lawan sebesar 30%.',
+  },
+  'warrior-boots': {
+    id: 'warrior-boots',
+    name: 'Warrior Boots',
+    category: 'Sepatu',
+    effect: 'Physical Defense bertumpuk saat terkena Basic Attack — kuat di early laning Physical.',
+  },
+  'magic-shoes': {
+    id: 'magic-shoes',
+    name: 'Magic Shoes',
+    category: 'Sepatu',
+    effect: '+10% Cooldown Reduction agar skill escape/CC lebih cepat tersedia.',
+  },
+  'swift-boots': {
+    id: 'swift-boots',
+    name: 'Swift Boots',
+    category: 'Sepatu',
+    effect: '+15% Attack Speed awal untuk unggul DPS di laning & clear cepat.',
+  },
+  'arcane-boots': {
+    id: 'arcane-boots',
+    name: 'Arcane Boots',
+    category: 'Sepatu',
+    effect: '+10 Magic Penetration sejak early game untuk menekan target ber-HP tipis.',
+  },
+  'demon-shoes': {
+    id: 'demon-shoes',
+    name: 'Demon Shoes',
+    category: 'Sepatu',
+    effect: 'Regen Mana tinggi tiap eliminasi minion/hero untuk lawan poke berkepanjangan.',
+  },
+  'rapid-boots': {
+    id: 'rapid-boots',
+    name: 'Rapid Boots',
+    category: 'Sepatu',
+    effect: 'Movement Speed tertinggi + kurangi efek slow 35% untuk rotasi & menghindari slow.',
+  },
+
+  // Battle Spell (11)
   purify: {
     id: 'purify',
     name: 'Purify',
     category: 'Battle Spell',
     effect: 'Lepas dari crowd control (stun/airborne/taunt) dan kebal CC sesaat.',
+  },
+  vengeance: {
+    id: 'vengeance',
+    name: 'Vengeance',
+    category: 'Battle Spell',
+    effect: 'Kurangi damage diterima 35% dan pantulkan Magic Damage ke penyerang DPS tinggi.',
+  },
+  sprint: {
+    id: 'sprint',
+    name: 'Sprint',
+    category: 'Battle Spell',
+    effect: 'Kebal efek slow + bonus Movement Speed besar untuk keluar dari zona slow/kejaran.',
+  },
+  flicker: {
+    id: 'flicker',
+    name: 'Flicker',
+    category: 'Battle Spell',
+    effect: 'Blink instan untuk menghindari skill lock/area atau melakukan counter-initiate.',
+  },
+  aegis: {
+    id: 'aegis',
+    name: 'Aegis',
+    category: 'Battle Spell',
+    effect: 'Aktifkan shield instan tebal untuk meredam burst Assassin/Mage di momen kritis.',
+  },
+  revitalize: {
+    id: 'revitalize',
+    name: 'Revitalize',
+    category: 'Battle Spell',
+    effect: 'Panggil zona pemulihan HP tim berkelanjutan untuk menahan damage area/poke.',
+  },
+  petrify: {
+    id: 'petrify',
+    name: 'Petrify',
+    category: 'Battle Spell',
+    effect: 'Stun area instan 0,8 detik untuk menghentikan channeling atau mengunci hero lincah.',
+  },
+  flameshot: {
+    id: 'flameshot',
+    name: 'Flameshot',
+    category: 'Battle Spell',
+    effect: 'Dorong mundur (knockback) hero dive jarak dekat & eksekusi target kabur jarak jauh.',
+  },
+  execute: {
+    id: 'execute',
+    name: 'Execute',
+    category: 'Battle Spell',
+    effect: 'True Damage yang menembus shield untuk langsung mengeksekusi target sekarat.',
+  },
+  inspire: {
+    id: 'inspire',
+    name: 'Inspire',
+    category: 'Battle Spell',
+    effect: 'Lonjakan Attack Speed, Physical PEN & lifesteal untuk menang duel 1v1 cepat.',
+  },
+  retribution: {
+    id: 'retribution',
+    name: 'Retribution',
+    category: 'Battle Spell',
+    effect: 'Amankan Turtle/Lord serta upgrade slow/steal attack/HP melawan Jungler lawan.',
   },
 };
 

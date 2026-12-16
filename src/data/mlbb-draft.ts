@@ -10,6 +10,19 @@ import {
   type CounterItem,
 } from './hero-counters';
 import { getItemIcon, getSpellIcon } from './mlbb-assets';
+import {
+  findAntiSynergyRuleBetween,
+  findSynergyRuleBetween,
+  findTeamAntiSynergies,
+  findTeamSynergies,
+  getHeroTempo,
+  hasHeroTrait,
+  isTrueMainFrontliner,
+  isTrueSemiFrontliner,
+  SQUISHY_UTILITY_SUPPORTS,
+  type AntiSynergyHit,
+  type SynergyHit,
+} from './mlbb-tactics';
 
 export interface DraftLaneDef {
   idx: number;
@@ -57,7 +70,16 @@ export interface CounterLinkGroup {
 export type CompPillarStatus = 'strong' | 'ok' | 'warn' | 'critical' | 'open';
 
 export interface TeamCompPillar {
-  id: 'frontline' | 'cc' | 'damage-balance' | 'objective-dps' | 'wave-clear' | 'peel-sustain';
+  id:
+    | 'frontline'
+    | 'cc'
+    | 'damage-balance'
+    | 'objective-dps'
+    | 'wave-clear'
+    | 'backline-access'
+    | 'tempo'
+    | 'synergy'
+    | 'peel-sustain';
   label: string;
   status: CompPillarStatus;
   statusLabel: string;
@@ -80,6 +102,17 @@ export interface TeamCompMetrics {
   dpsCarries: MlbbHero[];
   waveClearers: MlbbHero[];
   peelSupports: MlbbHero[];
+  backlineDivers: MlbbHero[];
+  earlyCount: number;
+  midCount: number;
+  lateCount: number;
+  tempoLabel: string;
+  synergies: SynergyHit[];
+  antiSynergies: AntiSynergyHit[];
+  highDashCount: number;
+  healSustainCount: number;
+  womboCcCount: number;
+  fragileBacklineCount: number;
   hasSquishySupport: boolean;
   hasFrontline: boolean;
   compScore: number; // skor kualitas komposisi tim
@@ -118,7 +151,13 @@ export interface DraftEvaluation {
   enemyCountersAlly: CounterLinkGroup[];
   allyComp: TeamCompMetrics;
   enemyComp: TeamCompMetrics;
+  enemyArchetypeAlerts: string[];
   priorityItems: PriorityCounterItem[];
+}
+
+export interface DraftTurnContext {
+  phaseKey?: DraftTurnStep['phaseKey'];
+  orderInSide?: number; // 1..5
 }
 
 export const getLaneIndex = (lane: HeroLane): number => {
@@ -129,14 +168,40 @@ export const getLaneIndex = (lane: HeroLane): number => {
 export const getCounterItemIcon = (item: CounterItem): string =>
   item.category === 'Battle Spell' ? getSpellIcon(item.name) : getItemIcon(item.name);
 
-/** Klasifikasi peran taktis hero berdasarkan role, specialties, dan ratings resmi (skala 0..10). */
-export const isMainFrontliner = (h: MlbbHero): boolean =>
-  h.roles.includes('Tank') || (h.roles.includes('Fighter') && h.ratings.durability >= 8);
+export interface LiveHeroMatchupDelta {
+  slug: string;
+  delta: number;
+}
 
-export const isSemiFrontliner = (h: MlbbHero): boolean =>
-  !isMainFrontliner(h) &&
-  ((h.roles.includes('Fighter') && h.ratings.durability >= 6) ||
-    (h.roles.includes('Support') && h.ratings.durability >= 7 && !['estes'].includes(h.slug)));
+export interface LiveHeroLadderStats {
+  slug: string;
+  winRate: number;
+  pickRate: number;
+  banRate: number;
+  beats: LiveHeroMatchupDelta[];
+  beatenBy: LiveHeroMatchupDelta[];
+}
+
+let liveMetaMap: Record<string, LiveHeroLadderStats> | null = null;
+let adminOverriddenCounterSlugs = new Set<string>();
+
+/** Pasang data statistik ladder live (Win Rate, Pick Rate, Ban Rate & counter delta) dari /api/live-meta. */
+export const setLiveMetaMap = (data: Record<string, LiveHeroLadderStats> | null): void => {
+  liveMetaMap = data;
+};
+
+/** Tandai slug hero yang counter-nya diedit manual di /admin agar selalu jadi prioritas utama. */
+export const setAdminOverriddenCounterSlugs = (slugs: Iterable<string>): void => {
+  adminOverriddenCounterSlugs = new Set(slugs);
+};
+
+export const getLiveHeroLadderStats = (slug: string): LiveHeroLadderStats | null =>
+  liveMetaMap ? liveMetaMap[slug] ?? null : null;
+
+/** Klasifikasi peran taktis nyata (bukan sekadar rating durability Wiki — Argus/Masha tidak lagi salah terhitung TB). */
+export const isMainFrontliner = (h: MlbbHero): boolean => isTrueMainFrontliner(h);
+
+export const isSemiFrontliner = (h: MlbbHero): boolean => isTrueSemiFrontliner(h);
 
 export const isHardCcHero = (h: MlbbHero): boolean =>
   h.ratings.controlEffect >= 7 ||
@@ -153,18 +218,7 @@ export const isWaveClearHero = (h: MlbbHero): boolean =>
 export const isPeelOrSustainSupport = (h: MlbbHero): boolean =>
   h.roles.includes('Support') || h.specialties.includes('Guard') || h.specialties.includes('Support');
 
-const SQUISHY_UTILITY_SUPPORTS = new Set([
-  'angela',
-  'estes',
-  'floryn',
-  'diggie',
-  'rafaela',
-  'faramis',
-  'novaria',
-  'selena',
-]);
-
-/** Hitung skor matchup antara 1 hero Tim Kita vs 1 hero Tim Lawan dari database counter resmi. */
+/** Hitung skor matchup antara 1 hero Tim Kita vs 1 hero Tim Lawan (prioritas: Override Admin -> Database Counter -> Ladder Live). */
 export const evaluatePairwise = (allySlug: string, enemySlug: string): PairwiseMatchup => {
   const allyProfile = heroCounterProfiles[allySlug];
   const enemyProfile = heroCounterProfiles[enemySlug];
@@ -197,6 +251,39 @@ export const evaluatePairwise = (allySlug: string, enemySlug: string): PairwiseM
     }
   }
 
+  // Lapisan Ladder Live (Rone Arena API): memperkaya matchup nyata patch terbaru tanpa menimpa override /admin
+  if (liveMetaMap) {
+    const allyLive = liveMetaMap[allySlug];
+    const enemyLive = liveMetaMap[enemySlug];
+    const adminLockedEnemy = adminOverriddenCounterSlugs.has(enemySlug);
+    const adminLockedAlly = adminOverriddenCounterSlugs.has(allySlug);
+
+    const allyBeatDelta = allyLive?.beats.find((b) => b.slug === enemySlug)?.delta ?? 0;
+    const enemyBeatDelta = enemyLive?.beats.find((b) => b.slug === allySlug)?.delta ?? 0;
+
+    if (allyBeatDelta > 0 && !enemyCountersAlly) {
+      if (allyCountersEnemy) {
+        score += Math.min(6, Math.round(allyBeatDelta * 1.5));
+      } else if (!adminLockedEnemy) {
+        score += Math.min(13, Math.round(allyBeatDelta * 3.2));
+        if (allyBeatDelta >= 1.8) {
+          allyCountersEnemy = true;
+        }
+      }
+    }
+
+    if (enemyBeatDelta > 0 && !allyCountersEnemy) {
+      if (enemyCountersAlly) {
+        score -= Math.min(6, Math.round(enemyBeatDelta * 1.5));
+      } else if (!adminLockedAlly) {
+        score -= Math.min(13, Math.round(enemyBeatDelta * 3.2));
+        if (enemyBeatDelta >= 1.8) {
+          enemyCountersAlly = true;
+        }
+      }
+    }
+  }
+
   return { score, allyCountersEnemy, enemyCountersAlly };
 };
 
@@ -218,6 +305,17 @@ const evaluateTeamComp = (picks: MlbbHero[]): TeamCompMetrics => {
       dpsCarries: [],
       waveClearers: [],
       peelSupports: [],
+      backlineDivers: [],
+      earlyCount: 0,
+      midCount: 0,
+      lateCount: 0,
+      tempoLabel: 'Belum Terisi',
+      synergies: [],
+      antiSynergies: [],
+      highDashCount: 0,
+      healSustainCount: 0,
+      womboCcCount: 0,
+      fragileBacklineCount: 0,
       hasSquishySupport: false,
       hasFrontline: false,
       compScore: 0,
@@ -243,6 +341,20 @@ const evaluateTeamComp = (picks: MlbbHero[]): TeamCompMetrics => {
   const dpsCarries = picks.filter(isObjectiveDpsHero);
   const waveClearers = picks.filter(isWaveClearHero);
   const peelSupports = picks.filter(isPeelOrSustainSupport);
+  const backlineDivers = picks.filter((h) => hasHeroTrait(h.slug, 'backline-diver'));
+
+  const earlyCount = picks.filter((h) => getHeroTempo(h) === 'early').length;
+  const midCount = picks.filter((h) => getHeroTempo(h) === 'mid').length;
+  const lateCount = picks.filter((h) => getHeroTempo(h) === 'late').length;
+
+  const synergies = findTeamSynergies(picks);
+  const antiSynergies = findTeamAntiSynergies(picks);
+
+  const highDashCount = picks.filter((h) => hasHeroTrait(h.slug, 'high-dash')).length;
+  const healSustainCount = picks.filter((h) => hasHeroTrait(h.slug, 'healer-sustain')).length;
+  const womboCcCount = picks.filter((h) => hasHeroTrait(h.slug, 'wombo-cc')).length;
+  const fragileBacklineCount = picks.filter((h) => hasHeroTrait(h.slug, 'fragile-backline')).length;
+
   const hasSquishySupport = picks.some((h) => SQUISHY_UTILITY_SUPPORTS.has(h.slug));
   const hasFrontline = mainTanks.length > 0 || semiTanks.length > 0;
 
@@ -490,7 +602,110 @@ const evaluateTeamComp = (picks: MlbbHero[]): TeamCompMetrics => {
     compScore -= 6;
   }
 
-  // 6. Cek duplikasi role berisiko (mis. 2 Marksman / 3+ tipis)
+  // 6. Akses Backline (Diver / Flanker / Artillery Reach)
+  const diverNames = backlineDivers.map((h) => h.name);
+  if (backlineDivers.length >= 2) {
+    pillars.push({
+      id: 'backline-access',
+      label: 'Akses Backline (Diver)',
+      status: 'strong',
+      statusLabel: 'Kuat',
+      carriers: diverNames,
+      detail: `${diverNames.slice(0, 3).join(', ')} mampu menembus garis belakang untuk mengunci Mage/MM lawan.`,
+    });
+    compScore += 4;
+  } else if (backlineDivers.length === 1) {
+    pillars.push({
+      id: 'backline-access',
+      label: 'Akses Backline (Diver)',
+      status: 'ok',
+      statusLabel: 'Cukup',
+      carriers: diverNames,
+      detail: `${diverNames[0]} menjadi tumpuan untuk mengejar & menghabisi backline lawan.`,
+    });
+    compScore += 2;
+  } else if (count >= 4) {
+    pillars.push({
+      id: 'backline-access',
+      label: 'Akses Backline (Diver)',
+      status: 'warn',
+      statusLabel: 'Sulit Jangkau',
+      carriers: [],
+      detail: 'Belum ada diver/flanker backline — rawan kesulitan menyentuh Mage/MM jarak jauh di belakang Tank tebal.',
+    });
+    warnings.push('Minim akses ke backline lawan (belum ada Assassin/Diver/Sniper).');
+    compScore -= 6;
+  }
+
+  // 7. Kurva Tempo Permainan (Early / Mid / Late Game)
+  const tempoSummary = `${earlyCount} Early · ${midCount} Mid · ${lateCount} Late`;
+  let tempoLabel = 'Seimbang';
+  if (count >= 4 && lateCount >= 4) {
+    tempoLabel = 'Terlalu Late';
+    pillars.push({
+      id: 'tempo',
+      label: 'Kurva Tempo Game',
+      status: 'critical',
+      statusLabel: 'Terlalu Late',
+      carriers: [tempoSummary],
+      detail: `${tempoSummary} — terlalu rakus farming, sangat rawan di-snowball lawan sebelum menit 8.`,
+    });
+    warnings.push(`Komposisi terlalu rakus Late Game (${tempoSummary}) — rawan kalah tempo di Early Game.`);
+    compScore -= 11;
+  } else if (count >= 4 && earlyCount >= 4 && lateCount === 0) {
+    tempoLabel = 'Full Early';
+    pillars.push({
+      id: 'tempo',
+      label: 'Kurva Tempo Game',
+      status: 'warn',
+      statusLabel: 'Wajib Snowball',
+      carriers: [tempoSummary],
+      detail: `${tempoSummary} — sangat kuat di awal, namun wajib akhiri game cepat karena scaling late game tipis.`,
+    });
+    warnings.push(`Komposisi Full Early (${tempoSummary}) — berisiko kesulitan jika match tembus menit 18+.`);
+    compScore -= 5;
+  } else if (count >= 3) {
+    tempoLabel =
+      earlyCount > lateCount ? 'Agresif Early' : lateCount > earlyCount ? 'Scaling Late' : 'Seimbang';
+    pillars.push({
+      id: 'tempo',
+      label: 'Kurva Tempo Game',
+      status: earlyCount >= 1 && lateCount >= 1 ? 'strong' : 'ok',
+      statusLabel: tempoLabel,
+      carriers: [tempoSummary],
+      detail:
+        earlyCount >= 1 && lateCount >= 1
+          ? `Tempo seimbang (${tempoSummary}) — aman menahan early sekaligus punya jaminan scaling di late game.`
+          : `Pola tempo ${tempoLabel.toLowerCase()} (${tempoSummary}).`,
+    });
+    if (earlyCount >= 1 && lateCount >= 1) compScore += 4;
+  }
+
+  // 8. Sinergi Combo & Anti-Sinergi Satu Tim
+  if (synergies.length > 0) {
+    const topSyn = synergies.slice(0, 3);
+    const synCarriers = topSyn.map((s) => `${s.a.name} + ${s.b.name}`);
+    pillars.push({
+      id: 'synergy',
+      label: 'Sinergi Combo Tim',
+      status: synergies.length >= 2 ? 'strong' : 'ok',
+      statusLabel: `${synergies.length} Combo`,
+      carriers: synCarriers,
+      detail: `${topSyn[0].a.name} + ${topSyn[0].b.name} (${topSyn[0].label}): ${topSyn[0].detail}`,
+    });
+    strengths.push(
+      `Sinergi combo aktif: ${topSyn.slice(0, 2).map((s) => `${s.a.name} + ${s.b.name} (${s.label})`).join(' · ')}.`
+    );
+    compScore += Math.min(14, synergies.length * 6);
+  }
+
+  if (antiSynergies.length > 0) {
+    const topAnti = antiSynergies[0];
+    warnings.push(`Anti-sinergi (${topAnti.a.name} + ${topAnti.b.name}): ${topAnti.detail}`);
+    compScore -= Math.min(16, antiSynergies.reduce((sum, a) => sum + a.penalty, 0));
+  }
+
+  // 9. Cek duplikasi role berisiko (mis. 2 Marksman / 3+ tipis)
   const mmCount = picks.filter((h) => h.roles.includes('Marksman') && !h.roles.includes('Tank')).length;
   if (mmCount >= 2) {
     warnings.push(`Ada ${mmCount} Marksman dalam 1 tim — rawan di-snowball early game & kekurangan badan.`);
@@ -512,6 +727,17 @@ const evaluateTeamComp = (picks: MlbbHero[]): TeamCompMetrics => {
     dpsCarries,
     waveClearers,
     peelSupports,
+    backlineDivers,
+    earlyCount,
+    midCount,
+    lateCount,
+    tempoLabel,
+    synergies,
+    antiSynergies,
+    highDashCount,
+    healSustainCount,
+    womboCcCount,
+    fragileBacklineCount,
     hasSquishySupport,
     hasFrontline,
     compScore,
@@ -704,6 +930,34 @@ export const evaluateDraft5v5 = (
     .sort((a, b) => b.count - a.count || a.item.name.localeCompare(b.item.name))
     .slice(0, 8);
 
+  // Deteksi pola / arketipe komposisi lawan untuk panduan counter kolektif
+  const enemyArchetypeAlerts: string[] = [];
+  if (enemyComp.highDashCount >= 2) {
+    enemyArchetypeAlerts.push(
+      `Lawan punya ${enemyComp.highDashCount} hero mobilitas/dash tinggi — prioritaskan Phoveus, Minsitthar, Khufra, atau Franco.`
+    );
+  }
+  if (enemyComp.healSustainCount >= 2) {
+    enemyArchetypeAlerts.push(
+      `Lawan condong Heal/Sustain (${enemyComp.healSustainCount} hero) — wajib Anti-Heal cepat & AoE burst (Baxia, Luo Yi, Ixia).`
+    );
+  }
+  if (enemyComp.womboCcCount >= 2) {
+    enemyArchetypeAlerts.push(
+      `Lawan punya ${enemyComp.womboCcCount} inisiator Wombo-Combo CC — pertimbangkan Diggie, hero kebal CC, atau Purify.`
+    );
+  }
+  if (enemyComp.lateCount >= 3) {
+    enemyArchetypeAlerts.push(
+      `Komposisi lawan rakus Late Game (${enemyComp.lateCount} hero) — tekan di Early Game & amankan objektif cepat.`
+    );
+  }
+  if (enemyComp.fragileBacklineCount >= 2 && allyComp.backlineDivers.length === 0 && allyHeroes.length >= 2) {
+    enemyArchetypeAlerts.push(
+      `Lawan punya ${enemyComp.fragileBacklineCount} backline tipis tetapi tim kita belum punya Diver/Flanker untuk menjangkaunya.`
+    );
+  }
+
   return {
     allyCount: allyHeroes.length,
     enemyCount: enemyHeroes.length,
@@ -721,17 +975,19 @@ export const evaluateDraft5v5 = (
     ),
     allyComp,
     enemyComp,
+    enemyArchetypeAlerts,
     priorityItems,
   };
 };
 
-/** Rekomendasi Hero Counter Terbaik yang sekaligus menutupi kekurangan komposisi (TB, CC, Magic/Phys) Tim Kita. */
+/** Rekomendasi Hero Counter Terbaik yang sekaligus menutupi kekurangan komposisi (TB, CC, Magic/Phys, Sinergi, Tempo, Arketipe & Fase Draft) Tim Kita. */
 export const computeCounterRecommendations = (
   state: DraftState,
   allHeroes: MlbbHero[],
   heroMap: Map<string, MlbbHero>,
   laneFilter: HeroLane | 'all' = 'all',
-  limit = 8
+  limit = 8,
+  turnCtx?: DraftTurnContext
 ): CounterPickRecommendation[] => {
   const unavailable = getUnavailableSlugs(state);
   const enemyHeroes = state.enemy
@@ -743,7 +999,12 @@ export const computeCounterRecommendations = (
     .filter((h): h is MlbbHero => Boolean(h));
 
   const allyComp = evaluateTeamComp(allyHeroes);
+  const enemyComp = evaluateTeamComp(enemyHeroes);
   const emptyLaneIndices = DRAFT_LANES.filter((d) => !state.ally[d.idx]).map((d) => d.idx);
+
+  const pickOrder = turnCtx?.orderInSide ?? allyHeroes.length + 1;
+  const isEarlyBlindPhase = pickOrder <= 2 && enemyHeroes.length <= 1;
+  const isLastPickPhase = pickOrder >= 4 && enemyHeroes.length >= 3;
 
   const needsMainTank = allyHeroes.length >= 1 && allyComp.mainTanks.length === 0;
   const needsCc = allyHeroes.length >= 1 && allyComp.hardCcHeroes.length < 2;
@@ -751,6 +1012,10 @@ export const computeCounterRecommendations = (
   const needsPhysical = allyHeroes.length >= 2 && allyComp.physicalCount === 0 && allyComp.mixedCount === 0;
   const needsDps = allyHeroes.length >= 2 && allyComp.dpsCarries.length === 0;
   const needsWaveClear = allyHeroes.length >= 2 && allyComp.waveClearers.length === 0;
+  const needsBacklineDiver =
+    allyHeroes.length >= 2 &&
+    allyComp.backlineDivers.length === 0 &&
+    enemyComp.fragileBacklineCount >= 1;
 
   const openLanesSet = new Set(emptyLaneIndices.map((idx) => DRAFT_LANES[idx].lane));
 
@@ -843,12 +1108,94 @@ export const computeCounterRecommendations = (
       score -= 18; // Hindari dobel support tipis tanpa TB
     }
 
+    // 3b. Sinergi Combo & Anti-Sinergi dengan hero yang sudah dipilih Tim Kita
+    let bestSynergyAlly: MlbbHero | null = null;
+    let bestSynergyWeight = 0;
+    for (const ally of allyHeroes) {
+      const syn = findSynergyRuleBetween(cand.slug, ally.slug);
+      if (syn) {
+        score += Math.round(syn.weight * 0.9);
+        if (syn.weight > bestSynergyWeight) {
+          bestSynergyWeight = syn.weight;
+          bestSynergyAlly = ally;
+        }
+      }
+      const anti = findAntiSynergyRuleBetween(cand.slug, ally.slug);
+      if (anti) {
+        score -= anti.penalty;
+      }
+    }
+    if (bestSynergyAlly) {
+      reasonTags.push(`Sinergi ${bestSynergyAlly.name}`);
+    }
+
+    // 3c. Counter Arketipe Kolektif Lawan (Anti-Dash, Anti-Heal/AoE, Anti-CC, Akses Backline)
+    let hitArchetypeCounter = false;
+    if (enemyComp.highDashCount >= 2 && hasHeroTrait(cand.slug, 'anti-dash')) {
+      score += Math.min(16, enemyComp.highDashCount * 6);
+      reasonTags.push(`Anti-Dash (${enemyComp.highDashCount} lawan)`);
+      hitArchetypeCounter = true;
+    }
+    if (enemyComp.healSustainCount >= 2 && hasHeroTrait(cand.slug, 'anti-heal-aoe')) {
+      score += Math.min(15, enemyComp.healSustainCount * 5);
+      reasonTags.push('Anti-Heal / AoE');
+      hitArchetypeCounter = true;
+    }
+    if (enemyComp.womboCcCount >= 2 && hasHeroTrait(cand.slug, 'anti-cc')) {
+      score += Math.min(16, enemyComp.womboCcCount * 6);
+      reasonTags.push('Anti-CC Combo');
+      hitArchetypeCounter = true;
+    }
+    if (needsBacklineDiver && hasHeroTrait(cand.slug, 'backline-diver')) {
+      score += enemyComp.fragileBacklineCount >= 2 ? 12 : 8;
+      reasonTags.push('Incar Backline');
+    }
+
+    // 3d. Kurva Tempo Game (Early / Mid / Late Balance & Counter)
+    const candTempo = getHeroTempo(cand);
+    if (allyComp.lateCount >= 3) {
+      if (candTempo === 'late') score -= 9;
+      else if (candTempo === 'early') {
+        score += 9;
+        reasonTags.push('Stabilkan Early');
+      } else {
+        score += 4;
+      }
+    } else if (allyComp.earlyCount >= 3 && allyComp.lateCount === 0 && candTempo === 'late') {
+      score += 8;
+      reasonTags.push('Scaling Late');
+    }
+    if (enemyComp.lateCount >= 3 && candTempo === 'early') {
+      score += 7;
+      if (reasonTags.length < 3) reasonTags.push('Tekan Early');
+    }
+
+    // 3e. Kesadaran Urutan Giliran Draft (Early Safe/Flex Blind Pick vs Deadly Last Pick)
+    if (isEarlyBlindPhase) {
+      if (hasHeroTrait(cand.slug, 'cheese-last-pick')) {
+        score -= 13; // Hindari blind pick hero yang sangat mudah di-hard counter di Pick 1-2
+      }
+      if (hasHeroTrait(cand.slug, 'safe-blind-pick')) {
+        score += 6;
+      }
+      if (cand.lanes.length >= 2) {
+        score += 5;
+        if (reasonTags.length < 2) reasonTags.push('Flex / Aman Blind');
+      }
+    } else if (isLastPickPhase && hasHeroTrait(cand.slug, 'cheese-last-pick')) {
+      if ((counters.length > 0 || hitArchetypeCounter) && risks.length === 0) {
+        score += 11; // Momen emas Last Pick (lawan tak bisa merespons lagi!)
+        reasonTags.unshift('Last Pick Jitu');
+      }
+    }
+
     if (counters.length > 0) {
       reasonTags.unshift(`Counter ${counters.length} lawan`);
     }
 
-    // 4. Bonus hero meta secara proporsional (tidak menenggelamkan counter & proporsi tim)
+    // 4. Bonus hero meta & statistik ladder live (Win Rate & Ban Rate aktual) secara proporsional
     const metaRank = getHeroMetaRank(cand.slug);
+    const liveStats = getLiveHeroLadderStats(cand.slug);
     if (metaRank !== null) {
       if (enemyHeroes.length === 0) {
         score += Math.max(2, Math.round(7.5 - (metaRank - 1) * 0.35));
@@ -857,6 +1204,25 @@ export const computeCounterRecommendations = (
       }
       if (reasonTags.length < 2) {
         reasonTags.push(`Meta #${metaRank}`);
+      }
+    }
+
+    if (liveStats) {
+      if (liveStats.winRate >= 51.5) {
+        score += Math.min(9, Math.round((liveStats.winRate - 50.5) * 1.3));
+      } else if (liveStats.winRate > 0 && liveStats.winRate < 46.5) {
+        score -= Math.min(6, Math.round((47.5 - liveStats.winRate) * 1.1));
+      }
+      if (liveStats.banRate >= 25) {
+        // Hero prioritas ban yang lolos ke fase pick -> bernilai tinggi untuk langsung diamankan
+        score += Math.min(8, Math.round(liveStats.banRate * 0.11));
+      }
+      if (reasonTags.length < 3) {
+        if (liveStats.banRate >= 40) {
+          reasonTags.push(`Open Ban ${liveStats.banRate.toFixed(0)}%`);
+        } else if (liveStats.winRate >= 52.5) {
+          reasonTags.push(`WR ${liveStats.winRate.toFixed(1)}%`);
+        }
       }
     }
 
@@ -1093,23 +1459,30 @@ const PRIORITY_META_BANS: readonly string[] = [
   ...SECONDARY_META_BANS.filter((slug) => !META_HERO_RANKING.includes(slug)),
 ];
 
-/** Hitung rekomendasi hero Ban prioritas untuk giliran ban tim aktif (melindungi pick sendiri + ancaman meta). */
+/** Hitung rekomendasi hero Ban prioritas untuk giliran ban tim aktif (Protect Ban, Synergy Denial, Choke Ban Fase 2 & Ancaman Meta). */
 export const computeBanRecommendations = (
   state: DraftState,
   side: DraftSide,
   allHeroes: MlbbHero[],
   heroMap: Map<string, MlbbHero>,
-  limit = 6
+  limit = 6,
+  turnCtx?: DraftTurnContext
 ): BanRecommendation[] => {
   const unavailable = getUnavailableSlugs(state);
   const mySlugs = (side === 'ally' ? state.ally : state.enemy).filter(Boolean) as string[];
   const oppPicks = side === 'ally' ? state.enemy : state.ally;
-  const oppOpenLanes = new Set(
-    DRAFT_LANES.filter((d) => !oppPicks[d.idx]).map((d) => d.lane)
-  );
+  const oppOpenLaneDefs = DRAFT_LANES.filter((d) => !oppPicks[d.idx]);
+  const oppOpenLanes = new Set(oppOpenLaneDefs.map((d) => d.lane));
   const myHeroes = mySlugs
     .map((s) => heroMap.get(s))
     .filter((h): h is MlbbHero => Boolean(h));
+  const oppHeroes = oppPicks
+    .map((s) => (s ? heroMap.get(s) ?? null : null))
+    .filter((h): h is MlbbHero => Boolean(h));
+
+  const myComp = evaluateTeamComp(myHeroes);
+  const isChokeBanPhase =
+    turnCtx?.phaseKey === 'ban2' || (oppHeroes.length >= 2 && oppOpenLanes.size > 0 && oppOpenLanes.size <= 3);
 
   const scored: BanRecommendation[] = [];
 
@@ -1118,8 +1491,10 @@ export const computeBanRecommendations = (
 
     let score = 0;
     const protects: MlbbHero[] = [];
+    let synergyDenyTarget: MlbbHero | null = null;
+    let archetypeProtectReason = '';
 
-    // 1. Fase Ban 2 / setelah ada pick: ban hero yang paling keras meng-counter hero yang sudah kita ambil!
+    // 1. Protect Ban: ban hero yang paling keras meng-counter hero yang sudah kita ambil!
     for (const myHero of myHeroes) {
       const pair = evaluatePairwise(myHero.slug, cand.slug);
       if (pair.enemyCountersAlly) {
@@ -1128,17 +1503,68 @@ export const computeBanRecommendations = (
       }
     }
 
-    // 2. Prioritaskan ban hero yang mengisi lane lawan yang masih kosong (target ban)
-    if (oppOpenLanes.size > 0 && oppOpenLanes.size < 5) {
-      const fillsOppOpenLane = cand.lanes.some((l) => oppOpenLanes.has(l));
-      if (fillsOppOpenLane) score += protects.length > 0 ? 12 : 8;
-      else if (protects.length === 0) score -= 8;
+    // 1b. Archetype Protection Ban (mis. tim kita punya Wombo-Combo CC -> wajib ban Diggie!)
+    if (myComp.womboCcCount >= 2 && cand.slug === 'diggie') {
+      score += 24;
+      archetypeProtectReason = 'Lindungi Combo CC';
+    } else if (myComp.highDashCount >= 2 && (cand.slug === 'phoveus' || cand.slug === 'minsitthar' || cand.slug === 'khufra')) {
+      score += 18;
+      archetypeProtectReason = 'Lindungi Tim Dash';
+    } else if (myComp.healSustainCount >= 2 && (cand.slug === 'baxia' || cand.slug === 'luo-yi')) {
+      score += 16;
+      archetypeProtectReason = 'Lindungi Sustain';
     }
 
-    // 3. Ancaman seimbang: kombinasi hero meta, playmaker/counter tinggi, & stat offense/CC
+    // 1c. Synergy Denial Ban: putus pasangan combo mematikan hero yang sudah di-pick lawan!
+    const fillsOppOpenLane = oppOpenLanes.size > 0 && cand.lanes.some((l) => oppOpenLanes.has(l));
+    if (oppHeroes.length > 0 && (oppOpenLanes.size === 0 || fillsOppOpenLane)) {
+      let bestSynWeight = 0;
+      for (const oppHero of oppHeroes) {
+        const syn = findSynergyRuleBetween(cand.slug, oppHero.slug);
+        if (syn && syn.weight > bestSynWeight) {
+          bestSynWeight = syn.weight;
+          synergyDenyTarget = oppHero;
+        }
+      }
+      if (bestSynWeight > 0) {
+        score += Math.round(bestSynWeight * 1.45);
+      }
+    }
+
+    // 2. Choke Ban Fase 2 / Target Ban ke lane lawan yang masih kosong
+    if (oppOpenLanes.size > 0 && oppOpenLanes.size < 5) {
+      if (fillsOppOpenLane) {
+        if (isChokeBanPhase) {
+          score += oppOpenLanes.size <= 2 ? 18 : 12;
+        } else {
+          score += protects.length > 0 ? 12 : 8;
+        }
+      } else if (isChokeBanPhase) {
+        // Lawan sudah mengunci semua lane milik hero ini -> kecil peluang mereka pick lagi di Ban Fase 2
+        score -= protects.length > 0 ? 28 : 24;
+      } else if (protects.length === 0 && !archetypeProtectReason) {
+        score -= 8;
+      }
+    }
+
+    // 3. Ancaman seimbang: statistik Ban/Win Rate ladder live + hero meta WSP + stat offense/CC
     const primaryMetaRank = getHeroMetaRank(cand.slug);
     const metaIdx = PRIORITY_META_BANS.indexOf(cand.slug);
-    if (primaryMetaRank !== null) {
+    const liveStats = getLiveHeroLadderStats(cand.slug);
+
+    if (liveStats) {
+      if (liveStats.banRate >= 8) {
+        score += Math.min(24, Math.round(liveStats.banRate * 0.3));
+      }
+      if (liveStats.winRate >= 52) {
+        score += Math.min(8, Math.round((liveStats.winRate - 51) * 1.15));
+      }
+      if (primaryMetaRank !== null) {
+        score += Math.max(3, Math.round(8 - (primaryMetaRank - 1) * 0.3));
+      } else if (metaIdx !== -1) {
+        score += Math.max(2, Math.round(5 - (metaIdx - META_HERO_RANKING.length) * 0.25));
+      }
+    } else if (primaryMetaRank !== null) {
       score += Math.max(6, Math.round(14 - (primaryMetaRank - 1) * 0.45));
     } else if (metaIdx !== -1) {
       score += Math.max(6, Math.round(13 - (metaIdx - META_HERO_RANKING.length) * 0.45));
@@ -1148,8 +1574,21 @@ export const computeBanRecommendations = (
     let reason = primaryMetaRank !== null ? `Hero Meta #${primaryMetaRank}` : 'Ancaman playmaker / CC';
     if (protects.length >= 2) {
       reason = `Counter ${protects.map((h) => h.name).slice(0, 2).join(' & ')}`;
+    } else if (archetypeProtectReason) {
+      reason = archetypeProtectReason;
     } else if (protects.length === 1) {
       reason = `Lindungi ${protects[0].name}`;
+    } else if (synergyDenyTarget) {
+      reason = `Putus combo ${synergyDenyTarget.name}`;
+    } else if (isChokeBanPhase && fillsOppOpenLane) {
+      const hitDef = oppOpenLaneDefs.find((d) => cand.lanes.includes(d.lane));
+      reason = hitDef
+        ? `Choke ban ${hitDef.short}${liveStats && liveStats.winRate >= 51 ? ` · WR ${liveStats.winRate.toFixed(0)}%` : ''}`
+        : `Target ban lane lawan`;
+    } else if (liveStats && liveStats.banRate >= 18) {
+      reason = `Ban ${liveStats.banRate.toFixed(1)}% · WR ${liveStats.winRate.toFixed(1)}%`;
+    } else if (liveStats && liveStats.winRate >= 53) {
+      reason = `WR ${liveStats.winRate.toFixed(1)}% (Meta)`;
     } else if (oppOpenLanes.size > 0 && oppOpenLanes.size < 5) {
       const openHit = cand.lanes.find((l) => oppOpenLanes.has(l));
       if (openHit) reason = `Target ban ${openHit}`;
@@ -1168,17 +1607,18 @@ export const computeBanRecommendations = (
     .slice(0, limit);
 };
 
-/** Rekomendasi pick terbaik untuk sisi mana pun ('ally' atau 'enemy') dengan mempertimbangkan counter & komposisi 5-stack. */
+/** Rekomendasi pick terbaik untuk sisi mana pun ('ally' atau 'enemy') dengan mempertimbangkan counter, sinergi, arketipe & komposisi 5-stack. */
 export const computeSidePickRecommendations = (
   state: DraftState,
   side: DraftSide,
   allHeroes: MlbbHero[],
   heroMap: Map<string, MlbbHero>,
   laneFilter: HeroLane | 'all' = 'all',
-  limit = 8
+  limit = 8,
+  turnCtx?: DraftTurnContext
 ): CounterPickRecommendation[] => {
   if (side === 'ally') {
-    return computeCounterRecommendations(state, allHeroes, heroMap, laneFilter, limit);
+    return computeCounterRecommendations(state, allHeroes, heroMap, laneFilter, limit, turnCtx);
   }
   const flipped: DraftState = {
     ally: state.enemy,
@@ -1186,7 +1626,7 @@ export const computeSidePickRecommendations = (
     allyBans: state.enemyBans,
     enemyBans: state.allyBans,
   };
-  return computeCounterRecommendations(flipped, allHeroes, heroMap, laneFilter, limit);
+  return computeCounterRecommendations(flipped, allHeroes, heroMap, laneFilter, limit, turnCtx);
 };
 
 // ============================================================================
@@ -1220,9 +1660,14 @@ export const chooseBotDraftMove = (
   allHeroes: MlbbHero[],
   heroMap: Map<string, MlbbHero>
 ): BotDraftDecision | null => {
+  const turnCtx: DraftTurnContext = {
+    phaseKey: step.phaseKey,
+    orderInSide: step.orderInSide,
+  };
+
   if (step.action === 'ban') {
     const poolSize = difficulty === 'pro' ? 3 : 8;
-    const candidates = computeBanRecommendations(state, step.side, allHeroes, heroMap, poolSize);
+    const candidates = computeBanRecommendations(state, step.side, allHeroes, heroMap, poolSize, turnCtx);
     if (candidates.length === 0) return null;
 
     let weights: number[];
@@ -1251,7 +1696,7 @@ export const chooseBotDraftMove = (
   // Kumpulkan kandidat lintas semua lane kosong agar Bot selalu menjaga 5 lane utuh & seimbang
   const candidateMap = new Map<string, CounterPickRecommendation>();
 
-  const globalRecs = computeSidePickRecommendations(state, step.side, allHeroes, heroMap, 'all', 24);
+  const globalRecs = computeSidePickRecommendations(state, step.side, allHeroes, heroMap, 'all', 24, turnCtx);
   globalRecs.forEach((rec) => {
     if (openIndices.includes(rec.suggestedSlotIdx) && !candidateMap.has(rec.hero.slug)) {
       candidateMap.set(rec.hero.slug, rec);
@@ -1261,7 +1706,7 @@ export const chooseBotDraftMove = (
   // Pastikan setiap lane kosong punya minimal beberapa kandidat kuat (terutama di early pick)
   openIndices.forEach((laneIdx) => {
     const laneDef = DRAFT_LANES[laneIdx];
-    const perLane = computeSidePickRecommendations(state, step.side, allHeroes, heroMap, laneDef.lane, 5);
+    const perLane = computeSidePickRecommendations(state, step.side, allHeroes, heroMap, laneDef.lane, 5, turnCtx);
     perLane.forEach((rec) => {
       const existing = candidateMap.get(rec.hero.slug);
       if (!existing || rec.score > existing.score) {
@@ -1295,13 +1740,20 @@ export const chooseBotDraftMove = (
     .map((rec) => {
       let score = rec.score;
 
-      // Early pick: utamakan flex / frontline / Mage / Fighter daripada blind Marksman rentan
+      // Early pick: utamakan flex / frontline / Mage / Fighter + hero prioritas ban yang lolos
       if (isEarlyPick && oppPickedCount <= 1) {
         if (rec.hero.roles.includes('Tank') || rec.hero.roles.includes('Mage') || rec.hero.roles.includes('Fighter')) {
           score += 5;
         }
         if (rec.hero.lanes.length >= 2) {
           score += 4; // Nilai plus flex pick!
+        }
+      }
+
+      if (difficulty === 'pro' && isEarlyPick) {
+        const live = getLiveHeroLadderStats(rec.hero.slug);
+        if (live && live.banRate >= 45) {
+          score += 5; // Bot Pro langsung amankan power pick S-tier yang tidak di-ban
         }
       }
 

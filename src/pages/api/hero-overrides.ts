@@ -5,6 +5,7 @@ import {
   getEmblemStats,
   getItemIcon,
   getSpellIcon,
+  getSpellInfo,
   getTalentIcon,
   getTalentInfo,
 } from '../../data/mlbb-assets';
@@ -61,9 +62,12 @@ const resolveOverrideForPage = (ov: HeroOverrideRecord) => {
   }
 
   if (ov.spell !== undefined) {
+    const sInfo = getSpellInfo(ov.spell);
     resolved.spellInfo = {
       name: ov.spell,
       icon: getSpellIcon(ov.spell),
+      cooldown: sInfo?.cooldown ?? '',
+      effect: sInfo?.effect ?? '',
     };
   }
 

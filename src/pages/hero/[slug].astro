@@ -20,6 +20,7 @@ import {
   getHeroSplashArt,
   getItemIcon,
   getSpellIcon,
+  getSpellInfo,
   getTalentIcon,
   getTalentInfo,
   type HeroSkill,
@@ -132,6 +133,7 @@ const parseEmblemSpec = (raw: string) => {
 const emblemSpec = parseEmblemSpec(detail.emblem);
 const emblemStats = getEmblemStats(emblemSpec.emblem);
 const emblemTierDefaults = ['Tier 1', 'Tier 2', 'Core'] as const;
+const spellInfo = getSpellInfo(detail.spell);
 
 const clientPayload = {
   hero: {
@@ -741,21 +743,27 @@ const heroPageSchemas = [
                   </ul>
                 </div>
                 <div class="loadout-card loadout-spell">
-                  <img
-                    class="spell-icon"
-                    data-live-spell-icon
-                    src={getSpellIcon(detail.spell)}
-                    alt=""
-                    width="38"
-                    height="38"
-                    loading="lazy"
-                    decoding="async"
-                    aria-hidden="true"
-                  />
-                  <div class="spell-copy">
+                  <div class="emblem-card-head">
                     <span class="loadout-label">BATTLE SPELL</span>
+                    {spellInfo?.cooldown && (
+                      <span class="spell-cd-badge" data-live-spell-cd>{spellInfo.cooldown}</span>
+                    )}
+                  </div>
+                  <div class="spell-main-row">
+                    <img
+                      class="spell-icon"
+                      data-live-spell-icon
+                      src={getSpellIcon(detail.spell)}
+                      alt=""
+                      width="44"
+                      height="44"
+                      loading="lazy"
+                      decoding="async"
+                      aria-hidden="true"
+                    />
                     <strong class="loadout-value" data-live-spell-name translate="no">{detail.spell}</strong>
                   </div>
+                  <p class="spell-effect-text" data-live-spell-effect>{spellInfo?.effect ?? ''}</p>
                 </div>
               </div>
             </div>
@@ -800,7 +808,7 @@ const heroPageSchemas = [
               </div>
             </div>
 
-            <div class="detail-block block-divider">
+            <div class="detail-block block-divider" data-live-counter-items-block>
               <h3 class="block-heading">REKOMENDASI ITEM &amp; SPELL COUNTER</h3>
               <ul class="item-counter-list" data-live-counter-items>
                 {counterItems.map((item) => (
@@ -1905,7 +1913,7 @@ const heroPageSchemas = [
 
   .loadout-row {
     display: grid;
-    grid-template-columns: minmax(0, 2.75fr) minmax(0, 0.72fr);
+    grid-template-columns: minmax(0, 2.5fr) minmax(0, 0.95fr);
     gap: 0.65rem;
     align-items: stretch;
   }
@@ -2099,26 +2107,51 @@ const heroPageSchemas = [
 
   .loadout-spell {
     display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.58rem;
+    background-color: var(--color-surface-muted);
+    border-color: var(--color-border-strong);
+    border-top: 3px solid var(--gold-flood);
+  }
+
+  .spell-cd-badge {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    background-color: var(--gold-stub);
-    border-color: var(--color-rule);
-    color: var(--pine-deep);
+    padding: 0.12rem 0.46rem;
+    border-radius: 4px;
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-ink-muted);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spell-main-row {
+    display: flex;
+    align-items: center;
+    gap: 0.68rem;
   }
 
   .spell-icon {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     object-fit: cover;
-    border: 1.5px solid var(--pine-deep);
+    border: 2px solid var(--gold-flood);
+    background-color: var(--color-band-deep);
     flex-shrink: 0;
   }
 
-  .spell-copy {
-    display: grid;
-    gap: 0.12rem;
+  .spell-effect-text {
+    margin: 0;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--color-border-strong);
+    font-size: 0.74rem;
+    line-height: 1.48;
+    color: var(--color-ink-muted);
   }
 
   .loadout-label {
@@ -2128,18 +2161,10 @@ const heroPageSchemas = [
     color: var(--color-ink-subtle);
   }
 
-  .loadout-spell .loadout-label {
-    color: rgba(19, 36, 30, 0.74);
-  }
-
   .loadout-value {
-    font-size: 0.88rem;
+    font-size: 0.96rem;
     font-weight: 800;
     color: var(--color-heading);
-  }
-
-  .loadout-spell .loadout-value {
-    color: var(--pine-deep);
   }
 
   /* Ratings & Base Stats */
@@ -2627,9 +2652,21 @@ const heroPageSchemas = [
     color: var(--badge-magic-ink);
   }
 
+  .cat-sepatu {
+    background-color: var(--color-surface-muted);
+    color: var(--color-heading);
+    border: 1px solid var(--color-border-strong);
+  }
+
   .cat-battle-spell {
     background-color: var(--gold-stub);
     color: var(--pine-deep);
+  }
+
+  .item-counter-empty {
+    font-size: var(--text-sm);
+    color: var(--color-ink-subtle);
+    font-style: italic;
   }
 
   .item-effect {
@@ -3420,7 +3457,7 @@ const heroPageSchemas = [
         stats?: Array<{ label: string; value: string }>;
         talents: Array<{ name: string; icon: string; tierLabel?: string; effect?: string }>;
       };
-      spellInfo?: { name: string; icon: string };
+      spellInfo?: { name: string; icon: string; cooldown?: string; effect?: string };
       playstyle?: string;
       counteredByHeroes?: Array<{ slug: string; name: string; icon: string; meta: string }>;
       strongAgainstHeroes?: Array<{ slug: string; name: string; icon: string }>;
@@ -3538,8 +3575,16 @@ const heroPageSchemas = [
       if (resolved.spellInfo) {
         const spellIconEl = document.querySelector<HTMLImageElement>('[data-live-spell-icon]');
         const spellNameEl = document.querySelector<HTMLElement>('[data-live-spell-name]');
+        const spellCdEl = document.querySelector<HTMLElement>('[data-live-spell-cd]');
+        const spellEffEl = document.querySelector<HTMLElement>('[data-live-spell-effect]');
         if (spellIconEl) spellIconEl.src = resolved.spellInfo.icon;
         if (spellNameEl) spellNameEl.textContent = resolved.spellInfo.name;
+        if (spellCdEl && resolved.spellInfo.cooldown !== undefined) {
+          spellCdEl.textContent = resolved.spellInfo.cooldown;
+        }
+        if (spellEffEl && resolved.spellInfo.effect !== undefined) {
+          spellEffEl.textContent = resolved.spellInfo.effect;
+        }
         data.detail.spell = resolved.spellInfo.name;
       }
 
@@ -3576,33 +3621,39 @@ const heroPageSchemas = [
         const listEl = document.querySelector<HTMLUListElement>('[data-live-counter-items]');
         if (listEl) {
           listEl.replaceChildren();
-          resolved.counterItemsList.forEach((item) => {
-            const li = makeScoped('li', 'item-counter-card');
-            const img = makeScoped('img', 'counter-item-icon');
-            img.src = item.icon;
-            img.alt = '';
-            img.width = 42;
-            img.height = 42;
-            img.loading = 'lazy';
-            img.decoding = 'async';
-            img.setAttribute('aria-hidden', 'true');
-            const body = makeScoped('div', 'item-body');
-            const head = makeScoped('div', 'item-head');
-            const nm = makeScoped('strong', 'item-name');
-            nm.translate = false;
-            nm.textContent = item.name;
-            const cat = makeScoped(
-              'span',
-              `item-cat cat-${item.category.toLowerCase().replace(/\s+/g, '-')}`
-            );
-            cat.textContent = item.category;
-            head.append(nm, cat);
-            const eff = makeScoped('p', 'item-effect');
-            eff.textContent = item.effect;
-            body.append(head, eff);
-            li.append(img, body);
-            listEl.append(li);
-          });
+          if (resolved.counterItemsList.length === 0) {
+            const emptyLi = makeScoped('li', 'item-counter-empty');
+            emptyLi.textContent = 'Belum ada rekomendasi item/spell counter khusus untuk hero ini.';
+            listEl.append(emptyLi);
+          } else {
+            resolved.counterItemsList.forEach((item) => {
+              const li = makeScoped('li', 'item-counter-card');
+              const img = makeScoped('img', 'counter-item-icon');
+              img.src = item.icon;
+              img.alt = '';
+              img.width = 42;
+              img.height = 42;
+              img.loading = 'lazy';
+              img.decoding = 'async';
+              img.setAttribute('aria-hidden', 'true');
+              const body = makeScoped('div', 'item-body');
+              const head = makeScoped('div', 'item-head');
+              const nm = makeScoped('strong', 'item-name');
+              nm.translate = false;
+              nm.textContent = item.name;
+              const cat = makeScoped(
+                'span',
+                `item-cat cat-${item.category.toLowerCase().replace(/\s+/g, '-')}`
+              );
+              cat.textContent = item.category;
+              head.append(nm, cat);
+              const eff = makeScoped('p', 'item-effect');
+              eff.textContent = item.effect;
+              body.append(head, eff);
+              li.append(img, body);
+              listEl.append(li);
+            });
+          }
         }
         data.counterItemNames = resolved.counterItemsList.map((it) => it.name);
       }

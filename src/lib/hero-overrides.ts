@@ -173,7 +173,7 @@ export const sanitizeHeroOverride = (
           .map((id) => id.trim())
           .filter((id) => VALID_COUNTER_ITEM_IDS.has(id))
       )
-    ).slice(0, 8);
+    ).slice(0, 3);
     record.counterItems = clean;
   }
 
