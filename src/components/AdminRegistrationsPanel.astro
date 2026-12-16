@@ -618,6 +618,7 @@ const { initialItems } = Astro.props;
         const haystack = [
           item.code,
           item.nickname,
+          item.mlbbId || '',
           item.tier,
           item.roles.join(' '),
           item.discordUsername || '',
@@ -688,8 +689,8 @@ const { initialItems } = Astro.props;
 
               <div class="reg-meta-grid">
                 <div class="reg-meta-cell">
-                  <span class="reg-meta-label">Nickname / ID MLBB</span>
-                  <span class="reg-meta-val">${escapeHtml(item.nickname)}</span>
+                  <span class="reg-meta-label">Nickname &amp; ID MLBB</span>
+                  <span class="reg-meta-val">${escapeHtml(item.nickname)}${item.mlbbId ? ` <span style="opacity:0.7;font-weight:600">(${escapeHtml(item.mlbbId)})</span>` : ''}</span>
                 </div>
                 <div class="reg-meta-cell">
                   <span class="reg-meta-label">Tier Saat Ini</span>

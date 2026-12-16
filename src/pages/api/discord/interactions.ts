@@ -213,7 +213,8 @@ export const POST: APIRoute = async ({ request }) => {
       { name: 'Kode', value: `\`${entry.code}\``, inline: true },
       { name: 'Status', value: statusLabel, inline: true },
       { name: 'Tier MLBB', value: entry.tier, inline: true },
-      { name: 'Nickname / ID MLBB', value: entry.nickname, inline: false },
+      { name: 'Nickname MLBB', value: entry.nickname, inline: true },
+      ...(entry.mlbbId ? [{ name: 'ID MLBB', value: entry.mlbbId, inline: true }] : []),
       { name: 'Role Utama', value: entry.roles.join(', '), inline: false },
       { name: 'Waktu Daftar', value: `${formatDateId(entry.createdAt)} WIB`, inline: true },
       { name: 'Berlaku Hingga', value: `${formatDateId(entry.expiresAt)} WIB`, inline: true },
@@ -447,7 +448,8 @@ export const POST: APIRoute = async ({ request }) => {
     const roleMentions = assignedRoleObjects.map((r) => `<@&${r.id}>`).join(', ');
     const fields = [
       { name: 'Member Discord', value: `<@${targetUserId}>`, inline: true },
-      { name: 'Nickname / ID MLBB', value: entry.nickname, inline: true },
+      { name: 'Nickname MLBB', value: entry.nickname, inline: true },
+      ...(entry.mlbbId ? [{ name: 'ID MLBB', value: entry.mlbbId, inline: true }] : []),
       { name: 'Tier Saat Ini', value: entry.tier, inline: true },
       { name: 'Role Utama MLBB', value: entry.roles.join(', '), inline: false },
       { name: 'Role Server Diberikan', value: roleMentions, inline: false },

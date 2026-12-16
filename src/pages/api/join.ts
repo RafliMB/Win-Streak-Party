@@ -10,6 +10,8 @@ export const prerender = false;
 
 interface JoinPayload {
   nickname?: unknown;
+  mlbbId?: unknown;
+  mlbbServer?: unknown;
   roles?: unknown;
   tier?: unknown;
   website?: unknown;
@@ -157,7 +159,8 @@ export const POST: APIRoute = async ({ request }) => {
           color: 0xfbb03b,
           fields: [
             { name: 'Kode Verifikasi', value: `\`${entry.code}\``, inline: true },
-            { name: 'Nickname / ID MLBB', value: entry.nickname, inline: true },
+            { name: 'Nickname MLBB', value: entry.nickname, inline: true },
+            { name: 'ID MLBB', value: entry.mlbbId || '-', inline: true },
             { name: 'Tier Saat Ini', value: entry.tier, inline: true },
             { name: 'Role Utama', value: entry.roles.join(', '), inline: false },
             {

@@ -4,21 +4,14 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import RoleIcon from '../../components/RoleIcon.astro';
 import {
-  META_HERO_RANKING,
   getHeroMetaRank,
-  heroBySlug,
   heroLanes,
   heroRoles,
   mlbbHeroes,
-  type MlbbHero,
 } from '../../data/heroes';
 
 const siteOrigin = (Astro.site ?? new URL('https://winstreakparty.my.id')).toString().replace(/\/$/, '');
 const heroesAlpha = [...mlbbHeroes].sort((a, b) => a.name.localeCompare(b.name, 'id'));
-const metaHeroes = META_HERO_RANKING.map((slug, idx) => {
-  const hero = heroBySlug.get(slug);
-  return hero ? { hero, rank: idx + 1 } : null;
-}).filter((item): item is { hero: MlbbHero; rank: number } => Boolean(item));
 
 const heroSchemas = [
   {
@@ -73,45 +66,6 @@ const heroSchemas = [
 
     <section class="hero-browser" aria-labelledby="hero-roster-heading">
       <div class="wrap browser-shell">
-        <section class="meta-board" aria-labelledby="meta-board-heading">
-          <div class="meta-board-head">
-            <div class="meta-board-title-wrap">
-              <span class="meta-kicker">SEASON 42</span>
-              <h2 id="meta-board-heading" class="meta-board-heading">
-                HERO META
-              </h2>
-            </div>
-          </div>
-
-          <ol class="meta-rank-grid">
-            {metaHeroes.map(({ hero, rank }) => (
-              <li class="meta-rank-item">
-                <a
-                  href={`/hero/${hero.slug}`}
-                  class="meta-rank-card"
-                  data-meta-rank-card={hero.slug}
-                >
-                  <span class="meta-rank-num">#{rank}</span>
-                  <img
-                    class="meta-rank-avatar"
-                    src={hero.icon}
-                    alt=""
-                    width="40"
-                    height="40"
-                    loading="eager"
-                    decoding="async"
-                    aria-hidden="true"
-                  />
-                  <span class="meta-rank-copy">
-                    <span class="meta-rank-name" translate="no">{hero.name}</span>
-                    <span class="meta-rank-lane">{hero.lanes[0]}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         <div class="browser-toolbar">
           <div class="browser-top-row">
             <div class="browser-title-group">
@@ -382,147 +336,6 @@ const heroSchemas = [
   .browser-shell {
     display: grid;
     gap: 1.4rem;
-  }
-
-  /* Meta Priority Board */
-  .meta-board {
-    display: grid;
-    gap: 0.95rem;
-    padding: 1.25rem 1.4rem;
-    border: 1.5px solid var(--color-rule);
-    border-radius: var(--radius-md);
-    background-color: var(--color-band-bg);
-    color: var(--color-ink-on-dark);
-  }
-
-  .meta-board-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 0.45rem 1.25rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--color-border-dark);
-  }
-
-  .meta-board-title-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.55rem;
-  }
-
-  .meta-kicker {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.16rem 0.5rem;
-    border-radius: 3px;
-    background-color: var(--gold-flood);
-    color: var(--pine-deep);
-    font-size: 0.66rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-  }
-
-  .meta-board-heading {
-    font-family: var(--font-display);
-    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
-    line-height: 1;
-    letter-spacing: 0.03em;
-    color: var(--color-ink-on-dark);
-  }
-
-  .meta-rank-grid {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.52rem;
-  }
-
-  .meta-rank-item {
-    min-width: 0;
-  }
-
-  .meta-rank-card {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.48rem 0.62rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border-dark);
-    background-color: var(--color-band-elevated);
-    color: var(--color-ink-on-dark);
-    text-decoration: none;
-    min-width: 0;
-    transition:
-      border-color var(--dur-fast) var(--ease-out),
-      background-color var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
-  }
-
-  .meta-rank-card:active {
-    transform: scale(0.98);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .meta-rank-card:hover {
-      border-color: var(--gold-flood);
-      background-color: var(--color-surface-dark-hover);
-    }
-  }
-
-  .meta-rank-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 28px;
-    height: 22px;
-    padding-inline: 0.25rem;
-    border-radius: 4px;
-    background-color: rgba(245, 241, 230, 0.1);
-    color: var(--gold-stub);
-    font-size: 0.7rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
-  }
-
-  .meta-rank-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 1.5px solid rgba(251, 176, 59, 0.55);
-    background-color: var(--color-band-deep);
-    flex-shrink: 0;
-  }
-
-  .meta-rank-copy {
-    display: grid;
-    gap: 0.08rem;
-    min-width: 0;
-  }
-
-  .meta-rank-name {
-    font-size: 0.82rem;
-    font-weight: 800;
-    line-height: 1.15;
-    color: var(--color-ink-on-dark);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .meta-rank-lane {
-    font-size: 0.66rem;
-    font-weight: 600;
-    line-height: 1.15;
-    color: var(--color-ink-on-dark-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .browser-toolbar {
@@ -930,34 +743,7 @@ const heroSchemas = [
     }
   }
 
-  @media (max-width: 760px) {
-    .meta-rank-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.42rem;
-    }
-  }
-
   @media (max-width: 640px) {
-    .meta-board {
-      padding: 1rem;
-    }
-
-    .meta-rank-card {
-      padding: 0.42rem 0.48rem;
-      gap: 0.4rem;
-    }
-
-    .meta-rank-avatar {
-      width: 30px;
-      height: 30px;
-    }
-
-    .meta-rank-num {
-      min-width: 24px;
-      height: 20px;
-      font-size: 0.64rem;
-    }
-
     .browser-toolbar {
       padding: 1.1rem;
     }

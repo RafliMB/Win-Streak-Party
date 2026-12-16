@@ -6,8 +6,6 @@ const leadOfficers = communityLeaders.filter((item) => item.level === 'lead');
 const coreOfficers = communityLeaders.filter((item) => item.level === 'core');
 
 const totalMembers = communityMembers.length;
-const activeCount = communityMembers.filter((m) => m.status === 'Aktif').length;
-const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').length;
 ---
 
 <section class="leadership" id="petinggi" aria-labelledby="leadership-title">
@@ -66,15 +64,6 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
                 ))}
               </dd>
             </div>
-            <div class="meta-cell">
-              <dt>Status</dt>
-              <dd>
-                <span class="status-pill is-active is-on-dark">
-                  <span class="status-dot" aria-hidden="true"></span>
-                  <span>{leader.status}</span>
-                </span>
-              </dd>
-            </div>
           </dl>
         </article>
       ))}
@@ -112,15 +101,6 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
                 ))}
               </dd>
             </div>
-            <div class="meta-cell">
-              <dt>Status</dt>
-              <dd>
-                <span class="status-pill is-active">
-                  <span class="status-dot" aria-hidden="true"></span>
-                  <span>{leader.status}</span>
-                </span>
-              </dd>
-            </div>
           </dl>
         </article>
       ))}
@@ -131,36 +111,9 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
       <div class="roster-toolbar">
         <div class="roster-title-group">
           <h3 id="roster-title" class="roster-heading">DAFTAR ANGGOTA RESMI ({totalMembers})</h3>
-          <p class="roster-summary" role="status" aria-live="polite" aria-atomic="true" data-roster-summary>
-            {totalMembers} anggota terdaftar · {activeCount} aktif, {rareCount} jarang login
+          <p class="roster-summary">
+            {totalMembers} anggota terdaftar
           </p>
-        </div>
-
-        <div class="roster-filters" role="group" aria-label="Filter anggota berdasarkan status keaktifan">
-          <button
-            type="button"
-            class="roster-filter-btn"
-            data-member-filter="all"
-            aria-pressed="true"
-          >
-            Semua ({totalMembers})
-          </button>
-          <button
-            type="button"
-            class="roster-filter-btn"
-            data-member-filter="Aktif"
-            aria-pressed="false"
-          >
-            Aktif ({activeCount})
-          </button>
-          <button
-            type="button"
-            class="roster-filter-btn"
-            data-member-filter="Jarang Login"
-            aria-pressed="false"
-          >
-            Jarang Login ({rareCount})
-          </button>
         </div>
       </div>
 
@@ -170,15 +123,11 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
         <span>NAMA</span>
         <span>ROLE</span>
         <span>POSISI</span>
-        <span class="col-head-status">STATUS</span>
       </div>
 
-      <ol class="roster-list" data-roster-list>
+      <ol class="roster-list">
         {communityMembers.map((member, idx) => (
-          <li
-            class={`roster-row${member.status === 'Jarang Login' ? ' is-rare' : ''}`}
-            data-member-status={member.status}
-          >
+          <li class="roster-row">
             <span class="roster-num" aria-hidden="true">
               {String(idx + 1).padStart(2, '0')}
             </span>
@@ -210,15 +159,6 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
               <span class="cell-label">Posisi</span>
               <span class={`roster-pos${member.level ? ' is-officer' : ''}`}>
                 {member.position}
-              </span>
-            </div>
-
-            <div class="roster-status-cell">
-              <span
-                class={`status-pill${member.status === 'Aktif' ? ' is-active' : ' is-rare'}`}
-              >
-                <span class="status-dot" aria-hidden="true"></span>
-                <span>{member.status}</span>
               </span>
             </div>
           </li>
@@ -425,7 +365,7 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
     padding-top: 0.85rem;
     border-top: 1px solid var(--color-border);
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     align-items: start;
   }
@@ -488,58 +428,6 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
     color: var(--gold-flood);
   }
 
-  /* Status pill (accessible shape + text + high-contrast color) */
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.38rem;
-    width: fit-content;
-    padding: 0.18rem 0.58rem;
-    border-radius: var(--radius-pill);
-    font-size: 0.74rem;
-    font-weight: 700;
-    line-height: 1.3;
-    white-space: nowrap;
-  }
-
-  .status-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .status-pill.is-active {
-    background-color: var(--badge-active-bg);
-    color: var(--badge-active-ink);
-    border: 1px solid var(--badge-active-border);
-  }
-
-  .status-pill.is-active .status-dot {
-    background-color: var(--badge-active-dot);
-  }
-
-  .status-pill.is-active.is-on-dark {
-    background-color: var(--badge-active-dark-bg);
-    color: var(--badge-active-dark-ink);
-    border-color: var(--badge-active-dark-border);
-  }
-
-  .status-pill.is-active.is-on-dark .status-dot {
-    background-color: var(--badge-active-dark-dot);
-  }
-
-  .status-pill.is-rare {
-    background-color: var(--badge-rare-bg);
-    color: var(--badge-rare-ink);
-    border: 1px solid var(--badge-rare-border);
-  }
-
-  .status-pill.is-rare .status-dot {
-    background-color: transparent;
-    border: 1.75px solid currentColor;
-  }
-
   /* Daftar Anggota Resmi — Broadsheet Matchday Roster Board */
   .roster-board {
     border: 1.5px solid var(--color-rule);
@@ -579,61 +467,9 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
     font-variant-numeric: tabular-nums;
   }
 
-  .roster-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .roster-filter-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 38px;
-    padding: 0.35rem 0.85rem;
-    border-radius: var(--radius-xs);
-    border: 1px solid var(--color-border-strong);
-    background-color: var(--color-surface);
-    color: var(--color-ink);
-    font-family: var(--font-body);
-    font-size: 0.78rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    transition:
-      background-color var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
-  }
-
-  .roster-filter-btn:active {
-    transform: scale(0.97);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .roster-filter-btn:hover:not([aria-pressed='true']) {
-      border-color: var(--color-rule);
-      background-color: var(--color-surface-muted);
-    }
-  }
-
-  .roster-filter-btn[aria-pressed='true'] {
-    background-color: var(--pine-deep);
-    border-color: var(--pine-deep);
-    color: var(--color-ink-on-dark);
-  }
-
-  :global(:root[data-theme='dark']) .roster-filter-btn[aria-pressed='true'] {
-    background-color: var(--gold-flood);
-    border-color: var(--gold-flood);
-    color: var(--pine-deep);
-  }
-
   .roster-col-head {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1.45fr) minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 1.25fr) 122px;
+    grid-template-columns: 44px minmax(0, 1.55fr) minmax(0, 0.95fr) minmax(0, 1.35fr) minmax(0, 1.35fr);
     gap: 0.75rem 1rem;
     align-items: center;
     padding: 0.65rem 1.5rem;
@@ -645,10 +481,6 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
     border-bottom: 1.5px solid var(--color-rule);
   }
 
-  .col-head-status {
-    text-align: right;
-  }
-
   .roster-list {
     list-style: none;
     margin: 0;
@@ -658,7 +490,7 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
 
   .roster-row {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1.45fr) minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 1.25fr) 122px;
+    grid-template-columns: 44px minmax(0, 1.55fr) minmax(0, 0.95fr) minmax(0, 1.35fr) minmax(0, 1.35fr);
     gap: 0.5rem 1rem;
     align-items: center;
     padding: 0.82rem 1.5rem;
@@ -668,14 +500,6 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
 
   .roster-row:last-child {
     border-bottom: 0;
-  }
-
-  .roster-row[hidden] {
-    display: none;
-  }
-
-  .roster-row.is-rare {
-    background-color: var(--color-surface-muted);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -764,11 +588,6 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
     color: var(--color-heading);
   }
 
-  .roster-status-cell {
-    display: flex;
-    justify-content: flex-end;
-  }
-
   @media (max-width: 960px) {
     .leadership-head {
       grid-template-columns: minmax(0, 1fr);
@@ -789,7 +608,7 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
 
     .roster-col-head,
     .roster-row {
-      grid-template-columns: 36px minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(0, 1.15fr) 114px;
+      grid-template-columns: 36px minmax(0, 1.4fr) minmax(0, 0.9fr) minmax(0, 1.25fr) minmax(0, 1.25fr);
       padding-inline: 1.1rem;
       gap: 0.5rem 0.75rem;
     }
@@ -800,22 +619,17 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
       padding: 1.05rem 1.1rem;
     }
 
-    .roster-filter-btn {
-      min-height: 44px;
-      padding: 0.4rem 0.9rem;
-    }
-
     .roster-col-head {
       display: none;
     }
 
     .roster-row {
-      grid-template-columns: 28px minmax(0, 1fr) auto;
+      grid-template-columns: 28px minmax(0, 1fr);
       grid-template-areas:
-        'num ign status'
-        '. name name'
-        '. pos pos'
-        '. role role';
+        'num ign'
+        '. name'
+        '. pos'
+        '. role';
       gap: 0.38rem 0.65rem;
       padding: 0.95rem 1.1rem;
       align-items: start;
@@ -828,10 +642,6 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
 
     .roster-ign-cell {
       grid-area: ign;
-    }
-
-    .roster-status-cell {
-      grid-area: status;
     }
 
     .roster-name-cell,
@@ -876,49 +686,4 @@ const rareCount = communityMembers.filter((m) => m.status === 'Jarang Login').le
       border-bottom: 0;
     }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .roster-filter-btn:active {
-      transform: none;
-    }
-  }
 </style>
-
-<script>
-  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-member-filter]'));
-  const memberRows = Array.from(document.querySelectorAll<HTMLElement>('[data-member-status]'));
-  const summaryEl = document.querySelector<HTMLElement>('[data-roster-summary]');
-
-  const total = memberRows.length;
-  const activeTotal = memberRows.filter((row) => row.dataset.memberStatus === 'Aktif').length;
-  const rareTotal = total - activeTotal;
-
-  const applyMemberFilter = (filter: string) => {
-    filterBtns.forEach((btn) => {
-      const selected = btn.dataset.memberFilter === filter;
-      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
-    });
-
-    let visibleCount = 0;
-    memberRows.forEach((row) => {
-      const matches = filter === 'all' || row.dataset.memberStatus === filter;
-      row.hidden = !matches;
-      if (matches) visibleCount += 1;
-    });
-
-    if (summaryEl) {
-      if (filter === 'all') {
-        summaryEl.textContent = `${total} anggota terdaftar · ${activeTotal} aktif, ${rareTotal} jarang login`;
-      } else {
-        summaryEl.textContent = `Menampilkan ${visibleCount} anggota dengan status ${filter}.`;
-      }
-    }
-  };
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.dataset.memberFilter || 'all';
-      applyMemberFilter(filter);
-    });
-  });
-</script>

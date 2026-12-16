@@ -8,7 +8,6 @@ import RoleIcon from './RoleIcon.astro';
   id="gabung"
   aria-labelledby="join-title"
   data-site-domain={communityInfo.domain}
-  data-event-theme={communityInfo.eventTheme}
 >
   <p class="sr-only" aria-live="polite" id="join-live-status"></p>
 
@@ -17,37 +16,11 @@ import RoleIcon from './RoleIcon.astro';
       <div class="join-intro">
         <h2 id="join-title" class="join-heading">DAFTAR &amp; GABUNG DISCORD WSP</h2>
         <p class="join-lead">
-          Akses penuh ke server Discord Win Streak Party menggunakan verifikasi kartu dan kode unik dari website. Isi formulir singkat di samping untuk mendapatkan Kartu Member PNG, kode verifikasi, dan tautan masuk server Discord.
+          Isi formulir singkat di samping untuk mendapatkan Kartu Member PNG, kode verifikasi unik, dan tautan masuk server Discord Win Streak Party.
         </p>
       </div>
 
       <div class="channel-stack">
-        <div class="channel-item channel-discord">
-          <div class="channel-top">
-            <span class="channel-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-              </svg>
-            </span>
-            <div>
-              <h3 class="channel-title">Server Discord (Verifikasi Member)</h3>
-              <p class="channel-desc">Saat pertama masuk server, bot akan menyambut di channel terbatas. Untuk membuka seluruh kanal mabar, voice, dan event:</p>
-            </div>
-          </div>
-
-          <ol class="discord-gate-steps">
-            <li>Isi formulir pendaftaran di samping (tanpa perlu menulis username Discord).</li>
-            <li>Unduh <strong>Kartu Member PNG</strong> dan salin <strong>Kode Verifikasi</strong> unik yang muncul.</li>
-            <li>Klik tautan masuk Discord di hasil pendaftaran, lalu kirim kartu &amp; kode di channel <code>#verifikasi</code> agar Admin memberi role <strong>Member</strong>.</li>
-          </ol>
-
-          <div class="channel-actions">
-            <button type="button" class="btn btn-gold" data-focus-join-form>
-              Isi Formulir Pendaftaran
-            </button>
-          </div>
-        </div>
-
         <div class="channel-item channel-surface">
           <div class="channel-top">
             <span class="channel-icon channel-icon-light" aria-hidden="true">
@@ -105,19 +78,57 @@ import RoleIcon from './RoleIcon.astro';
         </div>
 
         <div class="field-group">
-          <label for="member-name" class="field-label">Nickname in-game atau ID Mobile Legends</label>
+          <label for="member-name" class="field-label">Nickname Mobile Legends</label>
           <input
             id="member-name"
             name="nickname"
             type="text"
             class="field-input"
-            placeholder="Contoh: RakaWSP / 12345678 (1234)…"
+            placeholder="Contoh: Ken Berbahaya.…"
             autocomplete="nickname"
             spellcheck="false"
             required
             aria-describedby="err-name"
           />
           <p class="field-error" id="err-name" role="alert" hidden></p>
+        </div>
+
+        <div class="mlbb-id-row">
+          <div class="field-group">
+            <label for="member-mlbb-id" class="field-label">ID Mobile Legends</label>
+            <input
+              id="member-mlbb-id"
+              name="mlbbId"
+              type="text"
+              inputmode="numeric"
+              class="field-input"
+              placeholder="Contoh: 12345678…"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="15"
+              required
+              aria-describedby="err-mlbb-id"
+            />
+            <p class="field-error" id="err-mlbb-id" role="alert" hidden></p>
+          </div>
+
+          <div class="field-group">
+            <label for="member-mlbb-server" class="field-label">Server</label>
+            <input
+              id="member-mlbb-server"
+              name="mlbbServer"
+              type="text"
+              inputmode="numeric"
+              class="field-input"
+              placeholder="Contoh: 1234…"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="6"
+              required
+              aria-describedby="err-mlbb-server"
+            />
+            <p class="field-error" id="err-mlbb-server" role="alert" hidden></p>
+          </div>
         </div>
 
         <fieldset class="field-group field-set" id="fieldset-roles">
@@ -288,18 +299,19 @@ import RoleIcon from './RoleIcon.astro';
             </button>
           </div>
 
-          <div class="summary-col">
-            <ol class="verify-next-steps">
-              <li>Unduh <strong>Kartu Member (.png)</strong> di sebelah kiri.</li>
-              <li>Klik tombol <strong>Masuk Server Discord</strong> di bawah ini.</li>
-              <li>Kirim kartu + kode verifikasi di channel <code>#verifikasi</code> agar Admin memberi role <strong>Member</strong>.</li>
-            </ol>
-
-            <pre class="summary-preview" id="summary-preview"></pre>
+          <div class="verify-guide-col">
+            <div class="verify-steps-card">
+              <p class="verify-steps-title">LANGKAH VERIFIKASI DISCORD</p>
+              <ol class="verify-next-steps">
+                <li>Unduh <strong>Kartu Member (.png)</strong> di sebelah kiri.</li>
+                <li>Klik tombol <strong>Masuk Server Discord</strong> di bawah ini.</li>
+                <li>Kirim kartu + kode verifikasi di channel <code>#verifikasi</code> agar Admin memberi role <strong>Member</strong>.</li>
+              </ol>
+            </div>
 
             <div class="success-actions">
               <a
-                class="btn btn-gold"
+                class="btn btn-gold discord-join-cta"
                 id="discord-access-btn"
                 href="#gabung"
                 target="_blank"
@@ -307,9 +319,6 @@ import RoleIcon from './RoleIcon.astro';
               >
                 Masuk Server Discord
               </a>
-              <button type="button" class="btn btn-secondary" id="copy-summary-btn">
-                Salin pesan verifikasi
-              </button>
               <button type="button" class="btn btn-secondary" id="reset-form-btn">
                 Daftar lagi
               </button>
@@ -370,11 +379,6 @@ import RoleIcon from './RoleIcon.astro';
     border: 1.5px solid var(--color-rule);
   }
 
-  .channel-discord {
-    background-color: var(--color-band-bg);
-    color: var(--color-ink-on-dark);
-  }
-
   .channel-surface {
     background-color: var(--color-canvas);
   }
@@ -414,17 +418,6 @@ import RoleIcon from './RoleIcon.astro';
     line-height: 1.2;
     color: inherit;
     margin-bottom: 0.25rem;
-  }
-
-  .channel-discord .channel-desc {
-    color: var(--color-ink-on-dark-muted);
-    font-size: var(--text-sm);
-  }
-
-  .channel-discord .channel-desc code {
-    font-family: var(--font-body);
-    font-weight: 700;
-    color: var(--gold-stub);
   }
 
   .channel-surface .channel-desc {
@@ -472,6 +465,13 @@ import RoleIcon from './RoleIcon.astro';
     display: grid;
     gap: 0.4rem;
     min-width: 0;
+  }
+
+  .mlbb-id-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
+    gap: 1rem 0.85rem;
+    align-items: start;
   }
 
   .field-set {
@@ -795,29 +795,6 @@ import RoleIcon from './RoleIcon.astro';
     color: var(--color-ink-muted);
   }
 
-  .discord-gate-steps {
-    margin: 0;
-    padding-left: 1.25rem;
-    display: grid;
-    gap: 0.45rem;
-    font-size: var(--text-sm);
-    line-height: 1.5;
-    color: var(--color-ink-on-dark-muted);
-  }
-
-  .discord-gate-steps strong {
-    color: var(--color-ink-on-dark);
-  }
-
-  .discord-gate-steps code {
-    padding: 1px 6px;
-    border-radius: 4px;
-    background-color: rgba(255, 255, 255, 0.1);
-    color: var(--gold-flood);
-    font-size: 0.84em;
-    font-weight: 700;
-  }
-
   .verify-code-card {
     display: flex;
     flex-wrap: wrap;
@@ -863,16 +840,33 @@ import RoleIcon from './RoleIcon.astro';
     flex-shrink: 0;
   }
 
-  .verify-next-steps {
-    margin: 0;
-    padding: 0.85rem 1rem 0.85rem 2rem;
+  .verify-steps-card {
+    flex: 1 1 auto;
+    padding: 1rem 1.1rem;
     border-radius: var(--radius-sm);
     background-color: var(--color-surface);
     border: 1.5px solid var(--color-border-strong);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+
+  .verify-steps-title {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    color: var(--color-ink-subtle);
+  }
+
+  .verify-next-steps {
+    margin: 0;
+    padding-left: 1.15rem;
     display: grid;
-    gap: 0.38rem;
-    font-size: 0.86rem;
-    line-height: 1.48;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
     color: var(--color-ink);
   }
 
@@ -885,14 +879,16 @@ import RoleIcon from './RoleIcon.astro';
 
   .success-split {
     display: grid;
-    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
-    gap: 1.25rem;
-    align-items: start;
+    grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+    gap: 1.15rem;
+    align-items: stretch;
   }
 
   .card-preview-col {
-    display: grid;
-    gap: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
   .member-card-canvas {
@@ -908,30 +904,24 @@ import RoleIcon from './RoleIcon.astro';
     width: 100%;
   }
 
-  .summary-col {
-    display: grid;
-    gap: 1rem;
+  .verify-guide-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
     min-width: 0;
   }
 
-  .summary-preview {
-    margin: 0;
-    padding: 0.95rem;
-    border-radius: var(--radius-sm);
-    background-color: var(--color-surface);
-    border: 1.5px solid var(--color-border-strong);
-    font-family: var(--font-body);
-    font-size: var(--text-sm);
-    line-height: 1.6;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    color: var(--color-ink);
+  .success-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.55rem;
+    align-items: stretch;
   }
 
-  .success-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
+  .discord-join-cta {
+    width: 100%;
+    padding-inline: 0.9rem;
   }
 
   @media (max-width: 960px) {
@@ -979,22 +969,8 @@ import RoleIcon from './RoleIcon.astro';
     if (liveStatusEl) liveStatusEl.textContent = msg;
   };
 
-  document.querySelectorAll<HTMLButtonElement>('[data-focus-join-form]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetInput = document.getElementById('member-name') as HTMLInputElement | null;
-      const formBox = document.querySelector<HTMLElement>('.join-form-box');
-      if (formBox) {
-        formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      window.setTimeout(() => {
-        targetInput?.focus();
-      }, 220);
-    });
-  });
-
   const joinSection = document.getElementById('gabung');
   const siteDomain = joinSection?.dataset.siteDomain || 'winstreakparty.my.id';
-  const siteEventTheme = joinSection?.dataset.eventTheme || 'Road to Rank Immortal (S43)';
 
   const form = document.getElementById('member-form') as HTMLFormElement | null;
   const submitBtn = form?.querySelector<HTMLButtonElement>('[data-submit-btn]') ?? null;
@@ -1006,8 +982,6 @@ import RoleIcon from './RoleIcon.astro';
   const verifyCodeNoteEl = document.getElementById('verify-code-note') as HTMLElement | null;
   const copyCodeBtn = document.getElementById('copy-code-btn') as HTMLButtonElement | null;
   const discordAccessBtn = document.getElementById('discord-access-btn') as HTMLAnchorElement | null;
-  const previewEl = document.getElementById('summary-preview') as HTMLElement | null;
-  const copySummaryBtn = document.getElementById('copy-summary-btn') as HTMLButtonElement | null;
   const resetFormBtn = document.getElementById('reset-form-btn') as HTMLButtonElement | null;
   const downloadCardBtn = document.getElementById('download-card-btn') as HTMLButtonElement | null;
   const canvas = document.getElementById('member-card-canvas') as HTMLCanvasElement | null;
@@ -1073,9 +1047,60 @@ import RoleIcon from './RoleIcon.astro';
       img.src = src;
     });
 
+  const ROLE_ICON_PATHS: Record<string, string> = {
+    'EXP Laner': '/images/roles/exp.png',
+    'Gold Laner': '/images/roles/gold.png',
+    'Mid Laner': '/images/roles/mid.png',
+    Jungler: '/images/roles/jungle.png',
+    Roamer: '/images/roles/roam.png',
+  };
+
+  const tintIcon = (img: HTMLImageElement, color: string, size: number): HTMLCanvasElement => {
+    const off = document.createElement('canvas');
+    const scale = 2;
+    off.width = size * scale;
+    off.height = size * scale;
+    const octx = off.getContext('2d');
+    if (octx) {
+      octx.drawImage(img, 0, 0, off.width, off.height);
+      octx.globalCompositeOperation = 'source-in';
+      octx.fillStyle = color;
+      octx.fillRect(0, 0, off.width, off.height);
+    }
+    return off;
+  };
+
+  const drawFlexStar = (
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    size: number,
+    color: string
+  ) => {
+    const s = size / 24;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.moveTo(12, 2);
+    ctx.lineTo(15, 9);
+    ctx.lineTo(22, 12);
+    ctx.lineTo(15, 15);
+    ctx.lineTo(12, 22);
+    ctx.lineTo(9, 15);
+    ctx.lineTo(2, 12);
+    ctx.lineTo(9, 9);
+    ctx.closePath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+  };
+
   const renderMemberCard = async (payload: {
     nickname: string;
-    verificationCode: string;
+    mlbbId: string;
     roles: string[];
     tier: string;
     tierIcon: string;
@@ -1085,15 +1110,15 @@ import RoleIcon from './RoleIcon.astro';
     if (!ctx) return;
 
     await document.fonts.ready;
-    const [logoImg, tierImg] = await Promise.all([
+    const [logoImg, tierImg, ...loadedRoleImgs] = await Promise.all([
       loadImage('/images/brand/wsp-logo-white.png'),
       loadImage(payload.tierIcon),
+      ...payload.roles.map((r) => loadImage(ROLE_ICON_PATHS[r] || '')),
     ]);
 
     const colPine = '#13241e';
     const colPineDeep = '#0c1713';
     const colGold = '#fbb03b';
-    const colStub = '#f7d89c';
     const colIvory = '#f4efe4';
     const colMuted = '#b4c2b9';
 
@@ -1106,11 +1131,11 @@ import RoleIcon from './RoleIcon.astro';
 
     // Top enamel header bar
     ctx.fillStyle = colPineDeep;
-    ctx.fillRect(0, 0, W, 224);
+    ctx.fillRect(0, 0, W, 246);
 
     // Floodlight gold ticker band under header
     ctx.fillStyle = colGold;
-    ctx.fillRect(0, 224, W, 14);
+    ctx.fillRect(0, 246, W, 14);
 
     // Bottom floodlight gold bar
     ctx.fillStyle = colGold;
@@ -1119,107 +1144,158 @@ import RoleIcon from './RoleIcon.astro';
     // Plain white WSP logo mark directly on the dark enamel header bar
     if (logoImg) {
       const ratio = logoImg.naturalWidth / logoImg.naturalHeight;
-      const maxBox = 86;
+      const maxBox = 94;
       const drawW = ratio >= 1 ? maxBox : maxBox * ratio;
       const drawH = ratio >= 1 ? maxBox / ratio : maxBox;
       const drawX = 76;
-      const drawY = 112 - drawH / 2;
+      const drawY = 123 - drawH / 2;
       ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
     }
 
     ctx.fillStyle = colIvory;
-    ctx.font = '400 58px "Bebas Neue", sans-serif';
-    ctx.fillText('WIN STREAK PARTY', 206, 118);
+    ctx.font = '400 64px "Bebas Neue", sans-serif';
+    ctx.fillText('WIN STREAK PARTY', 214, 126);
 
     ctx.fillStyle = colMuted;
     ctx.font = '600 24px "Asta Sans", sans-serif';
-    ctx.fillText('KARTU MEMBER KOMUNITAS MOBILE LEGENDS', 206, 158);
+    ctx.fillText('KARTU MEMBER KOMUNITAS MOBILE LEGENDS', 214, 168);
 
-    // Nickname
+    // Nickname & ID MLBB
     ctx.fillStyle = colGold;
-    ctx.font = '700 22px "Asta Sans", sans-serif';
-    ctx.fillText('NICKNAME / ID MOBILE LEGENDS', 76, 326);
+    ctx.font = '700 23px "Asta Sans", sans-serif';
+    ctx.fillText('NICKNAME MOBILE LEGENDS', 76, 352);
 
     ctx.fillStyle = colIvory;
-    ctx.font = '400 92px "Bebas Neue", sans-serif';
+    ctx.font = '400 116px "Bebas Neue", sans-serif';
     const nickLines = wrapLines(ctx, payload.nickname.toUpperCase(), W - 152, 2);
     nickLines.forEach((line, idx) => {
-      ctx.fillText(line, 76, 416 + idx * 88);
+      ctx.fillText(line, 76, 464 + idx * 108);
     });
 
+    const idY = nickLines.length === 1 ? 526 : 626;
+    ctx.fillStyle = colGold;
+    ctx.font = '800 24px "Asta Sans", sans-serif';
+    ctx.fillText('ID', 76, idY);
+
+    ctx.fillStyle = colIvory;
+    ctx.font = '700 32px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+    ctx.fillText(payload.mlbbId, 118, idY);
+
     // Perforated dashed ticket divider
-    const baseAfterNick = 416 + (nickLines.length - 1) * 88 + 46;
+    const baseAfterId = idY + 54;
     ctx.save();
-    ctx.strokeStyle = 'rgba(244, 239, 228, 0.28)';
+    ctx.strokeStyle = 'rgba(244, 239, 228, 0.24)';
     ctx.lineWidth = 3;
     ctx.setLineDash([12, 10]);
     ctx.beginPath();
-    ctx.moveTo(76, baseAfterNick);
-    ctx.lineTo(W - 76, baseAfterNick);
+    ctx.moveTo(76, baseAfterId);
+    ctx.lineTo(W - 76, baseAfterId);
     ctx.stroke();
     ctx.restore();
 
-    // Two structured info blocks: Tier & Role
-    const metaY = baseAfterNick + 64;
+    // Two clean side-by-side columns directly on Pine ground (zero nested boxes)
+    const metaY = Math.max(baseAfterId + 74, 654);
+    const dividerX = 540;
+
+    // Subtle vertical hairline between Tier & Role
+    ctx.save();
+    ctx.strokeStyle = 'rgba(244, 239, 228, 0.2)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(dividerX, metaY - 22);
+    ctx.lineTo(dividerX, Math.min(metaY + 158, H - 154));
+    ctx.stroke();
+    ctx.restore();
+
+    // Left column: Tier
     ctx.fillStyle = colGold;
-    ctx.font = '700 22px "Asta Sans", sans-serif';
+    ctx.font = '700 23px "Asta Sans", sans-serif';
     ctx.fillText('TIER SAAT INI', 76, metaY);
-    ctx.fillText('ROLE UTAMA', 540, metaY);
 
     ctx.fillStyle = colIvory;
-    ctx.font = '800 34px "Asta Sans", sans-serif';
+    ctx.font = '800 38px "Asta Sans", sans-serif';
     if (tierImg) {
-      ctx.drawImage(tierImg, 74, metaY + 14, 54, 54);
+      ctx.drawImage(tierImg, 72, metaY + 26, 84, 84);
     }
-    const tierTextX = tierImg ? 142 : 76;
-    const tierMaxW = tierImg ? 380 : 446;
+    const tierTextX = tierImg ? 174 : 76;
+    const tierMaxW = tierImg ? 336 : 434;
     const tierLines = wrapLines(ctx, payload.tier, tierMaxW, 2);
+    const tierStartY = tierLines.length === 1 ? metaY + 82 : metaY + 62;
     tierLines.forEach((line, idx) => {
-      ctx.fillText(line, tierTextX, metaY + 52 + idx * 42);
+      ctx.fillText(line, tierTextX, tierStartY + idx * 46);
     });
 
-    const isManyRoles = payload.roles.length >= 3;
-    ctx.font = isManyRoles ? '800 28px "Asta Sans", sans-serif' : '800 34px "Asta Sans", sans-serif';
-    const roleLines = wrapLines(ctx, payload.roles.join(', '), 464, 3);
-    const roleStepY = isManyRoles ? 36 : 42;
-    roleLines.forEach((line, idx) => {
-      ctx.fillText(line, 540, metaY + 52 + idx * roleStepY);
-    });
-
-    // Gold ticket stub panel for Discord Verification Code
-    const boxY = Math.max(metaY + 136, 704);
-    drawRoundedRect(ctx, 76, boxY, W - 152, 206, 16);
-    ctx.fillStyle = colStub;
-    ctx.fill();
-
-    ctx.fillStyle = colPine;
-    ctx.font = '800 22px "Asta Sans", sans-serif';
-    ctx.fillText('KODE VERIFIKASI DISCORD', 108, boxY + 50);
-
-    ctx.fillStyle = colPine;
-    ctx.font = '800 58px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
-    ctx.fillText(payload.verificationCode, 108, boxY + 118);
-
-    ctx.fillStyle = 'rgba(19, 36, 30, 0.82)';
-    ctx.font = '700 23px "Asta Sans", sans-serif';
-    ctx.fillText('Lampirkan kartu & kode ini di #verifikasi Discord untuk role Member', 108, boxY + 168);
-
-    // Bottom footer strip
-    ctx.fillStyle = colMuted;
-    ctx.font = '600 24px "Asta Sans", sans-serif';
-    ctx.fillText(siteDomain, 76, H - 54);
+    // Right column: Role Utama + official Gold lane icons
+    const rightX = 584;
     ctx.fillStyle = colGold;
-    ctx.textAlign = 'right';
-    ctx.fillText(siteEventTheme, W - 76, H - 54);
-    ctx.textAlign = 'left';
+    ctx.font = '700 23px "Asta Sans", sans-serif';
+    ctx.fillText('ROLE UTAMA', rightX, metaY);
+
+    const drawRoleItem = (
+      roleLabel: string,
+      img: HTMLImageElement | null,
+      x: number,
+      centerY: number,
+      iconSize: number,
+      fontSize: number
+    ) => {
+      const iconY = Math.round(centerY - iconSize / 2);
+      if (img) {
+        const tinted = tintIcon(img, colGold, iconSize);
+        ctx.drawImage(tinted, x, iconY, iconSize, iconSize);
+      } else {
+        drawFlexStar(ctx, x, iconY, iconSize, colGold);
+      }
+      ctx.fillStyle = colIvory;
+      ctx.font = `800 ${fontSize}px "Asta Sans", sans-serif`;
+      ctx.fillText(roleLabel, x + iconSize + 14, Math.round(centerY + fontSize * 0.34));
+    };
+
+    const roleCount = payload.roles.length;
+    if (roleCount === 1) {
+      drawRoleItem(payload.roles[0], loadedRoleImgs[0] ?? null, rightX, metaY + 68, 44, 38);
+    } else if (roleCount === 2) {
+      payload.roles.forEach((role, idx) => {
+        drawRoleItem(role, loadedRoleImgs[idx] ?? null, rightX, metaY + 50 + idx * 58, 36, 34);
+      });
+    } else {
+      const colStep = 214;
+      payload.roles.slice(0, 4).forEach((role, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        drawRoleItem(
+          role,
+          loadedRoleImgs[idx] ?? null,
+          rightX + col * colStep,
+          metaY + 50 + row * 58,
+          30,
+          25
+        );
+      });
+    }
+
+    // Clean bottom hairline & domain footer
+    ctx.save();
+    ctx.strokeStyle = 'rgba(244, 239, 228, 0.16)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(76, H - 120);
+    ctx.lineTo(W - 76, H - 120);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = colMuted;
+    ctx.font = '600 26px "Asta Sans", sans-serif';
+    ctx.fillText(siteDomain, 76, H - 62);
   };
 
-  if (form && successBox && previewEl) {
-    let latestSummary = '';
+  if (form && successBox) {
     let latestCode = '';
     let latestNickname = 'member-wsp';
 
     const nameInput = document.getElementById('member-name') as HTMLInputElement | null;
+    const mlbbIdInput = document.getElementById('member-mlbb-id') as HTMLInputElement | null;
+    const mlbbServerInput = document.getElementById('member-mlbb-server') as HTMLInputElement | null;
     const roleCheckboxes = form.querySelectorAll<HTMLInputElement>('input[name="roles"]');
     const errRolesEl = document.getElementById('err-roles');
     const errorSummaryEl = document.getElementById('form-error-summary');
@@ -1333,6 +1409,22 @@ import RoleIcon from './RoleIcon.astro';
       }
     });
 
+    mlbbIdInput?.addEventListener('input', () => {
+      const digits = mlbbIdInput.value.replace(/\D/g, '').slice(0, 15);
+      if (mlbbIdInput.value !== digits) mlbbIdInput.value = digits;
+      if (digits.length >= 4) {
+        setFieldError('member-mlbb-id', 'err-mlbb-id', '');
+      }
+    });
+
+    mlbbServerInput?.addEventListener('input', () => {
+      const digits = mlbbServerInput.value.replace(/\D/g, '').slice(0, 6);
+      if (mlbbServerInput.value !== digits) mlbbServerInput.value = digits;
+      if (digits.length >= 3) {
+        setFieldError('member-mlbb-server', 'err-mlbb-server', '');
+      }
+    });
+
     const ALL_ROLE_VALUE = 'All Role / Flex';
     const MAX_ROLES = 4;
 
@@ -1384,6 +1476,8 @@ import RoleIcon from './RoleIcon.astro';
       event.preventDefault();
       const data = new FormData(form);
       const nickname = String(data.get('nickname') || '').trim();
+      const mlbbIdRaw = String(data.get('mlbbId') || '').replace(/\D/g, '');
+      const mlbbServerRaw = String(data.get('mlbbServer') || '').replace(/\D/g, '');
       const roles = data.getAll('roles').map((v) => String(v));
       const tier = String(data.get('tier') || '');
       const website = String(data.get('website') || '').trim();
@@ -1398,11 +1492,27 @@ import RoleIcon from './RoleIcon.astro';
       const validationErrors: { fieldId: string; message: string }[] = [];
 
       if (nickname.length < 2) {
-        const msg = 'Isi nickname atau ID Mobile Legends minimal 2 karakter.';
+        const msg = 'Isi nickname Mobile Legends minimal 2 karakter.';
         setFieldError('member-name', 'err-name', msg);
         validationErrors.push({ fieldId: 'member-name', message: msg });
       } else {
         setFieldError('member-name', 'err-name', '');
+      }
+
+      if (mlbbIdRaw.length < 4 || mlbbIdRaw.length > 15) {
+        const msg = 'Isi ID Mobile Legends (4–15 digit angka, contoh: 12345678).';
+        setFieldError('member-mlbb-id', 'err-mlbb-id', msg);
+        validationErrors.push({ fieldId: 'member-mlbb-id', message: msg });
+      } else {
+        setFieldError('member-mlbb-id', 'err-mlbb-id', '');
+      }
+
+      if (mlbbServerRaw.length < 3 || mlbbServerRaw.length > 6) {
+        const msg = 'Isi nomor Server (3–6 digit angka, contoh: 1234).';
+        setFieldError('member-mlbb-server', 'err-mlbb-server', msg);
+        validationErrors.push({ fieldId: 'member-mlbb-server', message: msg });
+      } else {
+        setFieldError('member-mlbb-server', 'err-mlbb-server', '');
       }
 
       if (roles.length === 0) {
@@ -1472,6 +1582,8 @@ import RoleIcon from './RoleIcon.astro';
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             nickname,
+            mlbbId: mlbbIdRaw,
+            mlbbServer: mlbbServerRaw,
             roles,
             tier,
             website,
@@ -1507,14 +1619,7 @@ import RoleIcon from './RoleIcon.astro';
       const ttlDays = result.ttlDays ?? 7;
       latestCode = verificationCode;
       latestNickname = nickname.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'member';
-      latestSummary = [
-        `Kode Verifikasi: ${verificationCode}`,
-        `Nickname / ID MLBB: ${nickname}`,
-        `Role Utama: ${roles.join(', ')}`,
-        `Tier Saat Ini: ${tier}`,
-      ].join('\n');
 
-      previewEl.textContent = latestSummary;
       if (verifyCodeValueEl) verifyCodeValueEl.textContent = verificationCode;
       if (verifyCodeNoteEl) {
         verifyCodeNoteEl.textContent = `Berlaku ${ttlDays} hari · Sekali pakai untuk klaim role Member`;
@@ -1536,7 +1641,7 @@ import RoleIcon from './RoleIcon.astro';
       isDirty = false;
       await renderMemberCard({
         nickname,
-        verificationCode,
+        mlbbId: `${mlbbIdRaw} (${mlbbServerRaw})`,
         roles,
         tier,
         tierIcon: selectedTierIcon,
@@ -1566,33 +1671,19 @@ import RoleIcon from './RoleIcon.astro';
     downloadCardBtn?.addEventListener('click', () => {
       if (!canvas) return;
       const link = document.createElement('a');
-      link.download = `kartu-member-wsp-${latestNickname}-${latestCode.toLowerCase()}.png`;
+      link.download = `kartu-member-wsp-${latestNickname}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
       announce('Kartu member PNG mulai diunduh.');
-    });
-
-    copySummaryBtn?.addEventListener('click', async () => {
-      if (!latestSummary) return;
-      const original = copySummaryBtn.textContent || 'Salin pesan verifikasi';
-      try {
-        await navigator.clipboard.writeText(latestSummary);
-        copySummaryBtn.textContent = 'Pesan tersalin';
-        announce('Pesan verifikasi tersalin ke papan klip.');
-      } catch {
-        copySummaryBtn.textContent = 'Gagal menyalin';
-        announce('Gagal menyalin pesan otomatis.');
-      }
-      window.setTimeout(() => {
-        copySummaryBtn.textContent = original;
-      }, 2200);
     });
 
     let isDirty = false;
 
     form.addEventListener('input', () => {
       const nick = (form.querySelector<HTMLInputElement>('#member-name')?.value || '').trim();
-      isDirty = Boolean(nick);
+      const idVal = (form.querySelector<HTMLInputElement>('#member-mlbb-id')?.value || '').trim();
+      const srvVal = (form.querySelector<HTMLInputElement>('#member-mlbb-server')?.value || '').trim();
+      isDirty = Boolean(nick || idVal || srvVal);
     });
 
     window.addEventListener('beforeunload', (event) => {

@@ -10,6 +10,7 @@ export type RegistrationStatus = 'menunggu' | 'terverifikasi' | 'ditolak';
 export interface RegistrationEntry {
   code: string;
   nickname: string;
+  mlbbId?: string;
   roles: string[];
   tier: string;
   status: RegistrationStatus;
@@ -25,6 +26,7 @@ export interface RegistrationEntry {
 
 export interface ValidatedRegistrationInput {
   nickname: string;
+  mlbbId: string;
   roles: string[];
   tier: string;
 }
@@ -141,15 +143,34 @@ export const validateRegistrationInput = (
 
   const body = input as Record<string, unknown>;
   const nickname = typeof body.nickname === 'string' ? body.nickname.replace(/\s+/g, ' ').trim() : '';
+  const rawId = typeof body.mlbbId === 'string' ? body.mlbbId.trim() : '';
+  const rawServer = typeof body.mlbbServer === 'string' ? body.mlbbServer.trim() : '';
   const tier = typeof body.tier === 'string' ? body.tier.trim() : '';
   const rawRoles = Array.isArray(body.roles) ? body.roles : [];
   const roles = Array.from(
     new Set(rawRoles.filter((r): r is string => typeof r === 'string' && formRoles.includes(r)))
   );
 
-  if (nickname.length < 2 || nickname.length > 60) {
-    return { ok: false, error: 'Nickname / ID Mobile Legends harus 2–60 karakter.' };
+  if (nickname.length < 2 || nickname.length > 40) {
+    return { ok: false, error: 'Nickname Mobile Legends harus 2–40 karakter.' };
   }
+
+  const idDigits = rawId.replace(/\D/g, '');
+  const serverDigits = rawServer.replace(/\D/g, '');
+  if (idDigits.length < 4 || idDigits.length > 15) {
+    return {
+      ok: false,
+      error: 'ID Mobile Legends harus berupa 4–15 digit angka (contoh: 12345678).',
+    };
+  }
+  if (serverDigits.length < 3 || serverDigits.length > 6) {
+    return {
+      ok: false,
+      error: 'Server Mobile Legends harus berupa 3–6 digit angka (contoh: 1234).',
+    };
+  }
+
+  const mlbbId = `${idDigits} (${serverDigits})`;
 
   if (roles.length === 0) {
     return { ok: false, error: 'Pilih setidaknya satu role utama Mobile Legends.' };
@@ -172,7 +193,7 @@ export const validateRegistrationInput = (
 
   return {
     ok: true,
-    data: { nickname, roles, tier },
+    data: { nickname, mlbbId, roles, tier },
   };
 };
 
@@ -327,6 +348,7 @@ export async function createRegistration(
     const entry: RegistrationEntry = {
       code,
       nickname: input.nickname,
+      mlbbId: input.mlbbId,
       roles: input.roles,
       tier: input.tier,
       status: 'menunggu',
@@ -362,6 +384,7 @@ export async function createRegistration(
     const entry: RegistrationEntry = {
       code,
       nickname: input.nickname,
+      mlbbId: input.mlbbId,
       roles: input.roles,
       tier: input.tier,
       status: 'menunggu',
@@ -384,6 +407,7 @@ export async function createRegistration(
   const entry: RegistrationEntry = {
     code,
     nickname: input.nickname,
+    mlbbId: input.mlbbId,
     roles: input.roles,
     tier: input.tier,
     status: 'menunggu',

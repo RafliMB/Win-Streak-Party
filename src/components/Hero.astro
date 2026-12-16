@@ -1,60 +1,11 @@
 ---
-import {
-  activeRoles,
-  communityEvents,
-  weeklySchedule,
-} from '../data/community';
+import { communityEvents } from '../data/community';
 import { mlbbHeroes } from '../data/heroes';
-import RoleIcon from './RoleIcon.astro';
 
 const featuredEvent = communityEvents.find((ev) => ev.featured) ?? communityEvents[0];
-
-const shortTime = (time: string) => {
-  const start = time.split('–')[0]?.trim() ?? time;
-  return `${start} WIB`;
-};
-
-const shortDayCode = (day: string) => day.slice(0, 3).toUpperCase();
-
-const shortActivity = (activity: string) => {
-  if (activity.includes('Push Rank')) return 'Push Rank Tim';
-  if (activity.includes('Custom Room')) return 'Custom Room & Draft';
-  if (activity.includes('Event S43')) return 'Push Bintang Event S43';
-  if (activity.includes('Mabar Santai')) return 'Mabar Santai & Classic';
-  return activity;
-};
-
-const shortMode = (modeLabel: string) => {
-  if (modeLabel.includes('Discord')) return 'Online Discord';
-  if (modeLabel.includes('Event')) return 'Event Internal';
-  return modeLabel;
-};
-
-const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = {
-  'EXP Laner': {
-    focus: 'Prioritas lane offlane untuk push rank tim, custom room draft, dan sesi kejar bintang Event S43.',
-    sessions: ['selasa', 'kamis', 'sabtu'],
-  },
-  Jungler: {
-    focus: 'Pengendali Retribution & tempo objektif di lobi push rank Selasa, custom room Kamis, dan Push Bintang S43.',
-    sessions: ['selasa', 'kamis', 'sabtu'],
-  },
-  'Mid Laner': {
-    focus: 'Rotasi cepat & clear wave bersama Roamer di seluruh lobi push rank tim dan event internal.',
-    sessions: ['selasa', 'kamis', 'sabtu'],
-  },
-  'Gold Laner': {
-    focus: 'Late-game carry dengan perlindungan tim penuh tanpa rebutan lane.',
-    sessions: ['selasa', 'kamis', 'sabtu', 'minggu'],
-  },
-  Roamer: {
-    focus: 'Shotcaller & pembuka map untuk lobi push rank, custom room draft, push bintang S43, hingga mabar santai.',
-    sessions: ['selasa', 'kamis', 'sabtu', 'minggu'],
-  },
-};
 ---
 
-<!-- 1. Editorial Matchday Cover Hero -->
+<!-- Editorial Matchday Cover Hero -->
 <section class="hero-cover" aria-labelledby="hero-club-title">
   <div class="wrap hero-cover-inner">
     <!-- Baris Masthead: Judul Besar + Pengantar & Aksi Utama -->
@@ -71,12 +22,6 @@ const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = 
         <div class="hero-actions">
           <a class="btn btn-primary" href="#gabung">
             Daftar Member
-          </a>
-          <a class="hero-text-link" href="/simulasi">
-            Simulasi Draft 5v5
-          </a>
-          <a class="hero-text-link" href="/hero">
-            Daftar {mlbbHeroes.length} Hero
           </a>
         </div>
       </div>
@@ -148,63 +93,8 @@ const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = 
   </div>
 </section>
 
-<!-- 2. Jadwal Mabar Mingguan + 5 Tab Lane Interaktif -->
-<section class="fixture-band" id="jadwal" aria-labelledby="jadwal-heading">
-  <div class="wrap fixture-shell">
-    <div class="fixture-header">
-      <div class="fixture-heading-group">
-        <h2 id="jadwal-heading" class="fixture-heading">JADWAL MABAR MINGGUAN</h2>
-        <p class="fixture-sub">Pilih role untuk menyorot jadwal yang sesuai dengan lane utamamu.</p>
-      </div>
-
-      <div class="lane-tabs" role="group" aria-label="Sorot jadwal berdasarkan role lane Mobile Legends">
-        {activeRoles.map((role) => (
-          <button
-            type="button"
-            class="lane-pill"
-            data-lane-filter={role}
-            data-lane-sessions={roleScheduleMeta[role]?.sessions.join(',') ?? ''}
-            data-lane-focus={roleScheduleMeta[role]?.focus ?? ''}
-            aria-pressed="false"
-          >
-            <span class="lane-pill-icon" aria-hidden="true">
-              <RoleIcon role={role} size={14} />
-            </span>
-            <span>{role}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-
-    <p class="lane-filter-note" hidden data-lane-note aria-live="polite"></p>
-
-    <ol class="fixture-grid" aria-label="Empat sesi mingguan rutin Win Streak Party">
-      {weeklySchedule.map((slot) => (
-        <li class="fixture-cell" data-schedule-id={slot.id}>
-          <span class="fixture-day-badge" aria-hidden="true">
-            {shortDayCode(slot.day)}
-          </span>
-          <div class="fixture-body">
-            <p class="fixture-time">
-              {slot.day} · {shortTime(slot.time)}
-            </p>
-            <h3 class="fixture-title">{shortActivity(slot.activity)}</h3>
-            <span class={`fixture-mode${slot.mode === 'special' ? ' is-special' : ''}`}>
-              {shortMode(slot.modeLabel)}
-            </span>
-          </div>
-        </li>
-      ))}
-    </ol>
-
-    <p class="fixture-disclaimer">
-      Catatan: Jadwal mabar mingguan di atas masih bersifat contoh — untuk info event resmi <strong>Road to Rank Immortal (S43)</strong>, cek halaman Pengumuman Event atau server Discord resmi WSP.
-    </p>
-  </div>
-</section>
-
 <style>
-  /* ==================== 1. EDITORIAL MATCHDAY COVER HERO ==================== */
+  /* ==================== EDITORIAL MATCHDAY COVER HERO ==================== */
   .hero-cover {
     background-color: var(--color-canvas);
     border-bottom: 1.5px solid var(--color-rule);
@@ -256,30 +146,7 @@ const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = 
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1rem;
-  }
-
-  .hero-text-link {
-    display: inline-flex;
-    align-items: center;
-    white-space: nowrap;
-    min-height: 44px;
-    font-size: var(--text-sm);
-    font-weight: 700;
-    color: var(--color-heading);
-    text-decoration: underline;
-    text-decoration-color: var(--color-border-strong);
-    text-underline-offset: 0.3em;
-    transition:
-      color var(--dur-fast) var(--ease-out),
-      text-decoration-color var(--dur-fast) var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .hero-text-link:hover {
-      color: var(--color-heading-hover);
-      text-decoration-color: var(--gold-flood);
-    }
+    gap: 0.65rem 1rem;
   }
 
   /* Editorial Feature Grid: Real Art + Flat Deep Pine Event Block */
@@ -418,238 +285,6 @@ const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = 
     width: 100%;
   }
 
-  /* ==================== 2. WEEKLY SCHEDULE BAND ==================== */
-  .fixture-band {
-    background-color: var(--color-canvas);
-    border-bottom: 1.5px solid var(--color-rule);
-    padding-block: clamp(3rem, 5.5vw, 4.25rem);
-  }
-
-  .fixture-shell {
-    display: grid;
-    gap: 1.35rem;
-  }
-
-  .fixture-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem 1.5rem;
-    padding-bottom: 1.1rem;
-    border-bottom: 1.5px solid var(--color-rule);
-  }
-
-  .fixture-heading-group {
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  .fixture-heading {
-    font-family: var(--font-display);
-    font-size: var(--text-h2);
-    line-height: 0.98;
-    letter-spacing: 0.03em;
-    color: var(--color-heading);
-  }
-
-  .fixture-sub {
-    font-size: var(--text-sm);
-    color: var(--color-ink-muted);
-  }
-
-  .lane-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem;
-  }
-
-  .lane-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: 36px;
-    padding: 0.3rem 0.7rem;
-    border-radius: var(--radius-xs);
-    border: 1px solid var(--color-border-strong);
-    background-color: var(--color-surface);
-    color: var(--color-ink);
-    font-family: var(--font-body);
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      background-color var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
-  }
-
-  .lane-pill:active {
-    transform: scale(0.97);
-  }
-
-  .lane-pill-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-ink-subtle);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .lane-pill:hover:not([aria-pressed='true']) {
-      border-color: var(--color-rule);
-      background-color: var(--color-surface-muted);
-    }
-  }
-
-  .lane-pill[aria-pressed='true'] {
-    background-color: var(--pine-deep);
-    border-color: var(--pine-deep);
-    color: var(--color-ink-on-dark);
-  }
-
-  .lane-pill[aria-pressed='true'] .lane-pill-icon {
-    color: var(--gold-flood);
-  }
-
-  :global(:root[data-theme='dark']) .lane-pill[aria-pressed='true'] {
-    background-color: var(--gold-flood);
-    border-color: var(--gold-flood);
-    color: var(--pine-deep);
-  }
-
-  :global(:root[data-theme='dark']) .lane-pill[aria-pressed='true'] .lane-pill-icon {
-    color: var(--pine-deep);
-  }
-
-  .lane-filter-note {
-    margin: 0;
-    max-width: none;
-    padding: 0.72rem 1rem;
-    border-radius: var(--radius-xs);
-    border: 1px solid var(--color-border-strong);
-    background-color: var(--color-surface-muted);
-    color: var(--color-ink);
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-
-  .lane-filter-note[hidden] {
-    display: none;
-  }
-
-  .fixture-grid {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border: 1.5px solid var(--color-rule);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    background-color: var(--color-surface);
-  }
-
-  .fixture-cell {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.8rem;
-    min-height: 112px;
-    padding: 1.15rem 1.05rem;
-    border-right: 1.5px solid var(--color-rule);
-    transition:
-      opacity var(--dur-base) var(--ease-out),
-      background-color var(--dur-fast) var(--ease-out);
-  }
-
-  .fixture-cell:last-child {
-    border-right: 0;
-  }
-
-  .fixture-cell.is-highlighted {
-    background-color: var(--color-surface-muted);
-    box-shadow: inset 0 3px 0 var(--gold-flood);
-  }
-
-  .fixture-cell.is-dimmed {
-    opacity: 0.45;
-  }
-
-  .fixture-day-badge {
-    flex-shrink: 0;
-    min-width: 40px;
-    height: 36px;
-    padding-inline: 0.35rem;
-    border-radius: var(--radius-xs);
-    background-color: var(--pine-deep);
-    color: var(--gold-flood);
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    line-height: 1;
-    letter-spacing: 0.04em;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 2px;
-  }
-
-  :global(:root[data-theme='dark']) .fixture-day-badge {
-    background-color: var(--gold-flood);
-    color: var(--pine-deep);
-  }
-
-  .fixture-body {
-    display: grid;
-    gap: 0.25rem;
-    min-width: 0;
-  }
-
-  .fixture-time {
-    font-size: 0.74rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-ink-subtle);
-    line-height: 1.25;
-  }
-
-  .fixture-title {
-    font-family: var(--font-body);
-    font-size: 0.96rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
-    color: var(--color-heading);
-  }
-
-  .fixture-mode {
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
-    margin-top: 0.3rem;
-    padding: 2px 8px;
-    border-radius: 4px;
-    border: 1px solid var(--color-border-strong);
-    background-color: var(--color-tag-online-bg);
-    color: var(--color-tag-online-text);
-    font-size: 0.72rem;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-
-  .fixture-mode.is-special {
-    background-color: var(--color-tag-offline-bg);
-    color: var(--color-tag-offline-text);
-    border-color: var(--color-rule);
-  }
-
-  .fixture-disclaimer {
-    max-width: none;
-    font-size: var(--text-xs);
-    color: var(--color-ink-subtle);
-  }
-
   /* ==================== RESPONSIVE ==================== */
   @media (max-width: 960px) {
     .hero-cover {
@@ -674,36 +309,9 @@ const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = 
       border-left: 0;
       border-top: 1.5px solid var(--color-rule);
     }
-
-    .fixture-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .fixture-cell {
-      border-bottom: 1.5px solid var(--color-rule);
-    }
-
-    .fixture-cell:nth-child(2n) {
-      border-right: 0;
-    }
-
-    .fixture-cell:nth-last-child(-n + 2) {
-      border-bottom: 0;
-    }
-  }
-
-  @media (pointer: coarse), (max-width: 640px) {
-    .lane-pill {
-      min-height: 44px;
-      padding-inline: 0.85rem;
-    }
   }
 
   @media (max-width: 640px) {
-    .hero-actions {
-      gap: 0.5rem 1.1rem;
-    }
-
     .hero-actions .btn {
       width: 100%;
     }
@@ -722,74 +330,11 @@ const roleScheduleMeta: Record<string, { focus: string; sessions: string[] }> = 
     .event-spec-row dd {
       text-align: left;
     }
-
-    .fixture-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .fixture-cell {
-      border-right: 0;
-      border-bottom: 1.5px solid var(--color-rule);
-    }
-
-    .fixture-cell:last-child {
-      border-bottom: 0;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero-art-frame:hover .hero-art-img,
-    .lane-pill:active {
+    .hero-art-frame:hover .hero-art-img {
       transform: none;
     }
   }
 </style>
-
-<script>
-  const laneBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lane-filter]'));
-  const scheduleCells = Array.from(document.querySelectorAll<HTMLElement>('[data-schedule-id]'));
-  const noteEl = document.querySelector<HTMLElement>('[data-lane-note]');
-
-  let activeLane: string | null = null;
-
-  const updateLaneFilter = (lane: string | null) => {
-    activeLane = activeLane === lane ? null : lane;
-
-    laneBtns.forEach((btn) => {
-      const selected = activeLane !== null && btn.dataset.laneFilter === activeLane;
-      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
-    });
-
-    const activeBtn = laneBtns.find((b) => b.dataset.laneFilter === activeLane);
-    const matchingIds = new Set((activeBtn?.dataset.laneSessions || '').split(',').filter(Boolean));
-
-    scheduleCells.forEach((cell) => {
-      const id = cell.dataset.scheduleId || '';
-      if (!activeLane) {
-        cell.classList.remove('is-highlighted', 'is-dimmed');
-      } else if (matchingIds.has(id)) {
-        cell.classList.add('is-highlighted');
-        cell.classList.remove('is-dimmed');
-      } else {
-        cell.classList.remove('is-highlighted');
-        cell.classList.add('is-dimmed');
-      }
-    });
-
-    if (noteEl) {
-      if (activeLane && activeBtn?.dataset.laneFocus) {
-        noteEl.textContent = `${activeLane}: ${activeBtn.dataset.laneFocus}`;
-        noteEl.hidden = false;
-      } else {
-        noteEl.textContent = '';
-        noteEl.hidden = true;
-      }
-    }
-  };
-
-  laneBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      updateLaneFilter(btn.dataset.laneFilter || null);
-    });
-  });
-</script>
