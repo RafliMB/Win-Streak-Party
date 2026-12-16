@@ -1322,12 +1322,13 @@ export type DraftActionType = 'ban' | 'pick';
 export interface DraftTurnStep {
   stepIndex: number; // 0..19
   stepNum: number; // 1..20
-  phaseKey: 'ban1' | 'pick1' | 'ban2' | 'pick2' | 'ban' | 'pick';
+  phaseKey: 'ban1' | 'pick1' | 'ban2' | 'pick2' | 'ban' | 'ban-w1' | 'ban-w2' | 'ban-w3' | 'pick';
   phaseLabel: string;
   side: DraftSide;
   action: DraftActionType;
   orderInSide: number; // 1..5 (Ban 1..5 atau Pick 1..5 milik tim tersebut)
   banSlotIdx?: number; // 0..4 khusus action === 'ban'
+  banWave?: number; // 1..3 khusus Ranked Blind-Ban (tersembunyi sampai kedua tim selesai gelombang)
   shortLabel: string; // 'B1'..'B5' / 'P1'..'P5'
 }
 
@@ -1344,6 +1345,7 @@ type RawStepDef = {
   team: 'first' | 'second';
   action: DraftActionType;
   orderInSide: number;
+  banWave?: number;
 };
 
 /** Urutan resmi Turnamen / Custom 5v5 MLBB (MPL 10-Ban: Ban 1 3v3 → Pick 1 1-2-2-1 → Ban 2 2v2 → Pick 2 1-2-1). */
@@ -1374,19 +1376,21 @@ const MPL_SEQUENCE_TEMPLATE: readonly RawStepDef[] = [
   { phaseKey: 'pick2', phaseLabel: 'FASE PICK 2', team: 'second', action: 'pick', orderInSide: 5 },
 ];
 
-/** Urutan 10-Ban Awal Penuh lalu Pick 1-2-2-2-2-1. */
+/** Urutan Ranked MLBB 10-Ban Blind-Wave (2+2 rahasia -> reveal, 2+2 rahasia -> reveal, 1+1 rahasia -> reveal, lalu Pick 1-2-2-2-2-1). */
 const RANKED_SEQUENCE_TEMPLATE: readonly RawStepDef[] = [
-  // Fase Ban (10 ban bergantian 5 vs 5)
-  { phaseKey: 'ban', phaseLabel: 'FASE BAN', team: 'first', action: 'ban', orderInSide: 1 },
-  { phaseKey: 'ban', phaseLabel: 'FASE BAN', team: 'second', action: 'ban', orderInSide: 1 },
-  { phaseKey: 'ban', phaseLabel: 'FASE BAN', team: 'first', action: 'ban', orderInSide: 2 },
-  { phaseKey: 'ban', phaseLabel: 'FASE BAN', team: 'second', action: 'ban', orderInSide: 2 },
-  { phaseKey: 'ban', phaseLabel: 'FASE BAN', team: 'first', action: 'ban', orderInSide: 3 },
-  { phaseKey: 'ban', phaseLabel: 'FASE BAN', team: 'second', action: 'ban', orderInSide: 3 },
-  { phaseKey: 'ban', phaseLabel: 'FASE BAN', team: 'first', action: 'ban', orderInSide: 4 },
-  { phaseKey: 'ban', phaseLabel: 'FASE BAN', team: 'second', action: 'ban', orderInSide: 4 },
-  { phaseKey: 'ban', phaseLabel: 'FASE BAN', team: 'first', action: 'ban', orderInSide: 5 },
-  { phaseKey: 'ban', phaseLabel: 'FASE BAN', team: 'second', action: 'ban', orderInSide: 5 },
+  // Gelombang Ban 1: 2 slot pertama per tim (tersembunyi sampai kedua tim selesai)
+  { phaseKey: 'ban-w1', phaseLabel: 'BAN GEL. 1 (RAHASIA)', team: 'first', action: 'ban', orderInSide: 1, banWave: 1 },
+  { phaseKey: 'ban-w1', phaseLabel: 'BAN GEL. 1 (RAHASIA)', team: 'first', action: 'ban', orderInSide: 2, banWave: 1 },
+  { phaseKey: 'ban-w1', phaseLabel: 'BAN GEL. 1 (RAHASIA)', team: 'second', action: 'ban', orderInSide: 1, banWave: 1 },
+  { phaseKey: 'ban-w1', phaseLabel: 'BAN GEL. 1 (RAHASIA)', team: 'second', action: 'ban', orderInSide: 2, banWave: 1 },
+  // Gelombang Ban 2: 2 slot berikutnya per tim (tersembunyi sampai kedua tim selesai)
+  { phaseKey: 'ban-w2', phaseLabel: 'BAN GEL. 2 (RAHASIA)', team: 'first', action: 'ban', orderInSide: 3, banWave: 2 },
+  { phaseKey: 'ban-w2', phaseLabel: 'BAN GEL. 2 (RAHASIA)', team: 'first', action: 'ban', orderInSide: 4, banWave: 2 },
+  { phaseKey: 'ban-w2', phaseLabel: 'BAN GEL. 2 (RAHASIA)', team: 'second', action: 'ban', orderInSide: 3, banWave: 2 },
+  { phaseKey: 'ban-w2', phaseLabel: 'BAN GEL. 2 (RAHASIA)', team: 'second', action: 'ban', orderInSide: 4, banWave: 2 },
+  // Gelombang Ban 3: 1 slot terakhir per tim (tersembunyi sampai kedua tim selesai)
+  { phaseKey: 'ban-w3', phaseLabel: 'BAN GEL. 3 (RAHASIA)', team: 'first', action: 'ban', orderInSide: 5, banWave: 3 },
+  { phaseKey: 'ban-w3', phaseLabel: 'BAN GEL. 3 (RAHASIA)', team: 'second', action: 'ban', orderInSide: 5, banWave: 3 },
   // Fase Pick (10 pick pola 1-2-2-2-2-1)
   { phaseKey: 'pick', phaseLabel: 'FASE PICK', team: 'first', action: 'pick', orderInSide: 1 },
   { phaseKey: 'pick', phaseLabel: 'FASE PICK', team: 'second', action: 'pick', orderInSide: 1 },
@@ -1416,9 +1420,76 @@ export const buildDraftSequence = (
     action: raw.action,
     orderInSide: raw.orderInSide,
     banSlotIdx: raw.action === 'ban' ? raw.orderInSide - 1 : undefined,
+    banWave: raw.banWave,
     shortLabel: `${raw.action === 'ban' ? 'B' : 'P'}${raw.orderInSide}`,
   }));
 };
+
+/** Cek apakah suatu gelombang blind-ban sudah selesai (kedua tim selesai mengunci slot di gelombang tsb). */
+export const isBanWaveRevealed = (
+  banWave: number,
+  sequence: readonly DraftTurnStep[],
+  currentStepIndex: number
+): boolean => {
+  let waveEndIdx = -1;
+  for (const s of sequence) {
+    if (s.banWave === banWave && s.stepIndex > waveEndIdx) {
+      waveEndIdx = s.stepIndex;
+    }
+  }
+  return waveEndIdx === -1 || currentStepIndex > waveEndIdx;
+};
+
+/** Cek apakah slot ban tertentu masih harus disembunyikan (blind/rahasia) bagi viewerSide. */
+export const isBanSlotHiddenFromView = (
+  slotSide: DraftSide,
+  banIdx: number,
+  sequence: readonly DraftTurnStep[],
+  currentStepIndex: number,
+  viewerSide: DraftSide | null
+): boolean => {
+  const step = sequence.find(
+    (s) => s.action === 'ban' && s.side === slotSide && s.banSlotIdx === banIdx
+  );
+  if (!step || !step.banWave) return false;
+  if (isBanWaveRevealed(step.banWave, sequence, currentStepIndex)) return false;
+  if (viewerSide === null) return false;
+  return slotSide !== viewerSide;
+};
+
+/** Kembalikan salinan DraftState dengan slot ban lawan yang masih rahasia di gelombang aktif disamarkan menjadi null. */
+export const maskDraftStateForSide = (
+  state: DraftState,
+  perspectiveSide: DraftSide,
+  sequence: readonly DraftTurnStep[],
+  currentStepIndex: number
+): DraftState => {
+  const allyBans = state.allyBans.map((slug, idx) =>
+    isBanSlotHiddenFromView('ally', idx, sequence, currentStepIndex, perspectiveSide) ? null : slug
+  );
+  const enemyBans = state.enemyBans.map((slug, idx) =>
+    isBanSlotHiddenFromView('enemy', idx, sequence, currentStepIndex, perspectiveSide) ? null : slug
+  );
+  return {
+    ally: state.ally,
+    enemy: state.enemy,
+    allyBans,
+    enemyBans,
+  };
+};
+
+/** Ambil semua indeks slot ban (0..4) milik suatu gelombang blind-ban (mis. Gel. 1 -> [0, 1]). */
+export const getBanWaveSlotIndices = (
+  banWave: number,
+  sequence: readonly DraftTurnStep[]
+): number[] =>
+  Array.from(
+    new Set(
+      sequence
+        .filter((s) => s.banWave === banWave && s.banSlotIdx !== undefined)
+        .map((s) => s.banSlotIdx!)
+    )
+  ).sort((a, b) => a - b);
 
 /** Pilih slot lane kosong terbaik (0..4) untuk hero yang di-pick pada sisi tertentu. */
 export const pickBestOpenLaneForHero = (

@@ -8,9 +8,11 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     <div class="draft-mode-cluster">
       <div class="draft-seg-group" role="group" aria-label="Mode simulasi draft">
         <button type="button" class="draft-seg-btn" data-draft-mode="guided" aria-pressed="true">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>
           Draft Pick (Giliran)
         </button>
         <button type="button" class="draft-seg-btn" data-draft-mode="free" aria-pressed="false">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
           Mode Bebas
         </button>
       </div>
@@ -18,30 +20,37 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       <div class="draft-guided-opts" data-guided-controls>
         <div class="draft-seg-group is-sm is-triple" role="group" aria-label="Lawan simulasi draft">
           <button type="button" class="draft-seg-btn" data-draft-bot="manual" aria-pressed="false">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             Manual
           </button>
           <button type="button" class="draft-seg-btn" data-draft-bot="normal" aria-pressed="true">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="12" x="3" y="8" rx="2"/><path d="M12 8V4H8"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
             Bot Standar
           </button>
           <button type="button" class="draft-seg-btn" data-draft-bot="pro" aria-pressed="false">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
             Bot Pro
           </button>
         </div>
 
         <div class="draft-seg-group is-sm" role="group" aria-label="Format urutan draft">
           <button type="button" class="draft-seg-btn" data-draft-format="mpl" aria-pressed="true">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
             Turnamen / MPL
           </button>
           <button type="button" class="draft-seg-btn" data-draft-format="ranked" aria-pressed="false">
-            10 Ban Awal
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Ranked (Ban Rahasia)
           </button>
         </div>
 
         <div class="draft-seg-group is-sm" role="group" aria-label="Tim First Pick">
           <button type="button" class="draft-seg-btn" data-draft-first="ally" aria-pressed="true">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             Kita First Pick
           </button>
           <button type="button" class="draft-seg-btn" data-draft-first="enemy" aria-pressed="false">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
             Lawan First Pick
           </button>
         </div>
@@ -52,20 +61,25 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       <!-- Tombol khusus Mode Bebas -->
       <div class="draft-free-actions" data-free-controls hidden>
         <button type="button" class="draft-btn draft-btn-primary" data-draft-autofill>
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
           Auto-Lengkapi Counter
         </button>
         <button type="button" class="draft-btn" data-draft-sample>
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
           Contoh Draft 5v5
         </button>
         <button type="button" class="draft-btn" data-draft-swap>
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
           Tukar Sisi
         </button>
       </div>
 
       <button type="button" class="draft-btn" data-draft-reset>
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
         Mulai Ulang
       </button>
       <button type="button" class="draft-btn" data-draft-copy>
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
         Salin Analisis
       </button>
       <span class="draft-copy-msg" role="status" aria-live="polite" aria-atomic="true" data-draft-copy-msg></span>
@@ -81,55 +95,64 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     </div>
     <div class="draft-live-tiers" role="group" aria-label="Pilih tier data ladder live untuk Bot AI">
       <span class="draft-live-tiers-label">Data Bot:</span>
-      <button type="button" class="draft-live-tier-btn" data-live-rank="glory" aria-pressed="true">Glory+</button>
-      <button type="button" class="draft-live-tier-btn" data-live-rank="mythic" aria-pressed="false">Mythic</button>
-      <button type="button" class="draft-live-tier-btn" data-live-rank="all" aria-pressed="false">Semua</button>
+      <button type="button" class="draft-live-tier-btn" data-live-rank="glory" aria-pressed="true">
+        <img src="/images/ranks/mythical-glory.webp" alt="" width="17" height="17" class="draft-rank-ico" aria-hidden="true" />
+        Glory+
+      </button>
+      <button type="button" class="draft-live-tier-btn" data-live-rank="mythic" aria-pressed="false">
+        <img src="/images/ranks/mythic.webp" alt="" width="17" height="17" class="draft-rank-ico" aria-hidden="true" />
+        Mythic
+      </button>
+      <button type="button" class="draft-live-tier-btn" data-live-rank="all" aria-pressed="false">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        Semua
+      </button>
     </div>
   </div>
 
-  <!-- KONSOL GILIRAN DRAFT PICK ASLI (BANNER GILIRAN + STATUS BOT) -->
+  <!-- KONSOL GILIRAN DRAFT PICK ASLI (BANNER GILIRAN + TIMELINE + STATUS BOT) -->
   <section class="draft-turn-console" aria-label="Kontrol Giliran Draft Pick" data-turn-console>
     <div class="turn-banner is-ally" data-turn-banner>
-      <div class="turn-banner-info">
-        <div class="turn-badges">
-          <span class="turn-phase-pill" data-turn-phase>FASE BAN 1 · LANGKAH 1 / 20</span>
-          <span class="turn-side-pill" data-turn-side-badge>TIM KITA (BLUE)</span>
+      <div class="turn-banner-main">
+        <div class="turn-banner-info">
+          <div class="turn-badges">
+            <span class="turn-phase-pill" data-turn-phase>FASE BAN 1 · LANGKAH 1 / 20</span>
+            <span class="turn-side-pill" data-turn-side-badge>TIM KITA (BLUE)</span>
+          </div>
+          <h2 class="turn-title" data-turn-title>GILIRAN TIM KITA — BAN 1</h2>
+          <p class="turn-desc" data-turn-desc>
+            Pilih hero ancaman untuk di-ban Tim Kita, lalu tekan Kunci Ban (atau klik 2× hero).
+          </p>
         </div>
-        <h2 class="turn-title" data-turn-title>GILIRAN TIM KITA — BAN 1</h2>
-        <p class="turn-desc" data-turn-desc>
-          Pilih hero ancaman untuk di-ban Tim Kita, lalu tekan Kunci Ban (atau klik 2× hero).
-        </p>
+
+        <div class="turn-banner-actions">
+          <button type="button" class="turn-act-btn" data-turn-undo disabled>
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+            Undo
+          </button>
+          <button type="button" class="turn-act-btn" data-turn-skip>
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            Lewati Ban
+          </button>
+          <button type="button" class="turn-act-btn is-gold" data-turn-auto-one>
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            Auto-Pilih
+          </button>
+          <button type="button" class="turn-act-btn" data-turn-auto-all>
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>
+            Auto-Selesaikan
+          </button>
+        </div>
       </div>
 
-      <div class="turn-banner-actions">
-        <button type="button" class="turn-act-btn" data-turn-undo disabled>
-          ← Undo
-        </button>
-        <button type="button" class="turn-act-btn" data-turn-skip>
-          Lewati Ban
-        </button>
-        <button type="button" class="turn-act-btn is-gold" data-turn-auto-one>
-          Auto-Pilih Giliran Ini
-        </button>
-        <button type="button" class="turn-act-btn" data-turn-auto-all>
-          Auto-Selesaikan
-        </button>
-      </div>
+      <!-- Strip Progres 20 Langkah Draft (Ban 1 · Pick 1 · Ban 2 · Pick 2) -->
+      <div class="turn-progress-track" aria-hidden="true" data-turn-progress></div>
     </div>
 
-    <!-- Catatan Langkah Terbaru Bot AI -->
-    <div class="turn-bot-log" role="status" aria-live="polite" data-turn-bot-log hidden></div>
-
-    <!-- Panel Status Saat Bot Sedang Memikirkan Ban / Pick -->
-    <div class="turn-bot-thinking" data-turn-bot-thinking hidden>
-      <div class="bot-think-copy">
-        <span class="bot-pulse-dot" aria-hidden="true"></span>
-        <div>
-          <strong data-bot-think-title>Bot sedang menganalisis komposisi &amp; memilih hero…</strong>
-          <p data-bot-think-sub>Bot akan mengunci pilihan secara otomatis lalu giliran kembali ke Tim Kita.</p>
-        </div>
-      </div>
-      <button type="button" class="draft-btn" data-bot-instant>
+    <!-- Bar Status & Langkah Bot AI (Tinggi tetap agar papan draft tidak lompat saat Bot berpikir) -->
+    <div class="turn-bot-strip" role="status" aria-live="polite" data-turn-bot-strip hidden>
+      <div class="turn-bot-strip-body" data-turn-bot-body></div>
+      <button type="button" class="draft-btn is-compact" data-bot-instant hidden>
         Langsung Kunci →
       </button>
     </div>
@@ -155,7 +178,10 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         </div>
       </div>
 
-      <span class="draft-ban-divider" aria-hidden="true">BAN PHASE (10)</span>
+      <span class="draft-ban-divider" aria-hidden="true">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+        BAN PHASE (10)
+      </span>
 
       <div class="draft-ban-side is-right">
         <span class="draft-ban-label">BAN TIM LAWAN</span>
@@ -176,14 +202,23 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
     <div class="draft-arena-head">
       <div class="draft-col-head is-ally">
-        <h4>TIM KITA (5 PICK)</h4>
+        <h4>
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          TIM KITA (5 PICK)
+        </h4>
         <span data-draft-ally-count>0 / 5</span>
       </div>
       <div class="draft-col-head is-center">
-        <h4>DUEL PER LANE</h4>
+        <h4>
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/></svg>
+          DUEL LANE
+        </h4>
       </div>
       <div class="draft-col-head is-enemy">
-        <h4>TIM LAWAN (5 PICK)</h4>
+        <h4>
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          TIM LAWAN (5 PICK)
+        </h4>
         <span data-draft-enemy-count>0 / 5</span>
       </div>
     </div>
@@ -276,20 +311,30 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
     <!-- Cari + Filter Lane + Grid 133 Hero -->
     <div class="turn-grid-toolbar">
-      <input
-        type="search"
-        class="turn-search"
-        placeholder="Cari nama hero, role, atau lane: Fanny, Khufra, Zhuxin…"
-        autocomplete="off"
-        spellcheck="false"
-        aria-label="Cari hero untuk giliran draft saat ini"
-        data-turn-search
-      />
+      <div class="turn-search-wrap">
+        <svg class="turn-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input
+          type="search"
+          class="turn-search"
+          placeholder="Cari nama hero, role, atau lane: Fanny, Khufra, Zhuxin…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Cari hero untuk giliran draft saat ini"
+          data-turn-search
+        />
+      </div>
       <div class="turn-lane-pills" role="group" aria-label="Filter lane daftar hero draft">
-        <button type="button" class="turn-lane-pill" data-turn-lane-filter="all" aria-pressed="true">Semua</button>
-        <button type="button" class="turn-lane-pill" data-turn-lane-filter="meta" aria-pressed="false">Meta</button>
+        <button type="button" class="turn-lane-pill" data-turn-lane-filter="all" aria-pressed="true">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+          Semua
+        </button>
+        <button type="button" class="turn-lane-pill" data-turn-lane-filter="meta" aria-pressed="false">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Meta
+        </button>
         {DRAFT_LANES.map((d) => (
           <button type="button" class="turn-lane-pill" data-turn-lane-filter={d.lane} aria-pressed="false">
+            <span class="draft-lane-ico is-xs" aria-hidden="true" style={`--lane-mask: url('${d.icon}');`}></span>
             {d.short}
           </button>
         ))}
@@ -331,7 +376,10 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
   <!-- Checklist Komposisi 5-Stack, Sinergi Combo & Tempo -->
   <div class="draft-card">
     <div class="draft-card-head">
-      <h4 class="draft-card-title">KOMPOSISI TIM, SINERGI &amp; TEMPO</h4>
+      <h4 class="draft-card-title">
+        <svg class="ui-ico is-title" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        KOMPOSISI TIM, SINERGI &amp; TEMPO
+      </h4>
     </div>
     <p class="draft-card-hint">
       Memeriksa TB nyata, Crowd Control, keseimbangan Physical vs Magic, DPS objektif, wave clear, akses backline, kurva tempo Early/Mid/Late, sinergi combo, serta pola arketipe lawan.
@@ -375,10 +423,17 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           data-dp-search
         />
         <div class="dp-lanes" role="group" aria-label="Filter lane di pemilih hero">
-          <button type="button" class="dp-lane-btn" data-dp-lane="all" aria-pressed="true">Semua</button>
-          <button type="button" class="dp-lane-btn" data-dp-lane="meta" aria-pressed="false">Meta</button>
+          <button type="button" class="dp-lane-btn" data-dp-lane="all" aria-pressed="true">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            Semua
+          </button>
+          <button type="button" class="dp-lane-btn" data-dp-lane="meta" aria-pressed="false">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Meta
+          </button>
           {DRAFT_LANES.map((d) => (
             <button type="button" class="dp-lane-btn" data-dp-lane={d.lane} aria-pressed="false">
+              <span class="draft-lane-ico is-xs" aria-hidden="true" style={`--lane-mask: url('${d.icon}');`}></span>
               {d.short}
             </button>
           ))}
@@ -493,8 +548,11 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
   }
 
   .draft-live-tier-btn {
-    min-height: 28px;
-    padding: 0.16rem 0.56rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    min-height: 29px;
+    padding: 0.18rem 0.58rem;
     border-radius: 4px;
     border: 1px solid var(--color-border-strong);
     background-color: var(--color-canvas);
@@ -504,9 +562,49 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     font-weight: 800;
     cursor: pointer;
     transition:
-      background-color var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
+      background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .draft-rank-ico {
+    width: 17px;
+    height: 17px;
+    object-fit: contain;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .ui-ico,
+  .draft-body :global(.ui-ico) {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .ui-ico.is-title {
+    width: 17px;
+    height: 17px;
+    color: var(--gold-flood);
+  }
+
+  .draft-role-ico,
+  .draft-body :global(.draft-role-ico) {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-image: var(--role-mask);
+    mask-image: var(--role-mask);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
   }
 
   .draft-live-tier-btn[aria-pressed='true'] {
@@ -583,6 +681,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.38rem;
     min-height: 36px;
     padding: 0.38rem 0.78rem;
     border-radius: var(--radius-xs);
@@ -594,9 +693,10 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     font-weight: 800;
     cursor: pointer;
     transition:
-      background-color var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
+      background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .draft-btn-primary {
@@ -856,6 +956,9 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
   .draft-col-head h4 {
     margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
     font-family: var(--font-display);
     font-size: 1.05rem;
     letter-spacing: 0.04em;
@@ -904,21 +1007,25 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
   .draft-pick-btn,
   .draft-body :global(.draft-pick-btn) {
+    position: relative;
+    overflow: hidden;
     width: 100%;
-    min-height: 64px;
-    padding: 0.48rem 0.65rem;
-    border-radius: var(--radius-xs);
+    min-height: 76px;
+    padding: 0.55rem 0.72rem;
+    border-radius: var(--radius-sm);
     border: 1.5px solid var(--color-border-strong);
     background-color: var(--color-surface);
     color: var(--color-heading);
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.72rem;
     text-align: left;
     cursor: pointer;
     transition:
-      border-color var(--dur-fast) var(--ease-out),
-      background-color var(--dur-fast) var(--ease-out);
+      border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .draft-pick-btn.is-empty,
@@ -928,44 +1035,253 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     color: var(--color-ink-subtle);
   }
 
-  .draft-slot-cell.is-ally :global(.draft-pick-btn:not(.is-empty)) {
-    border-left: 3px solid var(--gold-flood);
+  .draft-body :global(.draft-empty-ico-box) {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
-  .draft-slot-cell.is-enemy :global(.draft-pick-btn:not(.is-empty)) {
-    border-right: 3px solid #ef4444;
+  /* Broadcast-Style Filled Hero Draft Card (Splash Art + Scrim + High-Contrast Text) */
+  .draft-body :global(.draft-pick-btn.is-filled) {
+    background-color: #0e1c17;
+    color: #f4f1e6;
+    border-color: rgba(247, 179, 43, 0.34);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .draft-pick-btn:hover,
-    .draft-body :global(.draft-pick-btn:hover) {
-      border-color: var(--gold-flood);
-      background-color: var(--color-surface-muted);
+  .draft-slot-cell.is-ally :global(.draft-pick-btn.is-filled) {
+    border-left: 3.5px solid var(--gold-flood);
+  }
+
+  .draft-slot-cell.is-enemy :global(.draft-pick-btn.is-filled) {
+    background-color: #1f0e12;
+    border-color: rgba(239, 68, 68, 0.36);
+    border-right: 3.5px solid #ef4444;
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+
+  .draft-body :global(.draft-pick-btn.is-filled::before) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--hero-art);
+    background-size: cover;
+    background-position: 82% 20%;
+    opacity: 0.72;
+    transition: transform 280ms cubic-bezier(0.23, 1, 0.32, 1), opacity 220ms ease;
+    pointer-events: none;
+  }
+
+  .draft-slot-cell.is-enemy :global(.draft-pick-btn.is-filled::before) {
+    background-position: 18% 20%;
+  }
+
+  .draft-body :global(.draft-pick-btn.is-filled::after) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(10, 23, 18, 0.94) 0%,
+      rgba(10, 23, 18, 0.84) 50%,
+      rgba(10, 23, 18, 0.28) 100%
+    );
+    pointer-events: none;
+  }
+
+  .draft-slot-cell.is-enemy :global(.draft-pick-btn.is-filled::after) {
+    background: linear-gradient(
+      270deg,
+      rgba(29, 11, 15, 0.94) 0%,
+      rgba(29, 11, 15, 0.84) 50%,
+      rgba(29, 11, 15, 0.28) 100%
+    );
+  }
+
+  .draft-body :global(.draft-pick-btn.is-filled > *) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .draft-body :global(.draft-pick-btn.is-just-locked) {
+    animation: draftLockIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes draftLockIn {
+    from {
+      opacity: 0.72;
+      transform: translateY(3px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
   }
 
+  .draft-body :global(.draft-ban-btn.is-just-locked) {
+    animation: banLockIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes banLockIn {
+    from {
+      opacity: 0.6;
+      transform: scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .draft-body :global(.draft-ban-btn.is-blind-hidden) {
+    border-style: solid;
+    border-color: var(--gold-flood);
+    background: radial-gradient(circle at 35% 30%, #243b31 0%, #101f19 100%);
+    color: var(--gold-flood);
+    cursor: default;
+    box-shadow: inset 0 0 0 1px rgba(247, 179, 43, 0.28);
+  }
+
+  .draft-ban-side.is-right :global(.draft-ban-btn.is-blind-hidden) {
+    border-color: #ef4444;
+    background: radial-gradient(circle at 35% 30%, #3d1820 0%, #1a0a0e 100%);
+    color: #fca5a5;
+    box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.3);
+  }
+
+  .draft-body :global(.draft-ban-btn.is-blind-hidden::after) {
+    display: none;
+  }
+
+  .draft-body :global(.draft-ban-btn.is-just-revealed) {
+    animation: banReveal 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes banReveal {
+    from {
+      opacity: 0.4;
+      transform: perspective(220px) rotateY(72deg) scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: perspective(220px) rotateY(0deg) scale(1);
+    }
+  }
+
+  .draft-body :global(.bot-reveal-pill) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.14rem 0.48rem;
+    border-radius: 4px;
+    background-color: rgba(247, 179, 43, 0.16);
+    border: 1px solid rgba(247, 179, 43, 0.42);
+    color: var(--color-heading);
+    font-size: 0.68rem;
+    font-weight: 800;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .draft-pick-btn.is-empty:hover,
+    .draft-body :global(.draft-pick-btn.is-empty:hover) {
+      border-color: var(--gold-flood);
+      background-color: var(--color-surface);
+    }
+
+    .draft-slot-cell.is-ally :global(.draft-pick-btn.is-filled:hover) {
+      border-color: var(--gold-flood);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .draft-slot-cell.is-enemy :global(.draft-pick-btn.is-filled:hover) {
+      border-color: #f87171;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .draft-body :global(.draft-pick-btn.is-filled:hover::before) {
+      transform: scale(1.045);
+      opacity: 0.86;
+    }
+
+    .draft-body :global(.draft-pick-btn.is-filled:hover .draft-pick-edit-ico) {
+      opacity: 1;
+    }
+  }
+
+  .draft-body :global(.draft-pick-avatar-wrap) {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+  }
+
   .draft-body :global(.draft-pick-portrait) {
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     object-fit: cover;
-    border: 1.5px solid var(--color-rule);
-    background-color: var(--color-band-deep);
-    flex-shrink: 0;
+    border: 2px solid var(--gold-flood);
+    background-color: #0b1612;
+    display: block;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+
+  .draft-slot-cell.is-enemy :global(.draft-pick-portrait) {
+    border-color: #ef4444;
+  }
+
+  .draft-body :global(.draft-pick-order-badge) {
+    position: absolute;
+    bottom: -3px;
+    right: -4px;
+    padding: 0.06rem 0.32rem;
+    border-radius: 4px;
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-size: 0.58rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  }
+
+  .draft-slot-cell.is-enemy :global(.draft-pick-order-badge) {
+    right: auto;
+    left: -4px;
+    background-color: #ef4444;
+    color: #ffffff;
   }
 
   .draft-pick-empty-copy,
   .draft-body :global(.draft-pick-empty-copy),
   .draft-body :global(.draft-pick-copy) {
     display: grid;
-    gap: 0.1rem;
+    gap: 0.22rem;
     min-width: 0;
     flex: 1 1 auto;
   }
 
+  .draft-body :global(.draft-pick-name-row) {
+    display: flex;
+    align-items: center;
+    gap: 0.42rem;
+    min-width: 0;
+  }
+
+  .draft-slot-cell.is-enemy :global(.draft-pick-name-row) {
+    flex-direction: row-reverse;
+  }
+
   .draft-pick-empty-copy strong,
-  .draft-body :global(.draft-pick-empty-copy strong),
-  .draft-body :global(.draft-pick-copy strong) {
+  .draft-body :global(.draft-pick-empty-copy strong) {
     font-size: 0.84rem;
     font-weight: 800;
     color: var(--color-heading);
@@ -974,9 +1290,95 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     white-space: nowrap;
   }
 
+  .draft-body :global(.draft-pick-copy strong) {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: #f4f1e6;
+    letter-spacing: 0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  }
+
+  .draft-body :global(.draft-pick-wr) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.08rem 0.36rem;
+    border-radius: 4px;
+    background-color: rgba(244, 241, 230, 0.14);
+    border: 1px solid rgba(244, 241, 230, 0.22);
+    color: #f4f1e6;
+    font-size: 0.62rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .draft-body :global(.draft-pick-wr.is-high) {
+    background-color: rgba(16, 185, 129, 0.24);
+    border-color: rgba(110, 231, 183, 0.4);
+    color: #a7f3d0;
+  }
+
+  .draft-body :global(.draft-pick-chips) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .draft-slot-cell.is-enemy :global(.draft-pick-chips) {
+    justify-content: flex-end;
+  }
+
+  .draft-body :global(.draft-pick-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    background-color: rgba(244, 241, 230, 0.11);
+    color: rgba(244, 241, 230, 0.92);
+    font-size: 0.64rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .draft-body :global(.draft-pick-chip.is-phys) {
+    background-color: rgba(245, 158, 11, 0.22);
+    color: #fde68a;
+  }
+
+  .draft-body :global(.draft-pick-chip.is-magic) {
+    background-color: rgba(56, 189, 248, 0.22);
+    color: #bae6fd;
+  }
+
+  .draft-body :global(.draft-pick-chip.is-mixed) {
+    background-color: rgba(45, 212, 191, 0.22);
+    color: #99f6e4;
+  }
+
+  .draft-body :global(.draft-pick-edit-ico) {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: rgba(10, 20, 16, 0.65);
+    border: 1px solid rgba(244, 241, 230, 0.22);
+    color: rgba(244, 241, 230, 0.85);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    opacity: 0.55;
+    transition: opacity 160ms ease, border-color 160ms ease;
+  }
+
   .draft-pick-empty-copy span,
-  .draft-body :global(.draft-pick-empty-copy span),
-  .draft-body :global(.draft-pick-copy span) {
+  .draft-body :global(.draft-pick-empty-copy span) {
     font-size: 0.7rem;
     color: var(--color-ink-subtle);
     overflow: hidden;
@@ -996,12 +1398,13 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     position: absolute;
     top: 6px;
     right: 6px;
-    width: 22px;
-    height: 22px;
+    z-index: 3;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    border: 1px solid var(--color-border-strong);
-    background-color: var(--color-canvas);
-    color: var(--color-ink-subtle);
+    border: 1px solid rgba(244, 241, 230, 0.35);
+    background-color: rgba(11, 22, 18, 0.82);
+    color: #f4f1e6;
     font-size: 0.85rem;
     font-weight: 800;
     line-height: 1;
@@ -1009,6 +1412,12 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .draft-slot-cell.is-enemy :global(.draft-slot-rm) {
+    right: auto;
+    left: 6px;
   }
 
   .draft-body :global(.draft-slot-rm:hover) {
@@ -1023,12 +1432,28 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.18rem;
-    padding: 0.35rem 0.45rem;
-    border-radius: var(--radius-xs);
+    gap: 0.22rem;
+    padding: 0.42rem 0.5rem;
+    border-radius: var(--radius-sm);
     background-color: var(--color-surface-muted);
     border: 1px solid var(--color-border);
     text-align: center;
+    transition: background-color 200ms ease, border-color 200ms ease;
+  }
+
+  .draft-duel-cell.is-ally {
+    background-color: rgba(16, 185, 129, 0.08);
+    border-color: rgba(16, 185, 129, 0.34);
+  }
+
+  .draft-duel-cell.is-enemy {
+    background-color: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.32);
+  }
+
+  .draft-duel-cell.is-even {
+    background-color: rgba(247, 179, 43, 0.08);
+    border-color: rgba(247, 179, 43, 0.32);
   }
 
   .draft-duel-lane {
@@ -1116,6 +1541,9 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
   }
 
   .draft-ban-divider {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
     font-size: 0.66rem;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -1283,6 +1711,9 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
   .draft-card-title {
     margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
     font-family: var(--font-display);
     font-size: 1.1rem;
     letter-spacing: 0.03em;
@@ -1614,6 +2045,61 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     color: var(--color-heading);
   }
 
+  .draft-body :global(.draft-pillar-title-wrap) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.46rem;
+    min-width: 0;
+  }
+
+  .draft-body :global(.draft-pillar-ico) {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink-muted);
+  }
+
+  .draft-body :global(.draft-pillar-row.is-strong .draft-pillar-ico) {
+    background-color: rgba(16, 185, 129, 0.14);
+    color: #059669;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.draft-pillar-row.is-strong .draft-pillar-ico) {
+    color: #6ee7b7;
+  }
+
+  .draft-body :global(.draft-pillar-row.is-ok .draft-pillar-ico) {
+    background-color: rgba(247, 179, 43, 0.16);
+    color: #b45309;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.draft-pillar-row.is-ok .draft-pillar-ico) {
+    color: var(--gold-flood);
+  }
+
+  .draft-body :global(.draft-pillar-row.is-warn .draft-pillar-ico) {
+    background-color: rgba(245, 158, 11, 0.16);
+    color: #b45309;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.draft-pillar-row.is-warn .draft-pillar-ico) {
+    color: #fcd34d;
+  }
+
+  .draft-body :global(.draft-pillar-row.is-critical .draft-pillar-ico) {
+    background-color: rgba(239, 68, 68, 0.16);
+    color: #dc2626;
+  }
+
+  :global(:root[data-theme='dark']) .draft-body :global(.draft-pillar-row.is-critical .draft-pillar-ico) {
+    color: #fca5a5;
+  }
+
   .draft-body :global(.draft-pillar-badge) {
     display: inline-flex;
     align-items: center;
@@ -1847,6 +2333,9 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
   }
 
   .dp-lane-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
     min-height: 30px;
     padding: 0.2rem 0.62rem;
     border-radius: 4px;
@@ -1970,6 +2459,71 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .draft-slot-cell.is-enemy :global(.draft-pick-btn.is-filled) {
+      flex-direction: row;
+      text-align: left;
+    }
+
+    .draft-slot-cell.is-enemy :global(.draft-pick-btn.is-filled::before) {
+      background-position: 82% 20%;
+    }
+
+    .draft-slot-cell.is-enemy :global(.draft-pick-btn.is-filled::after) {
+      background: linear-gradient(
+        90deg,
+        rgba(29, 11, 15, 0.94) 0%,
+        rgba(29, 11, 15, 0.84) 50%,
+        rgba(29, 11, 15, 0.28) 100%
+      );
+    }
+
+    .draft-slot-cell.is-enemy :global(.draft-pick-name-row) {
+      flex-direction: row;
+    }
+
+    .draft-slot-cell.is-enemy :global(.draft-pick-chips) {
+      justify-content: flex-start;
+    }
+
+    .draft-slot-cell.is-enemy :global(.draft-pick-order-badge) {
+      left: auto;
+      right: -4px;
+    }
+
+    .draft-slot-cell.is-enemy :global(.draft-slot-rm) {
+      left: auto;
+      right: 6px;
+    }
+
+    .draft-body :global(.draft-pick-btn.is-filled) {
+      min-height: 68px;
+      padding: 0.48rem 0.6rem;
+      gap: 0.55rem;
+    }
+
+    .draft-body :global(.draft-pick-avatar-wrap),
+    .draft-body :global(.draft-pick-portrait) {
+      width: 42px;
+      height: 42px;
+    }
+
+    .draft-body :global(.draft-pick-name-row) {
+      flex-wrap: wrap;
+      gap: 0.22rem 0.36rem;
+    }
+
+    .draft-body :global(.draft-pick-copy strong) {
+      font-size: 0.88rem;
+    }
+
+    .draft-body :global(.draft-pick-chip.is-lane-chip) {
+      display: none;
+    }
+
+    .draft-body :global(.draft-pick-edit-ico) {
+      display: none;
+    }
+
     .draft-arena-head {
       display: none;
     }
@@ -2042,6 +2596,10 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
   }
 
   .draft-seg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.34rem;
     min-height: 32px;
     padding: 0.25rem 0.72rem;
     border: 0;
@@ -2054,8 +2612,9 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     cursor: pointer;
     white-space: nowrap;
     transition:
-      background-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
+      background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .draft-seg-group.is-sm .draft-seg-btn {
@@ -2084,16 +2643,63 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
   }
 
   .turn-banner {
+    display: grid;
+    gap: 0.78rem;
+    padding: 0.95rem 1.15rem 0.82rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    border-left: 4px solid var(--gold-flood);
+    transition:
+      border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .turn-banner-main {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.85rem 1.25rem;
-    padding: 0.95rem 1.15rem;
-    border-radius: var(--radius-sm);
-    background-color: var(--color-band-bg);
-    color: var(--color-ink-on-dark);
-    border-left: 4px solid var(--gold-flood);
+  }
+
+  .turn-progress-track {
+    display: grid;
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    gap: 3px;
+    padding-top: 0.55rem;
+    border-top: 1px solid rgba(244, 241, 230, 0.12);
+  }
+
+  .draft-body :global(.turn-prog-pip) {
+    height: 5px;
+    border-radius: 999px;
+    background-color: rgba(244, 241, 230, 0.16);
+    transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms ease;
+  }
+
+  .draft-body :global(.turn-prog-pip.is-phase-gap) {
+    margin-left: 4px;
+  }
+
+  .draft-body :global(.turn-prog-pip.is-done.is-ally) {
+    background-color: var(--gold-flood);
+  }
+
+  .draft-body :global(.turn-prog-pip.is-done.is-enemy) {
+    background-color: #ef4444;
+  }
+
+  .draft-body :global(.turn-prog-pip.is-current.is-ally) {
+    background-color: #fde68a;
+    box-shadow: 0 0 8px rgba(247, 179, 43, 0.85);
+    transform: scaleY(1.35);
+  }
+
+  .draft-body :global(.turn-prog-pip.is-current.is-enemy) {
+    background-color: #fca5a5;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+    transform: scaleY(1.35);
   }
 
   .turn-banner.is-enemy {
@@ -2164,6 +2770,8 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
   .turn-desc {
     margin: 0;
+    max-width: none;
+    min-height: 1.45em;
     font-size: 0.78rem;
     line-height: 1.45;
     color: rgba(244, 241, 230, 0.8);
@@ -2180,6 +2788,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.36rem;
     min-height: 34px;
     padding: 0.3rem 0.72rem;
     border-radius: var(--radius-xs);
@@ -2192,9 +2801,10 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     cursor: pointer;
     white-space: nowrap;
     transition:
-      background-color var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
+      background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .turn-act-btn.is-gold {
@@ -2320,6 +2930,13 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     gap: 0.72rem;
     padding-top: 0.65rem;
     border-top: 1px solid var(--color-border);
+    transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .turn-picker.is-bot-waiting {
+    opacity: 0.56;
+    pointer-events: none;
+    user-select: none;
   }
 
   .turn-recs {
@@ -2521,10 +3138,26 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     gap: 0.5rem 0.75rem;
   }
 
-  .turn-search {
+  .turn-search-wrap {
+    position: relative;
     flex: 1 1 220px;
+    display: flex;
+    align-items: center;
+  }
+
+  .turn-search-ico {
+    position: absolute;
+    left: 0.72rem;
+    width: 15px;
+    height: 15px;
+    color: var(--color-ink-subtle);
+    pointer-events: none;
+  }
+
+  .turn-search {
+    width: 100%;
     min-height: 38px;
-    padding: 0.4rem 0.75rem;
+    padding: 0.4rem 0.75rem 0.4rem 2.15rem;
     border-radius: var(--radius-xs);
     border: 1.5px solid var(--color-border-strong);
     background-color: var(--color-surface);
@@ -2541,6 +3174,9 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
   }
 
   .turn-lane-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
     min-height: 32px;
     padding: 0.2rem 0.6rem;
     border-radius: 4px;
@@ -2551,6 +3187,11 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     font-size: 0.72rem;
     font-weight: 700;
     cursor: pointer;
+    transition:
+      background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .turn-lane-pill[aria-pressed='true'] {
@@ -2592,8 +3233,50 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     cursor: pointer;
     min-width: 0;
     transition:
-      border-color var(--dur-fast) var(--ease-out),
-      background-color var(--dur-fast) var(--ease-out);
+      border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .draft-body :global(.turn-grid-role-corner) {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink-subtle);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  /* Tactile Press Feedback Across Interactive Controls */
+  .draft-seg-btn:not(:disabled):active,
+  .draft-btn:not(:disabled):active,
+  .draft-live-tier-btn:not(:disabled):active,
+  .turn-act-btn:not(:disabled):active,
+  .turn-lane-pill:not(:disabled):active,
+  .turn-confirm-btn:not(:disabled):active,
+  .draft-body :global(.turn-rec-btn:not(:disabled):active),
+  .draft-body :global(.turn-grid-btn:not(:disabled):active),
+  .draft-body :global(.draft-pick-btn:not(:disabled):active),
+  .draft-body :global(.draft-ban-btn:not(:disabled):active) {
+    transform: scale(0.97);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .draft-body :global(.draft-pick-btn.is-just-locked),
+    .draft-body :global(.draft-ban-btn.is-just-locked),
+    .draft-body :global(.draft-ban-btn.is-just-revealed),
+    .draft-live-dot.is-loading {
+      animation: none;
+    }
+    .draft-body :global(.draft-pick-btn.is-filled:hover::before) {
+      transform: none;
+    }
   }
 
   .draft-body :global(.turn-grid-btn:disabled) {
@@ -2674,20 +3357,65 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     color: #fca5a5;
   }
 
-  .turn-bot-log[hidden],
-  .turn-bot-thinking[hidden] {
+  .turn-bot-strip[hidden],
+  .draft-btn[hidden] {
     display: none;
   }
 
-  .turn-bot-log {
+  .turn-bot-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.85rem;
+    min-height: 46px;
+    padding: 0.42rem 0.75rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-muted);
+    transition:
+      border-color 240ms ease,
+      background-color 240ms ease;
+  }
+
+  .turn-bot-strip.is-thinking {
+    border-color: rgba(239, 68, 68, 0.38);
+    background-color: rgba(239, 68, 68, 0.07);
+  }
+
+  .turn-bot-strip.has-log {
+    border-color: rgba(239, 68, 68, 0.24);
+    background-color: rgba(239, 68, 68, 0.045);
+  }
+
+  .turn-bot-strip-body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.48rem 0.7rem;
-    border-radius: var(--radius-xs);
-    border: 1px solid rgba(239, 68, 68, 0.28);
-    background-color: rgba(239, 68, 68, 0.06);
+    min-width: 0;
+    flex: 1 1 240px;
+    font-size: 0.75rem;
+    color: var(--color-ink-muted);
+  }
+
+  .draft-btn.is-compact {
+    min-height: 30px;
+    padding: 0.2rem 0.62rem;
+    font-size: 0.72rem;
+  }
+
+  .draft-body :global(.bot-strip-idle) {
+    color: var(--color-ink-subtle);
+    font-weight: 600;
+  }
+
+  .draft-body :global(.bot-strip-think-text) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.48rem;
+    font-weight: 700;
+    color: var(--color-heading);
   }
 
   .draft-body :global(.bot-log-kicker) {
@@ -2776,18 +3504,20 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     }
   }
 
-  .bot-pulse-dot {
-    width: 11px;
-    height: 11px;
+  .bot-pulse-dot,
+  .draft-body :global(.bot-pulse-dot) {
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background-color: #ef4444;
-    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.22);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
     flex-shrink: 0;
-    animation: botPulse 0.95s ease-in-out infinite;
+    animation: botPulse 1.15s ease-in-out infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .bot-pulse-dot {
+    .bot-pulse-dot,
+    .draft-body :global(.bot-pulse-dot) {
       animation: none;
     }
   }
@@ -2874,9 +3604,13 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     DRAFT_LANES,
     evaluateDraft5v5,
     evaluatePairwise,
+    getBanWaveSlotIndices,
     getLaneIndex,
     getLiveHeroLadderStats,
     getUnavailableSlugs,
+    isBanSlotHiddenFromView,
+    isBanWaveRevealed,
+    maskDraftStateForSide,
     pickBestOpenLaneForHero,
     setAdminOverriddenCounterSlugs,
     setLiveMetaMap,
@@ -2932,6 +3666,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     // Guided Turn Console elements
     const turnConsoleEl = q<HTMLElement>('[data-turn-console]');
     const turnBannerEl = q<HTMLElement>('[data-turn-banner]');
+    const turnProgressEl = q<HTMLElement>('[data-turn-progress]');
     const turnPhaseEl = q<HTMLElement>('[data-turn-phase]');
     const turnSideBadgeEl = q<HTMLElement>('[data-turn-side-badge]');
     const turnTitleEl = q<HTMLElement>('[data-turn-title]');
@@ -2940,10 +3675,8 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     const turnSkipBtn = q<HTMLButtonElement>('[data-turn-skip]');
     const turnAutoOneBtn = q<HTMLButtonElement>('[data-turn-auto-one]');
     const turnAutoAllBtn = q<HTMLButtonElement>('[data-turn-auto-all]');
-    const turnBotLogEl = q<HTMLElement>('[data-turn-bot-log]');
-    const turnBotThinkingEl = q<HTMLElement>('[data-turn-bot-thinking]');
-    const botThinkTitleEl = q<HTMLElement>('[data-bot-think-title]');
-    const botThinkSubEl = q<HTMLElement>('[data-bot-think-sub]');
+    const turnBotStripEl = q<HTMLElement>('[data-turn-bot-strip]');
+    const turnBotBodyEl = q<HTMLElement>('[data-turn-bot-body]');
     const botInstantBtn = q<HTMLButtonElement>('[data-bot-instant]');
     const turnPickerEl = q<HTMLElement>('[data-turn-picker]');
     const turnRecLabelEl = q<HTMLElement>('[data-turn-rec-label]');
@@ -3026,14 +3759,66 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
     let pickerTarget: { group: 'ally' | 'enemy' | 'allyBan' | 'enemyBan'; idx: number } | null = null;
     let pickerLaneFilter: HeroLane | 'all' | 'meta' = 'all';
     let lastPickerTrigger: HTMLElement | null = null;
+    let lastLockedSlotKey: string | null = null;
+    let lastLockedBanKey: string | null = null;
+    let justRevealedBanKeys = new Set<string>();
+    let lastWaveRevealNotice: { wave: number; duplicates: string[] } | null = null;
+    const turnGridNodeCache = new Map<
+      string,
+      { btn: HTMLButtonElement; badge: HTMLSpanElement }
+    >();
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const makeSvgIcon = (innerSvg: string, size = 14): SVGSVGElement => {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('width', String(size));
+      svg.setAttribute('height', String(size));
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2.1');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = innerSvg;
+      return svg;
+    };
+
+    const PILLAR_ICON_SVG: Record<string, string> = {
+      frontline: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+      cc: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+      'damage-balance': '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/>',
+      'objective-dps': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+      'wave-clear': '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+      'backline-access': '<path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><circle cx="12" cy="12" r="3"/>',
+      tempo: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+      synergy: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+      'peel-sustain': '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    };
+
+    const SWAP_ICON_SVG = '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>';
+    const LOCK_ICON_SVG = '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
 
     const getCurrentStep = (): DraftTurnStep | null =>
       mode === 'guided' && currentStepIndex < sequence.length ? sequence[currentStepIndex] : null;
 
-    const getHeroStatusInDraft = (slug: string): string | null => {
-      if (draft.ally.includes(slug)) return 'Tim Kita';
-      if (draft.enemy.includes(slug)) return 'Lawan';
-      if (draft.allyBans.includes(slug) || draft.enemyBans.includes(slug)) return 'Di-Ban';
+    const getViewerSide = (): DraftSide | null => {
+      if (mode !== 'guided') return null;
+      const step = getCurrentStep();
+      if (!step) return null;
+      return botMode !== 'manual' ? 'ally' : step.side;
+    };
+
+    const getVisibleDraftFor = (perspectiveSide: DraftSide | null): DraftState => {
+      if (mode !== 'guided' || !perspectiveSide) return draft;
+      return maskDraftStateForSide(draft, perspectiveSide, sequence, currentStepIndex);
+    };
+
+    const getHeroStatusInDraft = (slug: string, perspectiveSide: DraftSide | null = getViewerSide()): string | null => {
+      const visible = getVisibleDraftFor(perspectiveSide);
+      if (visible.ally.includes(slug)) return 'Tim Kita';
+      if (visible.enemy.includes(slug)) return 'Lawan';
+      if (visible.allyBans.includes(slug) || visible.enemyBans.includes(slug)) return 'Di-Ban';
       return null;
     };
 
@@ -3083,6 +3868,8 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       currentStepIndex = 0;
       turnHistory = [];
       lastBotMoves = [];
+      justRevealedBanKeys.clear();
+      lastWaveRevealNotice = null;
       selectedHeroSlug = null;
       selectedLaneIdx = null;
       turnLaneFilter = 'all';
@@ -3101,9 +3888,10 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       if (!step) return;
       if (!options.byBot) clearBotTimer();
 
-      // Saat Tim Kita mengambil langkah baru, bersihkan log langkah bot sebelumnya agar log baru tampil segar
+      // Saat Tim Kita mengambil langkah baru, bersihkan log langkah bot & notifikasi reveal sebelumnya
       if (step.side === 'ally') {
         lastBotMoves = [];
+        lastWaveRevealNotice = null;
       }
 
       if (step.action === 'ban') {
@@ -3111,8 +3899,9 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         const arr = step.side === 'ally' ? draft.allyBans : draft.enemyBans;
         const prevSlug = arr[banIdx];
         if (!options.skip) {
-          if (!heroSlug || getHeroStatusInDraft(heroSlug)) return;
+          if (!heroSlug || getHeroStatusInDraft(heroSlug, step.side)) return;
           arr[banIdx] = heroSlug;
+          lastLockedBanKey = `${step.side}:${banIdx}`;
         } else {
           arr[banIdx] = null;
         }
@@ -3128,7 +3917,8 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           byBot: options.byBot,
           botReason: options.botReason,
         });
-        if (options.byBot && heroSlug) {
+        // Untuk Ban terbuka (MPL), langsung tampilkan log Bot. Untuk Ranked Blind-Ban, tunggu gelombang reveal!
+        if (options.byBot && heroSlug && !step.banWave) {
           const hero = heroMap.get(heroSlug);
           if (hero) {
             lastBotMoves = [
@@ -3138,7 +3928,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           }
         }
       } else {
-        if (!heroSlug || getHeroStatusInDraft(heroSlug)) return;
+        if (!heroSlug || getHeroStatusInDraft(heroSlug, step.side)) return;
         const hero = heroMap.get(heroSlug);
         if (!hero) return;
         const openIndices = getOpenLaneIndices(step.side);
@@ -3153,6 +3943,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
         const prevSlug = draft[step.side][preferred];
         draft[step.side][preferred] = heroSlug;
+        lastLockedSlotKey = `${step.side}:${preferred}`;
         turnHistory.push({
           stepIndex: step.stepIndex,
           side: step.side,
@@ -3178,7 +3969,54 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         }
       }
 
+      const prevWave = step.banWave;
+      const wasWaveRevealed = prevWave ? isBanWaveRevealed(prevWave, sequence, currentStepIndex) : true;
+
       currentStepIndex += 1;
+
+      // Deteksi momen REVEAL gelombang Ranked Blind-Ban (kedua tim baru saja menyelesaikan 2 slot / 1 slot gelombang)
+      if (prevWave && !wasWaveRevealed && isBanWaveRevealed(prevWave, sequence, currentStepIndex)) {
+        const waveSlots = getBanWaveSlotIndices(prevWave, sequence);
+        justRevealedBanKeys = new Set<string>();
+        const allyWaveSlugs = new Set<string>();
+        const dupNames: string[] = [];
+
+        waveSlots.forEach((sIdx) => {
+          justRevealedBanKeys.add(`ally:${sIdx}`);
+          justRevealedBanKeys.add(`enemy:${sIdx}`);
+          const aSlug = draft.allyBans[sIdx];
+          if (aSlug) allyWaveSlugs.add(aSlug);
+        });
+
+        const revealedBotMoves: BotMoveLog[] = [];
+        waveSlots.forEach((sIdx) => {
+          const eSlug = draft.enemyBans[sIdx];
+          if (eSlug) {
+            const hero = heroMap.get(eSlug);
+            if (hero) {
+              if (allyWaveSlugs.has(eSlug) && !dupNames.includes(hero.name)) {
+                dupNames.push(hero.name);
+              }
+              const hist = turnHistory.find(
+                (h) => h.action === 'ban' && h.side === 'enemy' && h.slotIdx === sIdx && h.byBot
+              );
+              if (hist) {
+                revealedBotMoves.push({
+                  action: 'ban',
+                  hero,
+                  reason: hist.botReason ?? 'Ban rahasia',
+                });
+              }
+            }
+          }
+        });
+
+        if (revealedBotMoves.length > 0) {
+          lastBotMoves = revealedBotMoves;
+        }
+        lastWaveRevealNotice = { wave: prevWave, duplicates: dupNames };
+      }
+
       selectedHeroSlug = null;
       selectedLaneIdx = null;
       if (turnSearchInput && turnSearchInput.value) turnSearchInput.value = '';
@@ -3189,7 +4027,9 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       clearBotTimer();
       const step = getCurrentStep();
       if (!step || botMode === 'manual' || step.side !== 'enemy') return;
-      const decision = chooseBotDraftMove(draft, step, botMode, allHeroes, heroMap);
+      // Bot melihat state tersamarkan saat Ranked Blind-Ban agar tidak mengintip ban rahasia Tim Kita!
+      const botVisibleDraft = getVisibleDraftFor(step.side);
+      const decision = chooseBotDraftMove(botVisibleDraft, step, botMode, allHeroes, heroMap);
       if (decision) {
         lockCurrentTurn(decision.hero.slug, {
           laneIdx: decision.laneIdx,
@@ -3203,7 +4043,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       clearBotTimer();
       const step = getCurrentStep();
       if (mode !== 'guided' || botMode === 'manual' || !step || step.side !== 'enemy') return;
-      const delayMs = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 260 : 620;
+      const delayMs = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 260 : 780;
       botTimerId = window.setTimeout(() => {
         botTimerId = null;
         executeBotTurnNow();
@@ -3240,6 +4080,8 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         revertSingleHistoryEntry();
       }
 
+      justRevealedBanKeys.clear();
+      lastWaveRevealNotice = null;
       selectedHeroSlug = null;
       selectedLaneIdx = null;
       renderDraft();
@@ -3247,12 +4089,13 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
     const pickAutoStepHero = (step: DraftTurnStep): { slug: string; laneIdx?: number } | null => {
       const turnCtx = { phaseKey: step.phaseKey, orderInSide: step.orderInSide };
+      const visibleDraft = getVisibleDraftFor(step.side);
       if (step.action === 'ban') {
-        const bans = computeBanRecommendations(draft, step.side, allHeroes, heroMap, 1, turnCtx);
+        const bans = computeBanRecommendations(visibleDraft, step.side, allHeroes, heroMap, 1, turnCtx);
         return bans[0] ? { slug: bans[0].hero.slug } : null;
       }
       const openIndices = getOpenLaneIndices(step.side);
-      const recs = computeSidePickRecommendations(draft, step.side, allHeroes, heroMap, 'all', 12, turnCtx);
+      const recs = computeSidePickRecommendations(visibleDraft, step.side, allHeroes, heroMap, 'all', 12, turnCtx);
       const valid = recs.find((r) => openIndices.includes(r.suggestedSlotIdx)) ?? recs[0];
       if (valid) {
         const laneIdx = openIndices.includes(valid.suggestedSlotIdx)
@@ -3260,7 +4103,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           : pickBestOpenLaneForHero(valid.hero, draft[step.side]);
         return { slug: valid.hero.slug, laneIdx };
       }
-      const unavail = getUnavailableSlugs(draft);
+      const unavail = getUnavailableSlugs(visibleDraft);
       const fallback = allHeroes.find((h) => !unavail.has(h.slug));
       return fallback
         ? { slug: fallback.slug, laneIdx: pickBestOpenLaneForHero(fallback, draft[step.side]) }
@@ -3279,9 +4122,10 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       let guard = 0;
       while (mode === 'guided' && currentStepIndex < sequence.length && guard < 25) {
         const step = sequence[currentStepIndex];
+        const visibleDraft = getVisibleDraftFor(step.side);
         let chosen: { slug: string; laneIdx?: number; byBot?: boolean; botReason?: string } | null = null;
         if (step.side === 'enemy' && botMode !== 'manual') {
-          const botDecision = chooseBotDraftMove(draft, step, botMode, allHeroes, heroMap);
+          const botDecision = chooseBotDraftMove(visibleDraft, step, botMode, allHeroes, heroMap);
           if (botDecision) {
             chosen = {
               slug: botDecision.hero.slug,
@@ -3492,37 +4336,59 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           return a.hero.name.localeCompare(b.hero.name);
         });
 
-      turnHeroGridEl.replaceChildren();
+      const prevScrollTop = turnHeroGridEl.scrollTop;
+      const frag = document.createDocumentFragment();
       list.forEach(({ hero, badgeText, badgeGood, badgeMeta }) => {
         const status = getHeroStatusInDraft(hero.slug);
-        const btn = document.createElement('button');
-        btn.type = 'button';
+        const liveGrid = getLiveHeroLadderStats(hero.slug);
+
+        let cached = turnGridNodeCache.get(hero.slug);
+        if (!cached) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.turnGridHero = hero.slug;
+
+          const roleCorner = document.createElement('span');
+          roleCorner.className = 'turn-grid-role-corner';
+          roleCorner.setAttribute('aria-hidden', 'true');
+          const roleIco = document.createElement('span');
+          roleIco.className = 'draft-role-ico';
+          roleIco.style.setProperty('--role-mask', `url('/images/roles/${hero.roles[0].toLowerCase()}.png')`);
+          roleCorner.append(roleIco);
+
+          const img = document.createElement('img');
+          img.className = 'turn-grid-avatar';
+          img.src = hero.icon;
+          img.alt = '';
+          img.width = 42;
+          img.height = 42;
+          img.loading = 'lazy';
+          img.setAttribute('aria-hidden', 'true');
+
+          const nm = document.createElement('span');
+          nm.className = 'turn-grid-name';
+          nm.translate = false;
+          nm.textContent = hero.name;
+
+          const badge = document.createElement('span');
+          btn.append(roleCorner, img, nm, badge);
+          cached = { btn, badge };
+          turnGridNodeCache.set(hero.slug, cached);
+        }
+
+        const { btn, badge } = cached;
         btn.className = `turn-grid-btn${step.side === 'enemy' ? ' is-enemy-sel' : ''}`;
-        btn.dataset.turnGridHero = hero.slug;
         btn.setAttribute('aria-pressed', selectedHeroSlug === hero.slug ? 'true' : 'false');
-        if (status) btn.disabled = true;
+        btn.title = `${hero.name} · ${hero.roles.join('/')} · ${hero.lanes.join('/')}${liveGrid ? ` · WR ${liveGrid.winRate.toFixed(1)}% · Ban ${liveGrid.banRate.toFixed(1)}%` : ''}`;
+        btn.disabled = Boolean(status);
 
-        const img = document.createElement('img');
-        img.className = 'turn-grid-avatar';
-        img.src = hero.icon;
-        img.alt = '';
-        img.width = 42;
-        img.height = 42;
-        img.loading = 'lazy';
-        img.setAttribute('aria-hidden', 'true');
+        badge.className = `turn-grid-badge${status ? ' is-locked' : badgeGood ? ' is-good' : badgeMeta ? ' is-meta' : ''}`;
+        badge.textContent = status ?? badgeText;
 
-        const nm = document.createElement('span');
-        nm.className = 'turn-grid-name';
-        nm.translate = false;
-        nm.textContent = hero.name;
-
-        const bdg = document.createElement('span');
-        bdg.className = `turn-grid-badge${status ? ' is-locked' : badgeGood ? ' is-good' : badgeMeta ? ' is-meta' : ''}`;
-        bdg.textContent = status ?? badgeText;
-
-        btn.append(img, nm, bdg);
-        turnHeroGridEl.append(btn);
+        frag.append(btn);
       });
+      turnHeroGridEl.replaceChildren(frag);
+      turnHeroGridEl.scrollTop = prevScrollTop;
     };
 
     // Render Guided Draft Turn Console (Banner, 20-Step Timeline, Smart Recs, Lock Dock, Grid)
@@ -3534,6 +4400,31 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       if (turnBannerEl) {
         turnBannerEl.classList.remove('is-ally', 'is-enemy', 'is-done');
         turnBannerEl.classList.add(isDone ? 'is-done' : step.side === 'ally' ? 'is-ally' : 'is-enemy');
+      }
+
+      if (turnProgressEl) {
+        // Bangun 20 pip sekali lalu perbarui class in-place agar transisi CSS berjalan mulus
+        if (turnProgressEl.children.length !== sequence.length) {
+          turnProgressEl.replaceChildren();
+          sequence.forEach(() => {
+            const pip = document.createElement('span');
+            turnProgressEl.append(pip);
+          });
+        }
+        let prevPhase = '';
+        sequence.forEach((s, idx) => {
+          const pip = turnProgressEl.children[idx] as HTMLElement | undefined;
+          const isPhaseGap = Boolean(prevPhase && prevPhase !== s.phaseKey);
+          prevPhase = s.phaseKey;
+          if (!pip) return;
+          const statusCls =
+            s.stepIndex < currentStepIndex
+              ? ' is-done'
+              : s.stepIndex === currentStepIndex
+                ? ' is-current'
+                : '';
+          pip.className = `turn-prog-pip is-${s.side}${statusCls}${isPhaseGap ? ' is-phase-gap' : ''}`;
+        });
       }
 
       if (turnPhaseEl) {
@@ -3574,20 +4465,26 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           turnDescEl.textContent =
             'Seluruh 10 ban dan 10 pick telah selesai. Periksa skor draft, duel per lane, serta komposisi TB, CC, sinergi & tempo di bawah.';
         } else if (isBotTurn) {
-          turnDescEl.textContent =
-            step.action === 'ban'
+          turnDescEl.textContent = step.banWave
+            ? `${getBotLabel()} sedang mengunci ban rahasia Gelombang ${step.banWave} — akan dibuka bersamaan begitu kedua tim selesai.`
+            : step.action === 'ban'
               ? `${getBotLabel()} sedang menentukan hero ban untuk menekan strategi Tim Kita…`
               : `${getBotLabel()} sedang memilih hero counter & melengkapi komposisi 5v5 timnya…`;
         } else if (step.action === 'ban') {
-          turnDescEl.textContent =
-            step.side === 'ally'
-              ? 'Pilih hero ancaman untuk di-ban Tim Kita, lalu tekan Kunci Ban (atau klik 1× saran di bawah).'
-              : 'Masukkan hero yang di-ban Tim Lawan, atau tekan Auto-Pilih Giliran Ini untuk simulasi cepat.';
+          if (step.banWave) {
+            const slotCount = getBanWaveSlotIndices(step.banWave, sequence).length;
+            turnDescEl.textContent = `Gelombang ${step.banWave} (${slotCount} slot rahasia): ban kedua tim disembunyikan hingga keduanya selesai mengunci ${slotCount} slot, lalu dibuka bersamaan.`;
+          } else {
+            turnDescEl.textContent =
+              step.side === 'ally'
+                ? 'Pilih hero ancaman untuk di-ban Tim Kita, lalu tekan Kunci Ban (atau klik 1× saran di bawah).'
+                : 'Masukkan hero yang di-ban Tim Lawan, atau tekan Auto-Pilih untuk simulasi cepat.';
+          }
         } else {
           turnDescEl.textContent =
             step.side === 'ally'
               ? 'Pilih hero Tim Kita — sistem otomatis menyorot counter lawan & pelengkap TB/CC/Damage.'
-              : 'Masukkan hero yang dipilih Tim Lawan, atau tekan Auto-Pilih Giliran Ini untuk simulasi cepat.';
+              : 'Masukkan hero yang dipilih Tim Lawan, atau tekan Auto-Pilih untuk simulasi cepat.';
         }
       }
 
@@ -3599,70 +4496,111 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       if (turnSkipBtn) turnSkipBtn.hidden = isDone || isBotTurn || step.action !== 'ban';
       if (turnAutoOneBtn) turnAutoOneBtn.hidden = isDone || isBotTurn;
       if (turnAutoAllBtn) turnAutoAllBtn.hidden = isDone;
-      if (turnBotThinkingEl) turnBotThinkingEl.hidden = !isBotTurn;
-      if (turnPickerEl) turnPickerEl.hidden = isDone || isBotTurn;
 
-      if (isBotTurn && botThinkTitleEl && botThinkSubEl) {
-        const actTxt = step.action === 'ban' ? `Ban ${step.orderInSide}` : `Pick ${step.orderInSide}`;
-        botThinkTitleEl.textContent = `${getBotLabel()} sedang menyiapkan ${actTxt}…`;
-        botThinkSubEl.textContent =
-          botMode === 'pro'
-            ? 'Menganalisis hard counter hero kita, kebutuhan TB/CC, dan keseimbangan Physical/Magic lawan.'
-            : 'Menyeimbangkan proporsi tim (TB/CC/Damage) serta counter terhadap hero yang sudah dipilih.';
+      // Pertahankan panel picker tetap pada posisinya selama Bot berpikir (redup halus, tanpa lompat layout!)
+      if (turnPickerEl) {
+        turnPickerEl.hidden = isDone;
+        turnPickerEl.classList.toggle('is-bot-waiting', isBotTurn);
+        turnPickerEl.setAttribute('aria-busy', String(isBotTurn));
       }
 
-      // Render Catatan Langkah Terbaru Bot AI
-      if (turnBotLogEl) {
-        if (botMode !== 'manual' && lastBotMoves.length > 0) {
-          turnBotLogEl.hidden = false;
-          turnBotLogEl.replaceChildren();
-          const kicker = document.createElement('span');
-          kicker.className = 'bot-log-kicker';
-          kicker.textContent = `Langkah ${getBotLabel()}:`;
-          turnBotLogEl.append(kicker);
-
-          lastBotMoves.forEach((mv) => {
-            const chip = document.createElement('span');
-            chip.className = 'bot-log-chip';
-
-            const img = document.createElement('img');
-            img.src = mv.hero.icon;
-            img.alt = '';
-            img.width = 22;
-            img.height = 22;
-            img.setAttribute('aria-hidden', 'true');
-
-            const strong = document.createElement('strong');
-            strong.translate = false;
-            strong.textContent =
-              mv.action === 'ban'
-                ? `Ban ${mv.hero.name}`
-                : `Pick ${mv.hero.name}${mv.laneShort ? ` (${mv.laneShort})` : ''}`;
-
-            const rs = document.createElement('span');
-            rs.textContent = `· ${mv.reason}`;
-
-            chip.append(img, strong, rs);
-            turnBotLogEl.append(chip);
-          });
+      // Render 1 Bar Status & Langkah Bot AI / Reveal Gelombang Ban bertinggi tetap (zero vertical layout shift)
+      if (turnBotStripEl && turnBotBodyEl) {
+        const showStrip = botMode !== 'manual' || Boolean(lastWaveRevealNotice) || format === 'ranked';
+        if (!showStrip) {
+          turnBotStripEl.hidden = true;
         } else {
-          turnBotLogEl.hidden = true;
-          turnBotLogEl.replaceChildren();
+          turnBotStripEl.hidden = false;
+          turnBotStripEl.classList.toggle('is-thinking', isBotTurn);
+          turnBotStripEl.classList.toggle('has-log', !isBotTurn && (lastBotMoves.length > 0 || Boolean(lastWaveRevealNotice)));
+          if (botInstantBtn) botInstantBtn.hidden = !isBotTurn;
+
+          turnBotBodyEl.replaceChildren();
+          if (isBotTurn && step) {
+            const wrap = document.createElement('span');
+            wrap.className = 'bot-strip-think-text';
+            const dot = document.createElement('span');
+            dot.className = 'bot-pulse-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            const actTxt = step.banWave
+              ? `Ban Rahasia ${step.orderInSide} (Gel. ${step.banWave})`
+              : step.action === 'ban'
+                ? `Ban ${step.orderInSide}`
+                : `Pick ${step.orderInSide}`;
+            wrap.append(dot, document.createTextNode(`${getBotLabel()} sedang menyiapkan ${actTxt}…`));
+            turnBotBodyEl.append(wrap);
+          } else if (lastWaveRevealNotice || lastBotMoves.length > 0) {
+            if (lastWaveRevealNotice) {
+              const rev = document.createElement('span');
+              rev.className = 'bot-reveal-pill';
+              rev.textContent =
+                lastWaveRevealNotice.duplicates.length > 0
+                  ? `Reveal Gel. ${lastWaveRevealNotice.wave} · Ban Kembar: ${lastWaveRevealNotice.duplicates.join(', ')}`
+                  : `Reveal Ban Gel. ${lastWaveRevealNotice.wave} Terbuka`;
+              turnBotBodyEl.append(rev);
+            }
+
+            if (lastBotMoves.length > 0) {
+              const kicker = document.createElement('span');
+              kicker.className = 'bot-log-kicker';
+              kicker.textContent = lastWaveRevealNotice ? `${getBotLabel()}:` : `Langkah ${getBotLabel()}:`;
+              turnBotBodyEl.append(kicker);
+
+              lastBotMoves.forEach((mv) => {
+                const chip = document.createElement('span');
+                chip.className = 'bot-log-chip';
+
+                const img = document.createElement('img');
+                img.src = mv.hero.icon;
+                img.alt = '';
+                img.width = 22;
+                img.height = 22;
+                img.setAttribute('aria-hidden', 'true');
+
+                const strong = document.createElement('strong');
+                strong.translate = false;
+                strong.textContent =
+                  mv.action === 'ban'
+                    ? `Ban ${mv.hero.name}`
+                    : `Pick ${mv.hero.name}${mv.laneShort ? ` (${mv.laneShort})` : ''}`;
+
+                const rs = document.createElement('span');
+                rs.textContent = `· ${mv.reason}`;
+
+                chip.append(img, strong, rs);
+                turnBotBodyEl.append(chip);
+              });
+            }
+          } else {
+            const idle = document.createElement('span');
+            idle.className = 'bot-strip-idle';
+            if (isDone) {
+              idle.textContent = botMode !== 'manual' ? `Simulasi melawan ${getBotLabel()} selesai.` : 'Simulasi draft 5v5 selesai.';
+            } else if (step?.banWave) {
+              idle.textContent = `Mode Ranked Blind-Ban aktif — slot lawan di Gelombang ${step.banWave} tersembunyi hingga keduanya selesai.`;
+            } else {
+              idle.textContent = `${getBotLabel()} siap menanggapi langkahmu secara otomatis.`;
+            }
+            turnBotBodyEl.append(idle);
+          }
         }
       }
 
       if (isDone || isBotTurn) return;
 
-      // Render Quick Recommendations for THIS Turn (1-click lock)
+      // Render Quick Recommendations for THIS Turn (1-click lock) — menggunakan state tersamarkan saat blind wave!
       if (turnRecLabelEl && turnRecListEl) {
         turnRecListEl.replaceChildren();
         const stepCtx = { phaseKey: step.phaseKey, orderInSide: step.orderInSide };
+        const visibleDraft = getVisibleDraftFor(step.side);
         if (step.action === 'ban') {
           turnRecLabelEl.textContent =
             step.side === 'ally'
-              ? 'SARAN BAN PRIORITAS TIM KITA (1 KLIK LANGSUNG BAN):'
+              ? step.banWave
+                ? `SARAN BAN RAHASIA GEL. ${step.banWave} (1 KLIK LANGSUNG BAN):`
+                : 'SARAN BAN PRIORITAS TIM KITA (1 KLIK LANGSUNG BAN):'
               : 'SARAN SIMULASI BAN TIM LAWAN (1 KLIK):';
-          const banRecs = computeBanRecommendations(draft, step.side, allHeroes, heroMap, 5, stepCtx);
+          const banRecs = computeBanRecommendations(visibleDraft, step.side, allHeroes, heroMap, 5, stepCtx);
           banRecs.forEach((rec) => {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -3741,11 +4679,23 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       const isPickTurnForSide = Boolean(curStep && curStep.action === 'pick' && curStep.side === side && !hero);
       const isTargetLane = isPickTurnForSide && selectedLaneIdx === idx;
       const pickOrder = hero && mode === 'guided' ? getPickOrderForSlot(side, idx) : null;
+      const justLocked = Boolean(hero && lastLockedSlotKey === `${side}:${idx}`);
+      const liveSlot = hero ? getLiveHeroLadderStats(hero.slug) : null;
+      const wrKey = liveSlot && liveSlot.winRate > 0 ? liveSlot.winRate.toFixed(1) : '';
+      const renderKey = `${slug ?? ''}|${pickOrder ?? ''}|${isPickTurnForSide ? 1 : 0}|${isTargetLane ? 1 : 0}|${mode}|${wrKey}`;
+
+      if (cell.dataset.renderKey === renderKey) {
+        if (!justLocked) {
+          cell.querySelector('.draft-pick-btn')?.classList.remove('is-just-locked');
+        }
+        return;
+      }
+      cell.dataset.renderKey = renderKey;
 
       cell.replaceChildren();
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `draft-pick-btn${hero ? '' : ' is-empty'}${isPickTurnForSide ? ' is-active-pick' : ''}${isTargetLane ? ' is-target-lane' : ''}`;
+      btn.className = `draft-pick-btn${hero ? ' is-filled' : ' is-empty'}${isPickTurnForSide ? ' is-active-pick' : ''}${isTargetLane ? ' is-target-lane' : ''}${justLocked ? ' is-just-locked' : ''}`;
       btn.dataset.draftOpenSlot = `${side}:${idx}`;
       btn.setAttribute(
         'aria-label',
@@ -3757,30 +4707,79 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       );
 
       if (hero) {
+        btn.style.setProperty('--hero-art', `url('/images/heroes/art/${hero.slug}.webp')`);
+
+        const avatarWrap = document.createElement('span');
+        avatarWrap.className = 'draft-pick-avatar-wrap';
+
         const img = document.createElement('img');
         img.className = 'draft-pick-portrait';
         img.src = hero.icon;
         img.alt = '';
-        img.width = 44;
-        img.height = 44;
+        img.width = 48;
+        img.height = 48;
         img.setAttribute('aria-hidden', 'true');
+        avatarWrap.append(img);
+
+        if (pickOrder !== null) {
+          const ord = document.createElement('span');
+          ord.className = 'draft-pick-order-badge';
+          ord.textContent = `P${pickOrder}`;
+          avatarWrap.append(ord);
+        }
 
         const copy = document.createElement('span');
         copy.className = 'draft-pick-copy';
+
+        const nameRow = document.createElement('span');
+        nameRow.className = 'draft-pick-name-row';
         const nm = document.createElement('strong');
         nm.translate = false;
-        if (pickOrder !== null) {
-          const ord = document.createElement('span');
-          ord.className = 'draft-pick-order';
-          ord.textContent = `P${pickOrder}`;
-          nm.append(ord, document.createTextNode(hero.name));
-        } else {
-          nm.textContent = hero.name;
+        nm.textContent = hero.name;
+        nameRow.append(nm);
+
+        if (liveSlot && liveSlot.winRate > 0) {
+          const wr = document.createElement('span');
+          wr.className = `draft-pick-wr${liveSlot.winRate >= 52 ? ' is-high' : ''}`;
+          wr.textContent = `WR ${liveSlot.winRate.toFixed(1)}%`;
+          nameRow.append(wr);
         }
-        const sub = document.createElement('span');
-        sub.textContent = `${laneDef.short} · ${hero.roles[0]} · ${hero.damageType}`;
-        copy.append(nm, sub);
-        btn.append(img, copy);
+
+        const chips = document.createElement('span');
+        chips.className = 'draft-pick-chips';
+
+        const roleChip = document.createElement('span');
+        roleChip.className = 'draft-pick-chip';
+        const rIco = document.createElement('span');
+        rIco.className = 'draft-role-ico';
+        rIco.setAttribute('aria-hidden', 'true');
+        rIco.style.setProperty('--role-mask', `url('/images/roles/${hero.roles[0].toLowerCase()}.png')`);
+        roleChip.append(rIco, document.createTextNode(hero.roles[0]));
+
+        const laneChip = document.createElement('span');
+        laneChip.className = 'draft-pick-chip is-lane-chip';
+        const lIco = document.createElement('span');
+        lIco.className = 'draft-lane-ico is-xs';
+        lIco.setAttribute('aria-hidden', 'true');
+        lIco.style.setProperty('--lane-mask', `url('${laneDef.icon}')`);
+        laneChip.append(lIco, document.createTextNode(laneDef.short));
+
+        const dmgChip = document.createElement('span');
+        const dmgCls =
+          hero.damageType === 'Physical' ? 'is-phys' : hero.damageType === 'Magic' ? 'is-magic' : 'is-mixed';
+        dmgChip.className = `draft-pick-chip ${dmgCls}`;
+        dmgChip.textContent = hero.damageType;
+
+        chips.append(laneChip, roleChip, dmgChip);
+        copy.append(nameRow, chips);
+
+        const editIco = document.createElement('span');
+        editIco.className = 'draft-pick-edit-ico';
+        editIco.setAttribute('aria-hidden', 'true');
+        editIco.title = `Ganti ${hero.name}`;
+        editIco.append(makeSvgIcon(SWAP_ICON_SVG, 13));
+
+        btn.append(avatarWrap, copy, editIco);
 
         if (mode === 'free') {
           const rm = document.createElement('button');
@@ -3794,10 +4793,13 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           cell.append(btn);
         }
       } else {
+        const icoBox = document.createElement('span');
+        icoBox.className = 'draft-empty-ico-box';
+        icoBox.setAttribute('aria-hidden', 'true');
         const ico = document.createElement('span');
         ico.className = 'draft-lane-ico';
-        ico.setAttribute('aria-hidden', 'true');
         ico.style.setProperty('--lane-mask', `url('${laneDef.icon}')`);
+        icoBox.append(ico);
 
         const copy = document.createElement('span');
         copy.className = 'draft-pick-empty-copy';
@@ -3805,7 +4807,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         strong.textContent = laneDef.lane;
         const sub = document.createElement('span');
         sub.textContent = isTargetLane
-          ? 'Target lane aktif — pilih hero di atas'
+          ? 'Target lane aktif — pilih hero di bawah'
           : isPickTurnForSide
             ? 'Giliran Pick · klik untuk set lane ini'
             : mode === 'guided'
@@ -3820,7 +4822,7 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
         plus.setAttribute('aria-hidden', 'true');
         plus.textContent = isTargetLane ? '●' : '+';
 
-        btn.append(ico, copy, plus);
+        btn.append(icoBox, copy, plus);
         cell.append(btn);
       }
     };
@@ -3831,27 +4833,56 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       const arr = side === 'ally' ? draft.allyBans : draft.enemyBans;
       const group = side === 'ally' ? 'allyBan' : 'enemyBan';
       const curStep = getCurrentStep();
-      wrap.replaceChildren();
+
+      // Patch tiap tombol ban secara individual agar potret ban lama tidak pernah berkedip/reload
+      if (wrap.children.length !== arr.length) {
+        wrap.replaceChildren();
+        arr.forEach(() => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          wrap.append(b);
+        });
+      }
+
       arr.forEach((slug, idx) => {
+        const btn = wrap.children[idx] as HTMLButtonElement;
         const hero = slug ? heroMap.get(slug) ?? null : null;
         const isActiveBan = Boolean(
           curStep && curStep.action === 'ban' && curStep.side === side && curStep.banSlotIdx === idx
         );
         const skipped = mode === 'guided' && isBanSlotSkipped(side, idx);
+        const isBlindHidden = Boolean(
+          hero &&
+            mode === 'guided' &&
+            isBanSlotHiddenFromView(side, idx, sequence, currentStepIndex, getViewerSide())
+        );
+        const justLocked = Boolean(hero && !isBlindHidden && lastLockedBanKey === `${side}:${idx}`);
+        const justRevealed = Boolean(hero && !isBlindHidden && justRevealedBanKeys.has(`${side}:${idx}`));
+        const renderKey = `${isBlindHidden ? '__HIDDEN__' : slug ?? ''}|${isActiveBan ? 1 : 0}|${skipped ? 1 : 0}`;
+        if (btn.dataset.renderKey === renderKey) {
+          if (!justLocked) btn.classList.remove('is-just-locked');
+          if (!justRevealed) btn.classList.remove('is-just-revealed');
+          return;
+        }
+        btn.dataset.renderKey = renderKey;
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `draft-ban-btn${hero ? '' : ' is-empty'}${isActiveBan ? ' is-active-turn' : ''}${skipped ? ' is-skipped' : ''}`;
+        btn.disabled = isBlindHidden;
+        btn.className = `draft-ban-btn${hero ? '' : ' is-empty'}${isActiveBan ? ' is-active-turn' : ''}${skipped ? ' is-skipped' : ''}${isBlindHidden ? ' is-blind-hidden' : ''}${justRevealed ? ' is-just-revealed' : justLocked ? ' is-just-locked' : ''}`;
         btn.dataset.draftOpenSlot = `${group}:${idx}`;
-        btn.title = hero
-          ? `Ban ${idx + 1}: ${hero.name} (klik untuk ubah)`
-          : isActiveBan
-            ? `Giliran Ban ${side === 'ally' ? 'Tim Kita' : 'Tim Lawan'} #${idx + 1} sekarang`
-            : skipped
-              ? `Ban #${idx + 1} dilewati`
-              : `Ban ${side === 'ally' ? 'Tim Kita' : 'Tim Lawan'} #${idx + 1}`;
+        btn.title = isBlindHidden
+          ? `Ban rahasia #${idx + 1} terkunci — terbuka setelah kedua tim selesai gelombang ini`
+          : hero
+            ? `Ban ${idx + 1}: ${hero.name} (klik untuk ubah)`
+            : isActiveBan
+              ? `Giliran Ban ${side === 'ally' ? 'Tim Kita' : 'Tim Lawan'} #${idx + 1} sekarang`
+              : skipped
+                ? `Ban #${idx + 1} dilewati`
+                : `Ban ${side === 'ally' ? 'Tim Kita' : 'Tim Lawan'} #${idx + 1}`;
         btn.setAttribute('aria-label', btn.title);
-        if (hero) {
+        btn.replaceChildren();
+        if (isBlindHidden) {
+          btn.append(makeSvgIcon(LOCK_ICON_SVG, 15));
+        } else if (hero) {
           const img = document.createElement('img');
           img.src = hero.icon;
           img.alt = '';
@@ -3865,7 +4896,6 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
           sp.textContent = skipped ? 'SKIP' : `B${idx + 1}`;
           btn.append(sp);
         }
-        wrap.append(btn);
       });
     };
 
@@ -3883,6 +4913,9 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       }
       renderBanList('ally');
       renderBanList('enemy');
+      lastLockedSlotKey = null;
+      lastLockedBanKey = null;
+      justRevealedBanKeys.clear();
 
       // 2. Evaluate 5v5 Matchup & Advantage
       const evalRes = evaluateDraft5v5(draft, heroMap);
@@ -3929,18 +4962,23 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
       // 3. Render Lane Duels
       evalRes.laneDuels.forEach((duel) => {
+        const duelCell = q<HTMLElement>(`[data-draft-duel="${duel.laneDef.idx}"]`);
         const badge = q<HTMLElement>(`[data-draft-duel-badge="${duel.laneDef.idx}"]`);
         const note = q<HTMLElement>(`[data-draft-duel-note="${duel.laneDef.idx}"]`);
+        if (duelCell) {
+          duelCell.classList.remove('is-open', 'is-ally', 'is-enemy', 'is-even');
+          duelCell.classList.add(`is-${duel.status}`);
+        }
         if (badge) {
           badge.classList.remove('is-open', 'is-ally', 'is-enemy', 'is-even');
           badge.classList.add(`is-${duel.status}`);
           badge.textContent =
             duel.status === 'ally'
-              ? 'Unggul'
+              ? '▲ Unggul'
               : duel.status === 'enemy'
-                ? 'Kalah'
+                ? '▼ Kalah'
                 : duel.status === 'even'
-                  ? 'Seimbang'
+                  ? '◆ Seimbang'
                   : 'Terbuka';
         }
         if (note) note.textContent = duel.note;
@@ -3961,13 +4999,23 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
 
             const top = document.createElement('div');
             top.className = 'draft-pillar-top';
+
+            const titleWrap = document.createElement('span');
+            titleWrap.className = 'draft-pillar-title-wrap';
+            const icoWrap = document.createElement('span');
+            icoWrap.className = 'draft-pillar-ico';
+            icoWrap.setAttribute('aria-hidden', 'true');
+            icoWrap.append(makeSvgIcon(PILLAR_ICON_SVG[pil.id] ?? PILLAR_ICON_SVG.frontline, 14));
+
             const title = document.createElement('span');
             title.className = 'draft-pillar-title';
             title.textContent = pil.label;
+            titleWrap.append(icoWrap, title);
+
             const badge = document.createElement('span');
             badge.className = `draft-pillar-badge is-${pil.status}`;
             badge.textContent = pil.statusLabel;
-            top.append(title, badge);
+            top.append(titleWrap, badge);
             box.append(top);
 
             if (pil.carriers.length > 0 && pil.id !== 'damage-balance') {
@@ -4215,6 +5263,9 @@ import { DRAFT_LANES } from '../data/mlbb-draft';
       else if (group === 'enemy') draft.enemy[idx] = slug;
       else if (group === 'allyBan') draft.allyBans[idx] = slug;
       else draft.enemyBans[idx] = slug;
+      if (slug && (group === 'ally' || group === 'enemy')) {
+        lastLockedSlotKey = `${group}:${idx}`;
+      }
       renderDraft();
     };
 
