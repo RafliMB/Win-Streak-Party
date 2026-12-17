@@ -80,8 +80,8 @@ export const communityInfo = {
   shortName: 'WSP',
   domain: 'winstreakparty.my.id',
   eventTheme: 'Road to Rank Immortal (S43)',
-  tagline: 'Komunitas Mobile Legends untuk mabar tim rutin, push rank solid, dan event internal member.',
-  heroHeading: 'Main bareng serius, menang bareng tanpa drama.',
+  tagline: 'Komunitas Mobile Legends untuk mabar tim, push rank, dan event internal.',
+  heroHeading: 'Main bareng, menang kalah bareng.',
   heroLead:
     'Win Streak Party adalah rumah mabar online Mobile Legends bagi pemain kasual hingga Mythical Immortal yang mencari party komunikasi aktif, push rank rapi, dan event internal seru.',
   channels: {
@@ -407,14 +407,14 @@ export const communityEvents: CommunityEvent[] = [
     id: 'road-to-rank-immortal-s43',
     title: 'Road to Rank Immortal (S43)',
     category: 'Event MLBB · S43',
-    status: 'Segera Dibuka',
+    status: 'Dibuka',
     featured: true,
     dateLabel: '17 Desember 2026 – 17 Februari 2027',
     format: 'Push Rank Season 43 — Capai Bintang 100 (1 WDP) & Bintang 200 (+1 WDP)',
     location: 'Online · Divisi Mobile Legends: Bang Bang WSP ID',
     quota: 'Khusus anggota resmi WSP ID dengan marga (... Berbahaya.)',
     summary:
-      'Capai Bintang 100 di Season 43 dan dapatkan Weekly Diamond Pass (WDP), plus dapatkan 1 WDP lagi saat mencapai Bintang 200! Event berlangsung selama 2 bulan penuh.',
+      'Event resmi sudah dibuka! Capai Bintang 100 di Season 43 untuk mendapatkan Weekly Diamond Pass (WDP), plus bonus 1 WDP lagi saat mencapai Bintang 200. Berlangsung selama 2 bulan penuh.',
     rules: [
       'Benar-benar anggota WSP ID divisi Mobile Legends: Bang Bang.',
       'Ganti IGN kamu memakai marga (... Berbahaya.).',
@@ -453,7 +453,7 @@ export const formTierOptions: FormTierOption[] = [
   { value: 'Mythical Honor', icon: '/images/ranks/mythical-honor.webp' },
   { value: 'Mythic', icon: '/images/ranks/mythic.webp' },
   { value: 'Legend', icon: '/images/ranks/legend.webp' },
-  { value: 'Epic ke bawah / Santai', icon: '/images/ranks/epic.webp' },
+  { value: 'Epic', icon: '/images/ranks/epic.webp' },
 ];
 
 export const formTiers = formTierOptions.map((item) => item.value);

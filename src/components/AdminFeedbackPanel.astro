@@ -118,6 +118,24 @@ const { initialItems } = Astro.props;
   <!-- Feedback List -->
   <div class="fb-cards-list" data-fb-admin-list aria-live="polite"></div>
 
+  <!-- Screenshot Lightbox Dialog -->
+  <dialog class="fb-lightbox" data-fb-lightbox aria-label="Pratinjau screenshot feedback">
+    <div class="fb-lightbox-box">
+      <div class="fb-lightbox-head">
+        <span class="fb-lightbox-caption" data-fb-lightbox-caption>Screenshot Feedback</span>
+        <button type="button" class="fb-lightbox-close" data-fb-lightbox-close aria-label="Tutup pratinjau">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="fb-lightbox-stage">
+        <img class="fb-lightbox-img" alt="Screenshot feedback ukuran penuh" data-fb-lightbox-img />
+      </div>
+    </div>
+  </dialog>
+
   <script
     id="admin-feedback-bootstrap"
     type="application/json"
@@ -304,7 +322,7 @@ const { initialItems } = Astro.props;
   .fb-filter-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.5rem;
   }
 
   .fb-filter-pill {
@@ -478,6 +496,230 @@ const { initialItems } = Astro.props;
     max-width: none;
   }
 
+  /* Visual context & screenshot inside admin feedback card */
+  .fb-admin-shell :global(.fb-card-attachments) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.7rem;
+  }
+
+  .fb-admin-shell :global(.fb-ctx-box) {
+    flex: 1 1 260px;
+    min-width: 0;
+    padding: 0.62rem 0.78rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-border-strong);
+    display: grid;
+    gap: 0.24rem;
+    align-content: start;
+  }
+
+  .fb-admin-shell :global(.fb-ctx-top) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .fb-admin-shell :global(.fb-ctx-tag) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.08rem 0.42rem;
+    border-radius: 3px;
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+  }
+
+  .fb-admin-shell :global(.fb-ctx-vp) {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--color-ink-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fb-admin-shell :global(.fb-ctx-label) {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--color-heading);
+    overflow-wrap: anywhere;
+  }
+
+  .fb-admin-shell :global(.fb-ctx-selector) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+    color: var(--color-ink-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .fb-admin-shell :global(.fb-ctx-quote) {
+    font-size: 0.74rem;
+    font-style: italic;
+    color: var(--color-ink-subtle);
+    overflow-wrap: anywhere;
+  }
+
+  .fb-admin-shell :global(.fb-shot-btn) {
+    position: relative;
+    padding: 0;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-xs);
+    background-color: var(--color-band-deep);
+    overflow: hidden;
+    cursor: pointer;
+    width: 176px;
+    max-width: 100%;
+    height: 112px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 140ms ease, transform 140ms var(--ease-out);
+  }
+
+  .fb-admin-shell :global(.fb-shot-btn:hover) {
+    border-color: var(--gold-flood);
+  }
+
+  .fb-admin-shell :global(.fb-shot-btn:active) {
+    transform: scale(0.98);
+  }
+
+  .fb-admin-shell :global(.fb-shot-btn img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .fb-admin-shell :global(.fb-shot-pill) {
+    position: absolute;
+    left: 0.4rem;
+    bottom: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.16rem 0.48rem;
+    border-radius: 4px;
+    background-color: rgba(12, 24, 19, 0.88);
+    color: var(--gold-flood);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+
+  /* Lightbox dialog */
+  .fb-lightbox {
+    margin: auto;
+    padding: 0;
+    width: min(920px, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 2rem);
+    border: 1.5px solid var(--gold-flood);
+    border-radius: var(--radius-md);
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.82);
+    overflow: hidden;
+  }
+
+  .fb-lightbox[open] {
+    display: flex;
+    flex-direction: column;
+    animation: fbLightboxIn 200ms var(--ease-out);
+  }
+
+  .fb-lightbox::backdrop {
+    background-color: rgba(5, 11, 9, 0.82);
+    backdrop-filter: blur(4px);
+    animation: fbLightboxBg 160ms ease-out;
+  }
+
+  @keyframes fbLightboxIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes fbLightboxBg {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .fb-lightbox-box {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 2rem);
+  }
+
+  .fb-lightbox-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-border-dark-strong);
+  }
+
+  .fb-lightbox-caption {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--color-ink-on-dark);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fb-lightbox-close {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-surface-dark-subtle);
+    color: var(--color-ink-on-dark);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 140ms ease, color 140ms ease;
+  }
+
+  .fb-lightbox-close:hover {
+    border-color: var(--gold-flood);
+    color: var(--gold-flood);
+  }
+
+  .fb-lightbox-stage {
+    padding: 0.85rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-band-deep);
+  }
+
+  .fb-lightbox-img {
+    max-width: 100%;
+    max-height: calc(100dvh - 7.5rem);
+    border-radius: var(--radius-xs);
+    display: block;
+    object-fit: contain;
+  }
+
   .fb-admin-shell :global(.fb-card-foot) {
     display: flex;
     flex-wrap: wrap;
@@ -534,7 +776,7 @@ const { initialItems } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.5rem;
   }
 
   .fb-admin-shell :global(.fb-act-btn) {
@@ -677,13 +919,17 @@ const { initialItems } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .fb-refresh-btn.is-loading .fb-refresh-ico {
-      animation: none;
+    .fb-refresh-btn.is-loading .fb-refresh-ico,
+    .fb-lightbox[open],
+    .fb-lightbox::backdrop {
+      animation: none !important;
     }
 
     .fb-refresh-btn,
     .fb-filter-pill,
+    .fb-lightbox-close,
     .fb-admin-shell :global(.fb-item-card),
+    .fb-admin-shell :global(.fb-shot-btn),
     .fb-admin-shell :global(.fb-act-btn) {
       transition: none !important;
     }
@@ -735,6 +981,34 @@ const { initialItems } = Astro.props;
       root.querySelectorAll<HTMLButtonElement>('[data-fb-cat-filter]')
     );
     const listEl = root.querySelector<HTMLElement>('[data-fb-admin-list]');
+    const lightboxDialog = root.querySelector<HTMLDialogElement>('[data-fb-lightbox]');
+    const lightboxImg = root.querySelector<HTMLImageElement>('[data-fb-lightbox-img]');
+    const lightboxCaption = root.querySelector<HTMLElement>('[data-fb-lightbox-caption]');
+    const lightboxClose = root.querySelector<HTMLButtonElement>('[data-fb-lightbox-close]');
+
+    let lastLightboxTrigger: HTMLElement | null = null;
+
+    const openLightbox = (src: string, caption: string, trigger?: HTMLElement | null) => {
+      if (!lightboxDialog || !lightboxImg) return;
+      lastLightboxTrigger = trigger ?? (document.activeElement as HTMLElement | null);
+      lightboxImg.src = src;
+      if (lightboxCaption) lightboxCaption.textContent = caption;
+      if (!lightboxDialog.open) lightboxDialog.showModal();
+      requestAnimationFrame(() => {
+        lightboxClose?.focus({ preventScroll: true });
+      });
+    };
+
+    lightboxClose?.addEventListener('click', () => lightboxDialog?.close());
+    lightboxDialog?.addEventListener('click', (e) => {
+      if (e.target === lightboxDialog) lightboxDialog.close();
+    });
+    lightboxDialog?.addEventListener('close', () => {
+      if (lastLightboxTrigger && document.contains(lastLightboxTrigger)) {
+        lastLightboxTrigger.focus();
+      }
+      lastLightboxTrigger = null;
+    });
 
     let filterStatus: 'all' | FeedbackStatus = 'all';
     let filterCat: 'all' | FeedbackCategory = 'all';
@@ -962,7 +1236,7 @@ const { initialItems } = Astro.props;
         if (filterStatus !== 'all' && entry.status !== filterStatus) return false;
         if (filterCat !== 'all' && entry.category !== filterCat) return false;
         if (qTerm) {
-          const hay = `${entry.message} ${entry.name || 'anonim'} ${entry.pageUrl} ${CATEGORY_LABEL[entry.category]}`.toLowerCase();
+          const hay = `${entry.message} ${entry.name || 'anonim'} ${entry.pageUrl} ${CATEGORY_LABEL[entry.category]} ${entry.elementContext?.label || ''} ${entry.elementContext?.selector || ''}`.toLowerCase();
           if (!hay.includes(qTerm)) return false;
         }
         return true;
@@ -1033,6 +1307,83 @@ const { initialItems } = Astro.props;
         msgEl.className = 'fb-card-msg';
         msgEl.textContent = entry.message;
 
+        const hasCtx = Boolean(entry.elementContext && (entry.elementContext.label || entry.elementContext.selector));
+        const hasShot = Boolean(
+          typeof entry.screenshotDataUrl === 'string' &&
+            entry.screenshotDataUrl.startsWith('data:image/')
+        );
+
+        let attachmentsEl: HTMLElement | null = null;
+        if (hasCtx || hasShot) {
+          attachmentsEl = document.createElement('div');
+          attachmentsEl.className = 'fb-card-attachments';
+
+          if (hasCtx && entry.elementContext) {
+            const ctxBox = document.createElement('div');
+            ctxBox.className = 'fb-ctx-box';
+
+            const ctxTop = document.createElement('div');
+            ctxTop.className = 'fb-ctx-top';
+            const ctxTag = document.createElement('span');
+            ctxTag.className = 'fb-ctx-tag';
+            ctxTag.textContent = 'ELEMEN TERPILIH';
+            ctxTop.append(ctxTag);
+            if (entry.elementContext.viewport) {
+              const vp = document.createElement('span');
+              vp.className = 'fb-ctx-vp';
+              vp.textContent = entry.elementContext.viewport;
+              ctxTop.append(vp);
+            }
+            ctxBox.append(ctxTop);
+
+            const ctxLabel = document.createElement('strong');
+            ctxLabel.className = 'fb-ctx-label';
+            ctxLabel.textContent = entry.elementContext.label;
+            ctxBox.append(ctxLabel);
+
+            if (entry.elementContext.selector) {
+              const ctxSel = document.createElement('code');
+              ctxSel.className = 'fb-ctx-selector';
+              ctxSel.textContent = entry.elementContext.selector;
+              ctxBox.append(ctxSel);
+            }
+
+            if (entry.elementContext.textPreview) {
+              const ctxQuote = document.createElement('span');
+              ctxQuote.className = 'fb-ctx-quote';
+              ctxQuote.textContent = `“${entry.elementContext.textPreview}”`;
+              ctxBox.append(ctxQuote);
+            }
+
+            attachmentsEl.append(ctxBox);
+          }
+
+          if (hasShot && entry.screenshotDataUrl) {
+            const shotSrc = entry.screenshotDataUrl;
+            const shotBtn = document.createElement('button');
+            shotBtn.type = 'button';
+            shotBtn.className = 'fb-shot-btn';
+            shotBtn.setAttribute('aria-label', 'Perbesar screenshot feedback');
+            const img = document.createElement('img');
+            img.src = shotSrc;
+            img.alt = 'Screenshot terlampir';
+            img.loading = 'lazy';
+            const pill = document.createElement('span');
+            pill.className = 'fb-shot-pill';
+            pill.innerHTML =
+              '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Perbesar</span>';
+            shotBtn.append(img, pill);
+            shotBtn.addEventListener('click', () => {
+              openLightbox(
+                shotSrc,
+                `${CATEGORY_LABEL[entry.category] || entry.category} · ${entry.name || 'Anonim'} (${entry.pageUrl})`,
+                shotBtn
+              );
+            });
+            attachmentsEl.append(shotBtn);
+          }
+        }
+
         const foot = document.createElement('div');
         foot.className = 'fb-card-foot';
 
@@ -1065,7 +1416,11 @@ const { initialItems } = Astro.props;
         buildStatusButtons(entry, actions);
 
         foot.append(meta, actions);
-        card.append(head, msgEl, foot);
+        if (attachmentsEl) {
+          card.append(head, msgEl, attachmentsEl, foot);
+        } else {
+          card.append(head, msgEl, foot);
+        }
         frag.append(card);
       }
 

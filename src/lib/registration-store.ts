@@ -511,6 +511,136 @@ export async function deleteRegistration(
   return { storage, deleted: false };
 }
 
+const normalizeUniqueCodes = (rawCodes: string[], maxCount = 200): string[] => {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of rawCodes) {
+    const code = normalizeRegistrationCode(raw);
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    out.push(code);
+    if (out.length >= maxCount) break;
+  }
+  return out;
+};
+
+const applyStatusPatch = (
+  existing: RegistrationEntry,
+  status: RegistrationStatus,
+  meta: RegistrationStatusMeta = {}
+): RegistrationEntry => {
+  const updated: RegistrationEntry = {
+    ...existing,
+    status,
+  };
+  if (status === 'terverifikasi') {
+    updated.verifiedAt = new Date().toISOString();
+    if (meta.verifiedBy) updated.verifiedBy = meta.verifiedBy;
+    if (meta.discordUserId) updated.discordUserId = meta.discordUserId;
+    if (meta.discordUsername) updated.discordUsername = meta.discordUsername;
+    if (meta.assignedRoles) updated.assignedRoles = meta.assignedRoles;
+    if (meta.note !== undefined) updated.note = meta.note;
+  } else if (status === 'ditolak') {
+    if (meta.verifiedBy) updated.verifiedBy = meta.verifiedBy;
+    if (meta.note !== undefined) updated.note = meta.note;
+  } else if (status === 'menunggu') {
+    delete updated.verifiedAt;
+    delete updated.verifiedBy;
+    delete updated.discordUserId;
+    delete updated.discordUsername;
+    delete updated.assignedRoles;
+    if (meta.note !== undefined) updated.note = meta.note;
+  }
+  return updated;
+};
+
+export async function bulkUpdateRegistrationStatus(
+  rawCodes: string[],
+  status: RegistrationStatus,
+  meta: RegistrationStatusMeta = {}
+): Promise<{ storage: StorageBackend; updated: RegistrationEntry[]; count: number }> {
+  const codes = normalizeUniqueCodes(rawCodes);
+  const storage = getRegistrationStorageBackend();
+  if (codes.length === 0) return { storage, updated: [], count: 0 };
+
+  if (storage === 'redis') {
+    const rawValues = await redisCommand<(string | null)[]>(['HMGET', REDIS_HASH_KEY, ...codes]);
+    const updated: RegistrationEntry[] = [];
+    const hsetArgs: (string | number)[] = ['HSET', REDIS_HASH_KEY];
+    if (Array.isArray(rawValues)) {
+      for (let i = 0; i < codes.length; i++) {
+        const raw = rawValues[i];
+        if (!raw) continue;
+        try {
+          const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          if (!isRegistrationEntryShape(parsed)) continue;
+          const patched = applyStatusPatch(parsed, status, meta);
+          updated.push(patched);
+          hsetArgs.push(codes[i], JSON.stringify(patched));
+        } catch {
+          // Lewati entri rusak
+        }
+      }
+    }
+    if (updated.length > 0) {
+      await redisCommand(hsetArgs);
+    }
+    return { storage, updated, count: updated.length };
+  }
+
+  if (storage === 'local-file') {
+    const map = await readLocalRegistrationsMap();
+    const updated: RegistrationEntry[] = [];
+    for (const code of codes) {
+      const existing = map[code];
+      if (!existing) continue;
+      const patched = applyStatusPatch(existing, status, meta);
+      map[code] = patched;
+      updated.push(patched);
+    }
+    if (updated.length > 0) {
+      await writeLocalRegistrationsMap(map);
+    }
+    return { storage, updated, count: updated.length };
+  }
+
+  return { storage, updated: [], count: 0 };
+}
+
+export async function bulkDeleteRegistrations(
+  rawCodes: string[]
+): Promise<{ storage: StorageBackend; deletedCodes: string[]; count: number }> {
+  const codes = normalizeUniqueCodes(rawCodes);
+  const storage = getRegistrationStorageBackend();
+  if (codes.length === 0) return { storage, deletedCodes: [], count: 0 };
+
+  if (storage === 'redis') {
+    const rawValues = await redisCommand<(string | null)[]>(['HMGET', REDIS_HASH_KEY, ...codes]);
+    const existingCodes = codes.filter((_, idx) => Boolean(Array.isArray(rawValues) && rawValues[idx]));
+    if (existingCodes.length > 0) {
+      await redisCommand(['HDEL', REDIS_HASH_KEY, ...existingCodes]);
+    }
+    return { storage, deletedCodes: existingCodes, count: existingCodes.length };
+  }
+
+  if (storage === 'local-file') {
+    const map = await readLocalRegistrationsMap();
+    const deletedCodes: string[] = [];
+    for (const code of codes) {
+      if (code in map) {
+        delete map[code];
+        deletedCodes.push(code);
+      }
+    }
+    if (deletedCodes.length > 0) {
+      await writeLocalRegistrationsMap(map);
+    }
+    return { storage, deletedCodes, count: deletedCodes.length };
+  }
+
+  return { storage, deletedCodes: [], count: 0 };
+}
+
 export const computeRegistrationCounts = (items: RegistrationEntry[]) => {
   let menunggu = 0;
   let terverifikasi = 0;

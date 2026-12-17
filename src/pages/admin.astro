@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AdminFeedbackPanel from '../components/AdminFeedbackPanel.astro';
 import AdminRegistrationsPanel from '../components/AdminRegistrationsPanel.astro';
+import RoleIcon from '../components/RoleIcon.astro';
 import { getConfiguredAdminPassword, isAdminRequestAuthenticated } from '../lib/admin-auth';
 import { getAllFeedback, type FeedbackEntry } from '../lib/feedback-store';
 import {
@@ -181,7 +182,7 @@ const bootstrapPayload = authenticated
         <!-- Dedicated Sticky Admin Studio Topbar -->
         <header class="studio-topbar">
           <div class="wrap studio-topbar-inner">
-            <div class="studio-title-group">
+            <div class="studio-brand-group">
               <a
                 href="/"
                 class="studio-logo-link"
@@ -197,48 +198,48 @@ const bootstrapPayload = authenticated
                 />
               </a>
               <h1 class="studio-badge">ADMIN STUDIO</h1>
-
-              <nav class="studio-view-switch" aria-label="Pilih ruang kerja admin">
-                <button
-                  type="button"
-                  class="studio-view-btn"
-                  data-studio-view="heroes"
-                  aria-pressed="true"
-                >
-                  <span>Hero</span>
-                </button>
-                <button
-                  type="button"
-                  class="studio-view-btn"
-                  data-studio-view="registrations"
-                  aria-pressed="false"
-                >
-                  <span>Pendaftar</span>
-                  <span
-                    class="studio-view-badge"
-                    data-reg-pending-badge
-                    hidden={pendingRegistrationsCount === 0}
-                  >
-                    {pendingRegistrationsCount}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  class="studio-view-btn"
-                  data-studio-view="feedback"
-                  aria-pressed="false"
-                >
-                  <span>Feedback</span>
-                  <span
-                    class="studio-view-badge"
-                    data-fb-unread-badge
-                    hidden={unreadFeedbackCount === 0}
-                  >
-                    {unreadFeedbackCount}
-                  </span>
-                </button>
-              </nav>
             </div>
+
+            <nav class="studio-view-switch" aria-label="Pilih ruang kerja admin">
+              <button
+                type="button"
+                class="studio-view-btn"
+                data-studio-view="heroes"
+                aria-pressed="true"
+              >
+                <span>Hero</span>
+              </button>
+              <button
+                type="button"
+                class="studio-view-btn"
+                data-studio-view="registrations"
+                aria-pressed="false"
+              >
+                <span>Pendaftar</span>
+                <span
+                  class="studio-view-badge"
+                  data-reg-pending-badge
+                  hidden={pendingRegistrationsCount === 0}
+                >
+                  {pendingRegistrationsCount}
+                </span>
+              </button>
+              <button
+                type="button"
+                class="studio-view-btn"
+                data-studio-view="feedback"
+                aria-pressed="false"
+              >
+                <span>Feedback</span>
+                <span
+                  class="studio-view-badge"
+                  data-fb-unread-badge
+                  hidden={unreadFeedbackCount === 0}
+                >
+                  {unreadFeedbackCount}
+                </span>
+              </button>
+            </nav>
 
             <div class="studio-util-actions">
               <div class="studio-desktop-actions">
@@ -390,16 +391,16 @@ const bootstrapPayload = authenticated
                 <button type="button" class="roster-pill" data-roster-filter="edited" aria-pressed="false" data-edited-filter-btn>
                   Diubah (0)
                 </button>
-                <button type="button" class="roster-pill" data-roster-filter="meta" aria-pressed="false">
-                  Meta
-                </button>
               </div>
 
               <div class="roster-lane-row" role="group" aria-label="Filter lane daftar hero admin">
                 <button type="button" class="lane-chip" data-roster-lane="all" aria-pressed="true">Semua Lane</button>
                 {heroLanes.map((lane) => (
                   <button type="button" class="lane-chip" data-roster-lane={lane} aria-pressed="false">
-                    {lane.replace(' Laner', '')}
+                    <span class="lane-chip-ico" aria-hidden="true">
+                      <RoleIcon role={lane} size={13} />
+                    </span>
+                    <span>{lane.replace(' Laner', '')}</span>
                   </button>
                 ))}
               </div>
@@ -1130,6 +1131,10 @@ const bootstrapPayload = authenticated
     padding-bottom: 4.5rem;
   }
 
+  :global(html:has(.studio-shell)) {
+    scroll-padding-top: calc(var(--studio-bar-h, 64px) + 1.25rem);
+  }
+
   .studio-topbar {
     position: sticky;
     top: 0;
@@ -1163,15 +1168,14 @@ const bootstrapPayload = authenticated
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.85rem 1.5rem;
+    gap: 0.75rem 1rem;
   }
 
-  .studio-title-group {
-    display: flex;
-    flex-wrap: wrap;
+  .studio-brand-group {
+    display: inline-flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.6rem;
+    flex-shrink: 0;
   }
 
   .studio-badge {
@@ -1256,9 +1260,11 @@ const bootstrapPayload = authenticated
 
   .studio-util-actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 0.5rem;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .studio-desktop-actions {
@@ -1492,6 +1498,10 @@ const bootstrapPayload = authenticated
 
   .roster-pill,
   .lane-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.34rem;
     min-height: 32px;
     padding: 0.22rem 0.58rem;
     border-radius: var(--radius-xs);
@@ -1502,6 +1512,13 @@ const bootstrapPayload = authenticated
     font-weight: 700;
     cursor: pointer;
     transition: transform 140ms var(--ease-out), background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+
+  .lane-chip-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   .roster-pill:active,
@@ -1615,7 +1632,9 @@ const bootstrapPayload = authenticated
   /* ==================== RIGHT EDITOR WORKSPACE ==================== */
   .editor-panel {
     min-width: 0;
+    width: 100%;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
 
@@ -1836,7 +1855,10 @@ const bootstrapPayload = authenticated
   }
 
   .ed-panel {
+    min-width: 0;
+    width: 100%;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
 
@@ -1845,20 +1867,43 @@ const bootstrapPayload = authenticated
   }
 
   .ed-card {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     background-color: var(--color-surface);
     border: 1.5px solid var(--color-rule);
     border-radius: var(--radius-md);
     padding: 1.2rem 1.3rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
 
   .ed-card-head {
+    min-width: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 0.65rem 1rem;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .ed-card-head > div {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .ed-card-head > .ed-btn,
+  .ed-card-head > .ed-counter-badge,
+  .ed-card-head > .char-counter {
+    flex-shrink: 0;
+  }
+
+  .ed-card-head > .ed-counter-badge,
+  .ed-card-head > .char-counter {
+    padding-top: 0.18rem;
+    white-space: nowrap;
   }
 
   .ed-card-title {
@@ -2399,12 +2444,19 @@ const bootstrapPayload = authenticated
   }
 
   .counter-slots-grid {
+    width: 100%;
+    min-width: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
     gap: 0.72rem;
   }
 
   .studio-shell :global(.citem-slot-card) {
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
@@ -2427,10 +2479,12 @@ const bootstrapPayload = authenticated
   }
 
   .studio-shell :global(.citem-slot-top) {
+    min-width: 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: 0.35rem 0.5rem;
   }
 
   .studio-shell :global(.citem-slot-num) {
@@ -2468,6 +2522,7 @@ const bootstrapPayload = authenticated
   }
 
   .studio-shell :global(.citem-slot-trigger) {
+    min-width: 0;
     display: flex;
     align-items: flex-start;
     gap: 0.65rem;
@@ -2528,6 +2583,7 @@ const bootstrapPayload = authenticated
   .studio-shell :global(.citem-copy) {
     display: grid;
     gap: 0.16rem;
+    flex: 1 1 0;
     min-width: 0;
   }
 
@@ -2536,6 +2592,7 @@ const bootstrapPayload = authenticated
     font-weight: 800;
     line-height: 1.2;
     color: var(--color-heading);
+    overflow-wrap: anywhere;
   }
 
   .studio-shell :global(.citem-cat) {
@@ -2551,6 +2608,7 @@ const bootstrapPayload = authenticated
     line-height: 1.38;
     color: var(--color-ink-muted);
     margin-top: 0.08rem;
+    overflow-wrap: anywhere;
   }
 
   /* ==================== TAB 3: TIPS & PLAYSTYLE ==================== */
@@ -2563,6 +2621,8 @@ const bootstrapPayload = authenticated
 
   .ed-textarea {
     width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     padding: 0.72rem 0.9rem;
     border-radius: var(--radius-sm);
     border: 1.5px solid var(--color-border-strong);
@@ -2579,22 +2639,29 @@ const bootstrapPayload = authenticated
   }
 
   .tips-editor-list {
+    min-width: 0;
+    width: 100%;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.65rem;
   }
 
   .studio-shell :global(.tip-row) {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 0.65rem;
-    align-items: start;
-    padding: 0.7rem 0.78rem;
+    align-items: stretch;
+    padding: 0.72rem 0.8rem;
     border-radius: var(--radius-sm);
     border: 1.5px solid var(--color-border-strong);
     background-color: var(--color-canvas);
   }
 
   .studio-shell :global(.tip-num) {
+    align-self: start;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2609,13 +2676,19 @@ const bootstrapPayload = authenticated
   }
 
   .studio-shell :global(.tip-input-col) {
-    display: grid;
-    gap: 0.25rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
   }
 
   .studio-shell :global(.tip-textarea) {
     width: 100%;
-    padding: 0.5rem 0.68rem;
+    min-width: 0;
+    flex: 1 1 auto;
+    min-height: 78px;
+    box-sizing: border-box;
+    padding: 0.52rem 0.68rem;
     border-radius: var(--radius-xs);
     border: 1px solid var(--color-border-strong);
     background-color: var(--color-surface);
@@ -3065,13 +3138,56 @@ const bootstrapPayload = authenticated
   }
 
   @media (max-width: 768px) {
-    .studio-topbar {
-      padding-block: 0.65rem;
+    .studio-shell {
+      --studio-bar-h: 112px;
+    }
+
+    :global(html:has(.studio-shell)) {
+    scroll-padding-top: calc(var(--studio-bar-h, 64px) + 1.25rem);
+  }
+
+  .studio-topbar {
+      padding-block: 0.65rem 0.72rem;
     }
 
     .studio-topbar-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.62rem 0.75rem;
+    }
+
+    .studio-brand-group {
+      grid-column: 1;
+      grid-row: 1;
+      min-width: 0;
+    }
+
+    .studio-util-actions {
+      grid-column: 2;
+      grid-row: 1;
+      margin-left: 0;
       flex-wrap: nowrap;
-      gap: 0.75rem;
+      flex-shrink: 0;
+      gap: 0.45rem;
+    }
+
+    .studio-view-switch {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: 100%;
+      padding: 0.24rem;
+    }
+
+    .studio-view-btn {
+      justify-content: center;
+      width: 100%;
+      min-height: 36px;
+      padding: 0.26rem 0.45rem;
+      font-size: 0.78rem;
+      white-space: nowrap;
     }
 
     .studio-desktop-actions,
@@ -3086,6 +3202,7 @@ const bootstrapPayload = authenticated
     .studio-topbar .admin-theme-toggle {
       width: 40px;
       height: 40px;
+      flex-shrink: 0;
     }
 
     .kbd-hint {
@@ -3095,23 +3212,24 @@ const bootstrapPayload = authenticated
 
   @media (max-width: 640px) {
     .studio-badge {
-      display: none;
-    }
-
-    .studio-title-group {
-      flex-wrap: nowrap;
-      gap: 0.5rem;
+      font-size: 0.68rem;
+      padding: 0.22rem 0.54rem;
     }
 
     .studio-view-btn {
-      min-height: 34px;
-      padding: 0.24rem 0.62rem;
+      font-size: 0.75rem;
+      gap: 0.3rem;
     }
   }
 
   @media (max-width: 680px) {
     .roster-controls {
       padding: 0.72rem;
+      gap: 0.48rem;
+    }
+
+    .roster-filter-row,
+    .roster-lane-row {
       gap: 0.48rem;
     }
 
@@ -3257,7 +3375,6 @@ const bootstrapPayload = authenticated
 <script>
   import { initThemeWaveToggle } from '../scripts/theme-wave';
   import {
-    META_HERO_RANKING,
     heroBySlug,
     heroCounterProfiles,
     heroDetailProfiles,
@@ -3378,7 +3495,6 @@ const bootstrapPayload = authenticated
 
     const overrides: HeroOverridesMap = { ...(bootstrap.overrides || {}) };
     const heroesSorted = [...mlbbHeroes].sort((a, b) => a.name.localeCompare(b.name, 'id'));
-    const metaSet = new Set(META_HERO_RANKING);
 
     interface EditableHeroState {
       build: [string, string, string, string, string, string];
@@ -3462,7 +3578,7 @@ const bootstrapPayload = authenticated
     let savedSnapshot = '';
     let draft: EditableHeroState = buildEffectiveState(activeSlug);
     let activeTab: 'build' | 'counter' | 'tips' = 'build';
-    let rosterFilter: 'all' | 'edited' | 'meta' = 'all';
+    let rosterFilter: 'all' | 'edited' = 'all';
     let rosterLane = 'all';
     let rosterQuery = '';
     let resetConfirmTimer: number | null = null;
@@ -3725,7 +3841,6 @@ const bootstrapPayload = authenticated
       const qTerm = rosterQuery.trim().toLowerCase();
       const filtered = heroesSorted.filter((h) => {
         if (rosterFilter === 'edited' && !overrides[h.slug]) return false;
-        if (rosterFilter === 'meta' && !metaSet.has(h.slug)) return false;
         if (rosterLane !== 'all' && !h.lanes.includes(rosterLane as (typeof h.lanes)[number])) return false;
         if (qTerm) {
           const hay = `${h.name} ${h.roles.join(' ')} ${h.lanes.join(' ')}`.toLowerCase();
@@ -3733,12 +3848,6 @@ const bootstrapPayload = authenticated
         }
         return true;
       });
-
-      if (rosterFilter === 'meta') {
-        filtered.sort(
-          (a, b) => META_HERO_RANKING.indexOf(a.slug) - META_HERO_RANKING.indexOf(b.slug)
-        );
-      }
 
       rosterListEl.replaceChildren();
       if (filtered.length === 0) {
@@ -4860,7 +4969,7 @@ const bootstrapPayload = authenticated
 
     rosterFilterBtns.forEach((btn) =>
       btn.addEventListener('click', () => {
-        rosterFilter = (btn.dataset.rosterFilter as 'all' | 'edited' | 'meta') || 'all';
+        rosterFilter = (btn.dataset.rosterFilter as 'all' | 'edited') || 'all';
         rosterFilterBtns.forEach((b) =>
           b.setAttribute('aria-pressed', b.dataset.rosterFilter === rosterFilter ? 'true' : 'false')
         );

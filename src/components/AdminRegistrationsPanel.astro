@@ -39,11 +39,10 @@ const { initialItems } = Astro.props;
     </article>
   </div>
 
-  <!-- Info Banner Slash Command -->
+  <!-- Info Banner Approval -->
   <div class="reg-cmd-guide">
     <p>
-      <strong>Konfirmasi cepat di Discord:</strong> jalankan
-      <code>/terima member:@user kode:WSP-XXXXXX</code> di channel <code>#verifikasi</code> agar bot otomatis memvalidasi kode dan memasang role <strong>Member</strong> beserta role lane pendaftar.
+      <strong>Approval Member di Discord:</strong> klik <strong>Approve Discord</strong> pada pendaftar di bawah untuk membaca kiriman channel <code>#verifikasi</code> dan langsung memberikan role <strong>Member</strong> + role lane otomatis via bot, atau gunakan slash command <code>/terima member:@user kode:WSP-XXXXXX</code> di Discord.
     </p>
   </div>
 
@@ -97,20 +96,128 @@ const { initialItems } = Astro.props;
       </button>
     </div>
 
-    <div class="reg-filter-row" role="group" aria-label="Filter status pendaftaran">
-      <button type="button" class="reg-filter-pill" data-reg-status-filter="all" aria-pressed="true">
-        Semua Status
-      </button>
-      {REGISTRATION_STATUSES.map((st) => (
-        <button type="button" class="reg-filter-pill" data-reg-status-filter={st.id} aria-pressed="false">
-          {st.label}
+    <div class="reg-toolbar-bottom">
+      <div class="reg-filter-row" role="group" aria-label="Filter status pendaftaran">
+        <button type="button" class="reg-filter-pill" data-reg-status-filter="all" aria-pressed="true">
+          Semua Status
         </button>
-      ))}
+        {REGISTRATION_STATUSES.map((st) => (
+          <button type="button" class="reg-filter-pill" data-reg-status-filter={st.id} aria-pressed="false">
+            {st.label}
+          </button>
+        ))}
+      </div>
+
+      <label class="reg-select-all-label" data-reg-select-all-wrap>
+        <input
+          type="checkbox"
+          class="reg-check-input"
+          data-reg-select-all
+          aria-label="Pilih semua pendaftar yang tampil"
+        />
+        <span data-reg-select-all-text>Pilih semua</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Bulk Action Bar (sticky when >= 1 selected) -->
+  <div class="reg-bulk-bar" data-reg-bulk-bar role="region" aria-label="Aksi massal pendaftar" hidden>
+    <div class="reg-bulk-info">
+      <span class="reg-bulk-count" data-reg-bulk-count>0 dipilih</span>
+      <button type="button" class="reg-bulk-clear" data-reg-bulk-clear>
+        Batal pilih
+      </button>
+    </div>
+    <div class="reg-bulk-actions">
+      <button type="button" class="reg-bulk-btn is-gold" data-reg-bulk-status="terverifikasi">
+        Tandai Terverifikasi
+      </button>
+      <button type="button" class="reg-bulk-btn" data-reg-bulk-status="menunggu">
+        Kembalikan Menunggu
+      </button>
+      <button type="button" class="reg-bulk-btn" data-reg-bulk-status="ditolak">
+        Tolak
+      </button>
+      <button type="button" class="reg-bulk-btn is-danger" data-reg-bulk-delete>
+        Hapus
+      </button>
     </div>
   </div>
 
   <!-- Registration List -->
   <div class="reg-cards-list" data-reg-admin-list aria-live="polite"></div>
+
+  <!-- Direct Discord Approval Modal -->
+  <dialog class="reg-approve-dialog" data-reg-approve-dialog aria-labelledby="reg-approve-title">
+    <div class="reg-approve-box">
+      <header class="reg-approve-head">
+        <div class="reg-approve-head-copy">
+          <span class="reg-approve-kicker">VERIFIKASI LANGSUNG · BOT YU-CHAN</span>
+          <h3 id="reg-approve-title" class="reg-approve-title">APPROVE MEMBER DISCORD</h3>
+          <p class="reg-approve-sub">
+            Pilih akun pendaftar dari kiriman channel <code>#verifikasi</code> atau masukkan Discord User ID untuk memasang role <strong>Member</strong> &amp; lane otomatis.
+          </p>
+        </div>
+        <button type="button" class="reg-approve-close" data-reg-approve-close aria-label="Tutup dialog approval">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="reg-approve-body">
+        <!-- Registration target summary -->
+        <div class="reg-approve-summary" data-reg-approve-summary></div>
+
+        <!-- Recent #verifikasi submissions -->
+        <div class="reg-verif-section">
+          <div class="reg-verif-head">
+            <div>
+              <strong class="reg-verif-title">Kiriman Terbaru di #verifikasi</strong>
+              <span class="reg-verif-hint" data-reg-verif-status>Memuat kiriman terbaru dari Discord…</span>
+            </div>
+            <button type="button" class="reg-verif-reload" data-reg-verif-reload>
+              Muat Ulang
+            </button>
+          </div>
+          <div class="reg-verif-list" data-reg-verif-list></div>
+        </div>
+
+        <!-- Manual Discord User ID input -->
+        <div class="reg-approve-field">
+          <label for="reg-approve-userid" class="reg-approve-label">
+            Discord User ID <span class="reg-approve-req">*</span>
+          </label>
+          <input
+            id="reg-approve-userid"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            spellcheck="false"
+            class="reg-approve-input"
+            placeholder="Pilih dari daftar di atas atau tempel User ID (17–20 digit)"
+            data-reg-approve-userid
+          />
+          <span class="reg-approve-selected-tag" data-reg-approve-selected hidden></span>
+        </div>
+
+        <label class="reg-approve-check">
+          <input type="checkbox" checked data-reg-approve-announce />
+          <span>Kirim pesan konfirmasi &amp; sambutan otomatis ke channel <strong>#verifikasi</strong></span>
+        </label>
+
+        <div class="reg-approve-error" data-reg-approve-error role="alert" hidden></div>
+      </div>
+
+      <footer class="reg-approve-foot">
+        <button type="button" class="reg-act-btn" data-reg-approve-close>Batal</button>
+        <button type="button" class="reg-act-btn is-approve" data-reg-approve-submit>
+          <span data-reg-approve-submit-label>Approve &amp; Beri Role Member</span>
+        </button>
+      </footer>
+    </div>
+  </dialog>
 
   <script
     id="admin-registrations-bootstrap"
@@ -124,6 +231,15 @@ const { initialItems } = Astro.props;
     display: grid;
     gap: 1rem;
     padding-block: 1.25rem 3.5rem;
+  }
+
+  .reg-admin-shell :is(button, a, input) {
+    touch-action: manipulation;
+  }
+
+  .reg-admin-shell :is(button, a, input):focus-visible {
+    outline: 2.5px solid var(--gold-flood);
+    outline-offset: 2px;
   }
 
   .reg-kpi-grid {
@@ -289,10 +405,223 @@ const { initialItems } = Astro.props;
     }
   }
 
+  .reg-toolbar-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+  }
+
   .reg-filter-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.5rem;
+  }
+
+  .reg-select-all-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 34px;
+    padding: 0.22rem 0.68rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .reg-select-all-label.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .reg-select-all-label:not(.is-disabled):hover {
+      border-color: var(--gold-flood);
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .reg-admin-shell :global(.reg-check-input) {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--pine-deep);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  :global(:root[data-theme='dark']) .reg-admin-shell :global(.reg-check-input) {
+    accent-color: var(--gold-flood);
+  }
+
+  /* ==================== BULK ACTION BAR ==================== */
+  .reg-bulk-bar {
+    position: sticky;
+    top: calc(var(--studio-bar-h, 64px) + 0.55rem);
+    z-index: 25;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.72rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+    border: 1.5px solid var(--gold-flood);
+    box-shadow: 0 14px 32px -12px rgba(6, 14, 11, 0.58);
+    animation: regBarIn 180ms var(--ease-out);
+  }
+
+  @keyframes regBarIn {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .reg-bulk-bar[hidden] {
+    display: none;
+  }
+
+  .reg-bulk-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .reg-bulk-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.62rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-size: 0.78rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reg-bulk-clear {
+    min-height: 32px;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: transparent;
+    color: var(--color-ink-on-dark-muted);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease;
+  }
+
+  .reg-bulk-clear:hover {
+    border-color: var(--gold-flood);
+    color: var(--color-ink-on-dark);
+  }
+
+  .reg-bulk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .reg-bulk-btn {
+    min-height: 36px;
+    padding: 0.32rem 0.76rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-surface-dark-subtle);
+    color: var(--color-ink-on-dark);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms var(--ease-out);
+  }
+
+  .reg-bulk-btn:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .reg-bulk-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .reg-bulk-btn.is-gold {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-weight: 800;
+  }
+
+  .reg-bulk-btn.is-danger {
+    background-color: rgba(220, 38, 38, 0.22);
+    border-color: rgba(248, 113, 113, 0.7);
+    color: #fecaca;
+  }
+
+  .reg-bulk-btn.is-danger.is-armed {
+    background-color: #dc2626;
+    border-color: #ef4444;
+    color: #ffffff;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .reg-bulk-btn:not(:disabled):hover {
+      border-color: var(--gold-flood);
+      background-color: var(--color-surface-dark-hover);
+    }
+
+    .reg-bulk-btn.is-gold:not(:disabled):hover {
+      background-color: var(--gold-hover);
+      border-color: var(--gold-hover);
+    }
+
+    .reg-bulk-btn.is-danger:not(:disabled):hover {
+      background-color: #dc2626;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+  }
+
+  .reg-admin-shell :global(.reg-card-check) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .reg-admin-shell :global(.reg-card.is-selected) {
+    border-color: var(--gold-flood);
+    background-color: rgba(251, 176, 59, 0.08);
+    box-shadow: 0 0 0 1px var(--gold-flood);
+  }
+
+  .reg-admin-shell :global(.reg-card.is-selected .reg-card-check) {
+    border-color: var(--gold-flood);
+    background-color: rgba(251, 176, 59, 0.2);
   }
 
   .reg-filter-pill {
@@ -404,16 +733,16 @@ const { initialItems } = Astro.props;
   }
 
   .reg-admin-shell :global(.reg-status-pill.is-terverifikasi) {
-    background-color: rgba(21, 128, 61, 0.14);
-    border-color: rgba(21, 128, 61, 0.45);
+    background-color: var(--color-success-bg);
+    border-color: var(--color-success-border);
     color: var(--color-success);
   }
 
   .reg-admin-shell :global(.reg-status-pill.is-ditolak),
   .reg-admin-shell :global(.reg-status-pill.is-kedaluwarsa) {
-    background-color: rgba(214, 63, 46, 0.12);
-    border-color: rgba(214, 63, 46, 0.4);
-    color: var(--color-danger);
+    background-color: var(--color-error-bg);
+    border-color: var(--color-error-border);
+    color: var(--color-error);
   }
 
   .reg-admin-shell :global(.reg-time) {
@@ -453,6 +782,12 @@ const { initialItems } = Astro.props;
     overflow-wrap: anywhere;
   }
 
+  .reg-admin-shell :global(.reg-mlbb-id) {
+    color: var(--color-ink-muted);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
   .reg-admin-shell :global(.reg-audit-line) {
     margin: 0;
     font-size: 0.78rem;
@@ -470,7 +805,7 @@ const { initialItems } = Astro.props;
   .reg-admin-shell :global(.reg-btn-group) {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.5rem;
   }
 
   .reg-admin-shell :global(.reg-act-btn) {
@@ -502,15 +837,430 @@ const { initialItems } = Astro.props;
     color: var(--pine-deep);
   }
 
+  .reg-admin-shell :global(.reg-act-btn.is-approve) {
+    background-color: var(--gold-flood);
+    border-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-weight: 800;
+  }
+
+  .reg-admin-shell :global(.reg-act-btn.is-approve:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .reg-admin-shell :global(.reg-act-btn.is-approve:not(:disabled):hover) {
+      background-color: var(--gold-hover);
+      border-color: var(--gold-hover);
+    }
+  }
+
   .reg-admin-shell :global(.reg-act-btn.is-danger) {
-    border-color: rgba(214, 63, 46, 0.45);
-    color: var(--color-danger);
+    border-color: var(--color-error-border);
+    color: var(--color-error);
+    background-color: transparent;
   }
 
   .reg-admin-shell :global(.reg-act-btn.is-danger.is-armed) {
-    background-color: var(--color-danger);
-    border-color: var(--color-danger);
-    color: #fff;
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .reg-admin-shell :global(.reg-act-btn.is-danger:not(:disabled):hover) {
+      background-color: var(--color-error-bg);
+      border-color: var(--color-error);
+    }
+
+    .reg-admin-shell :global(.reg-act-btn.is-danger.is-armed:not(:disabled):hover) {
+      background-color: #b91c1c;
+      border-color: #b91c1c;
+      color: #ffffff;
+    }
+  }
+
+  /* ==================== DIRECT DISCORD APPROVAL MODAL ==================== */
+  .reg-approve-dialog {
+    margin: auto;
+    padding: 0;
+    width: min(640px, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 2rem);
+    border: 1.5px solid var(--color-rule);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: 0 28px 64px -18px rgba(6, 13, 10, 0.72);
+    overflow: hidden;
+  }
+
+  .reg-approve-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: regModalIn 200ms var(--ease-out);
+  }
+
+  .reg-approve-dialog::backdrop {
+    background-color: rgba(7, 15, 12, 0.74);
+    backdrop-filter: blur(4px);
+    animation: regBackdropIn 160ms ease-out;
+  }
+
+  @keyframes regModalIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes regBackdropIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .reg-approve-box {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 2rem);
+    overflow: hidden;
+  }
+
+  .reg-approve-head {
+    background-color: var(--color-band-bg);
+    color: var(--color-ink-on-dark);
+    border-bottom: 2px solid var(--gold-flood);
+    padding: 1.05rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-shrink: 0;
+  }
+
+  .reg-approve-head-copy {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .reg-approve-kicker {
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--gold-flood);
+  }
+
+  .reg-approve-title {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    line-height: 0.98;
+    letter-spacing: 0.03em;
+    color: var(--color-ink-on-dark);
+  }
+
+  .reg-approve-sub {
+    margin: 0.1rem 0 0;
+    font-size: 0.78rem;
+    color: var(--color-ink-on-dark-muted);
+    max-width: none;
+  }
+
+  .reg-approve-sub code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--gold-flood);
+    font-weight: 700;
+  }
+
+  .reg-approve-close {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-surface-dark-subtle);
+    color: var(--color-ink-on-dark);
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .reg-approve-close:hover {
+    border-color: var(--gold-flood);
+    color: var(--gold-flood);
+  }
+
+  .reg-approve-body {
+    padding: 1rem 1.25rem;
+    display: grid;
+    gap: 0.95rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .reg-approve-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    padding: 0.72rem 0.88rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-border-strong);
+    font-size: 0.82rem;
+  }
+
+  .reg-verif-section {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .reg-verif-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .reg-verif-head > div {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .reg-verif-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  .reg-verif-hint {
+    font-size: 0.74rem;
+    color: var(--color-ink-subtle);
+  }
+
+  .reg-verif-reload {
+    min-height: 32px;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-heading);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .reg-verif-list {
+    display: grid;
+    gap: 0.5rem;
+    max-height: 245px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.15rem;
+  }
+
+  .reg-admin-shell :global(.reg-verif-empty) {
+    padding: 0.85rem 0.95rem;
+    border-radius: var(--radius-xs);
+    border: 1px dashed var(--color-border-strong);
+    background-color: var(--color-canvas);
+    font-size: 0.78rem;
+    line-height: 1.48;
+    color: var(--color-ink-muted);
+  }
+
+  .reg-admin-shell :global(.reg-verif-item) {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.68rem;
+    width: 100%;
+    padding: 0.62rem 0.72rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .reg-admin-shell :global(.reg-verif-item.is-code-match) {
+    border-color: var(--gold-flood);
+    background-color: rgba(251, 176, 59, 0.1);
+  }
+
+  .reg-admin-shell :global(.reg-verif-item.is-selected) {
+    border-color: var(--pine-deep);
+    background-color: var(--gold-stub);
+    color: var(--pine-deep);
+    box-shadow: inset 0 0 0 1px var(--pine-deep);
+  }
+
+  :global(:root[data-theme='dark']) .reg-admin-shell :global(.reg-verif-item.is-selected) {
+    border-color: var(--gold-flood);
+    background-color: rgba(251, 176, 59, 0.22);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--gold-flood);
+  }
+
+  .reg-admin-shell :global(.reg-verif-avatar) {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--color-border-strong);
+    flex-shrink: 0;
+  }
+
+  .reg-admin-shell :global(.reg-verif-copy) {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    gap: 0.16rem;
+  }
+
+  .reg-admin-shell :global(.reg-verif-top) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .reg-admin-shell :global(.reg-verif-name) {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: inherit;
+  }
+
+  .reg-admin-shell :global(.reg-verif-user) {
+    font-size: 0.72rem;
+    opacity: 0.75;
+  }
+
+  .reg-admin-shell :global(.reg-verif-match-pill) {
+    padding: 0.08rem 0.42rem;
+    border-radius: 999px;
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-size: 0.64rem;
+    font-weight: 800;
+  }
+
+  .reg-admin-shell :global(.reg-verif-msg) {
+    font-size: 0.76rem;
+    line-height: 1.38;
+    opacity: 0.88;
+    overflow-wrap: anywhere;
+  }
+
+  .reg-admin-shell :global(.reg-verif-thumb) {
+    width: 52px;
+    height: 52px;
+    border-radius: 4px;
+    object-fit: cover;
+    border: 1px solid var(--color-border-strong);
+    flex-shrink: 0;
+    background-color: var(--color-band-deep);
+  }
+
+  .reg-approve-field {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .reg-approve-label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--color-heading);
+  }
+
+  .reg-approve-req {
+    color: var(--vermilion-live);
+  }
+
+  .reg-approve-input {
+    width: 100%;
+    min-height: 42px;
+    padding: 0.5rem 0.78rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .reg-approve-input:focus {
+    border-color: var(--gold-flood);
+    background-color: var(--color-surface);
+  }
+
+  .reg-approve-selected-tag {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--color-success);
+  }
+
+  .reg-approve-selected-tag[hidden],
+  .reg-approve-error[hidden] {
+    display: none;
+  }
+
+  .reg-approve-check {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.8rem;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .reg-approve-check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--pine-deep);
+    flex-shrink: 0;
+  }
+
+  :global(:root[data-theme='dark']) .reg-approve-check input {
+    accent-color: var(--gold-flood);
+  }
+
+  .reg-approve-error {
+    padding: 0.6rem 0.78rem;
+    border-radius: var(--radius-xs);
+    background-color: var(--color-error-bg);
+    border: 1px solid var(--color-error-border);
+    color: var(--color-error);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .reg-approve-foot {
+    padding: 0.85rem 1.25rem;
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-surface-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.55rem;
+    flex-shrink: 0;
   }
 
   @media (max-width: 900px) {
@@ -520,12 +1270,76 @@ const { initialItems } = Astro.props;
   }
 
   @media (max-width: 640px) {
+    .reg-toolbar-top {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .reg-search-input,
+    .reg-approve-input {
+      font-size: 16px;
+    }
+
+    .reg-refresh-btn,
+    .reg-select-all-label {
+      min-height: 42px;
+    }
+
+    .reg-filter-pill {
+      min-height: 38px;
+    }
+
+    .reg-admin-shell :global(.reg-card-check) {
+      width: 40px;
+      height: 40px;
+    }
+
     .reg-meta-grid {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .reg-act-btn {
+    .reg-admin-shell :global(.reg-act-btn) {
       min-height: 42px;
+    }
+
+    .reg-bulk-bar {
+      padding: 0.72rem 0.82rem;
+    }
+
+    .reg-bulk-actions {
+      width: 100%;
+    }
+
+    .reg-bulk-btn {
+      flex: 1 1 calc(50% - 0.3rem);
+      min-height: 42px;
+      text-align: center;
+    }
+
+    .reg-approve-close {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reg-refresh-btn.is-loading .reg-refresh-ico,
+    .reg-bulk-bar,
+    .reg-approve-dialog[open],
+    .reg-approve-dialog::backdrop {
+      animation: none !important;
+    }
+
+    .reg-refresh-btn,
+    .reg-filter-pill,
+    .reg-select-all-label,
+    .reg-bulk-clear,
+    .reg-bulk-btn,
+    .reg-approve-close,
+    .reg-admin-shell :global(.reg-act-btn),
+    .reg-admin-shell :global(.reg-card-check),
+    .reg-admin-shell :global(.reg-verif-item) {
+      transition: none !important;
     }
   }
 </style>
@@ -547,6 +1361,11 @@ const { initialItems } = Astro.props;
     let searchQuery = '';
     let statusFilter: 'all' | RegistrationStatus = 'all';
     let armedDeleteCode: string | null = null;
+    const selectedCodes = new Set<string>();
+    let lastCheckedCode: string | null = null;
+    let isBulkRunning = false;
+    let armedBulkDelete = false;
+    let bulkDeleteTimer: number | null = null;
 
     const listEl = root.querySelector<HTMLElement>('[data-reg-admin-list]');
     const searchEl = root.querySelector<HTMLInputElement>('[data-reg-admin-search]');
@@ -554,10 +1373,56 @@ const { initialItems } = Astro.props;
     const refreshLabel = root.querySelector<HTMLElement>('[data-reg-refresh-label]');
     const statusBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-reg-status-filter]'));
 
+    // Bulk selection refs
+    const selectAllWrap = root.querySelector<HTMLElement>('[data-reg-select-all-wrap]');
+    const selectAllInput = root.querySelector<HTMLInputElement>('[data-reg-select-all]');
+    const selectAllText = root.querySelector<HTMLElement>('[data-reg-select-all-text]');
+    const bulkBarEl = root.querySelector<HTMLElement>('[data-reg-bulk-bar]');
+    const bulkCountEl = root.querySelector<HTMLElement>('[data-reg-bulk-count]');
+    const bulkClearBtn = root.querySelector<HTMLButtonElement>('[data-reg-bulk-clear]');
+    const bulkStatusBtns = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-reg-bulk-status]')
+    );
+    const bulkDeleteBtn = root.querySelector<HTMLButtonElement>('[data-reg-bulk-delete]');
+
     const statTotal = root.querySelector<HTMLElement>('[data-reg-stat-total]');
     const statPending = root.querySelector<HTMLElement>('[data-reg-stat-pending]');
     const statVerified = root.querySelector<HTMLElement>('[data-reg-stat-verified]');
     const statClosed = root.querySelector<HTMLElement>('[data-reg-stat-closed]');
+
+    // Direct Discord Approval Modal refs
+    const approveDialog = root.querySelector<HTMLDialogElement>('[data-reg-approve-dialog]');
+    const approveSummaryEl = root.querySelector<HTMLElement>('[data-reg-approve-summary]');
+    const verifStatusEl = root.querySelector<HTMLElement>('[data-reg-verif-status]');
+    const verifListEl = root.querySelector<HTMLElement>('[data-reg-verif-list]');
+    const verifReloadBtn = root.querySelector<HTMLButtonElement>('[data-reg-verif-reload]');
+    const approveUserIdInput = root.querySelector<HTMLInputElement>('[data-reg-approve-userid]');
+    const approveSelectedTag = root.querySelector<HTMLElement>('[data-reg-approve-selected]');
+    const approveAnnounceCheck = root.querySelector<HTMLInputElement>('[data-reg-approve-announce]');
+    const approveErrorEl = root.querySelector<HTMLElement>('[data-reg-approve-error]');
+    const approveSubmitBtn = root.querySelector<HTMLButtonElement>('[data-reg-approve-submit]');
+    const approveSubmitLabel = root.querySelector<HTMLElement>('[data-reg-approve-submit-label]');
+    const approveCloseBtns = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-reg-approve-close]')
+    );
+
+    interface VerificationSubmission {
+      messageId: string;
+      userId: string;
+      username: string;
+      displayName: string;
+      avatarUrl: string;
+      content: string;
+      matchedCodes: string[];
+      attachments: { url: string; filename: string }[];
+      timestamp: string;
+    }
+
+    let approvingEntry: RegistrationEntry | null = null;
+    let lastApproveTrigger: HTMLElement | null = null;
+    let cachedSubmissions: VerificationSubmission[] = [];
+    let selectedDiscordUsername = '';
+    let isApproving = false;
 
     const toast = (message: string, isError = false) => {
       window.dispatchEvent(new CustomEvent('wsp:admin-toast', { detail: { message, isError } }));
@@ -607,12 +1472,9 @@ const { initialItems } = Astro.props;
       );
     };
 
-    const renderList = () => {
-      if (!listEl) return;
-      updateCounts();
-
+    const getFilteredItems = (): RegistrationEntry[] => {
       const q = searchQuery.trim().toLowerCase();
-      const filtered = items.filter((item) => {
+      return items.filter((item) => {
         if (statusFilter !== 'all' && item.status !== statusFilter) return false;
         if (!q) return true;
         const haystack = [
@@ -629,6 +1491,68 @@ const { initialItems } = Astro.props;
           .toLowerCase();
         return haystack.includes(q);
       });
+    };
+
+    const resetBulkDeleteArm = () => {
+      armedBulkDelete = false;
+      if (bulkDeleteTimer !== null) {
+        window.clearTimeout(bulkDeleteTimer);
+        bulkDeleteTimer = null;
+      }
+      if (bulkDeleteBtn) {
+        bulkDeleteBtn.classList.remove('is-armed');
+        const n = selectedCodes.size;
+        bulkDeleteBtn.textContent = n > 0 ? `Hapus (${n})` : 'Hapus';
+      }
+    };
+
+    const pruneSelection = () => {
+      const valid = new Set(items.map((it) => it.code));
+      for (const code of Array.from(selectedCodes)) {
+        if (!valid.has(code)) selectedCodes.delete(code);
+      }
+    };
+
+    const syncBulkUi = (filtered: RegistrationEntry[]) => {
+      const totalVisible = filtered.length;
+      const visibleSelectedCount = filtered.filter((it) => selectedCodes.has(it.code)).length;
+      const totalSelected = selectedCodes.size;
+
+      if (selectAllInput) {
+        selectAllInput.disabled = totalVisible === 0;
+        selectAllInput.checked = totalVisible > 0 && visibleSelectedCount === totalVisible;
+        selectAllInput.indeterminate =
+          visibleSelectedCount > 0 && visibleSelectedCount < totalVisible;
+      }
+      if (selectAllWrap) {
+        selectAllWrap.classList.toggle('is-disabled', totalVisible === 0);
+      }
+      if (selectAllText) {
+        selectAllText.textContent =
+          totalVisible > 0 ? `Pilih semua (${totalVisible})` : 'Pilih semua';
+      }
+
+      if (bulkBarEl) {
+        bulkBarEl.hidden = totalSelected === 0;
+      }
+      if (bulkCountEl) {
+        bulkCountEl.textContent = `${totalSelected} dipilih`;
+      }
+      if (bulkDeleteBtn && !armedBulkDelete) {
+        bulkDeleteBtn.textContent = totalSelected > 0 ? `Hapus (${totalSelected})` : 'Hapus';
+      }
+      if (totalSelected === 0 && armedBulkDelete) {
+        resetBulkDeleteArm();
+      }
+    };
+
+    const renderList = () => {
+      if (!listEl) return;
+      pruneSelection();
+      updateCounts();
+
+      const filtered = getFilteredItems();
+      syncBulkUi(filtered);
 
       if (filtered.length === 0) {
         listEl.innerHTML = `<div class="reg-empty">${
@@ -676,11 +1600,21 @@ const { initialItems } = Astro.props;
           }
 
           const isArmed = armedDeleteCode === item.code;
+          const isSelected = selectedCodes.has(item.code);
 
           return `
-            <article class="reg-card${cardTone}" data-reg-code="${escapeHtml(item.code)}">
+            <article class="reg-card${cardTone}${isSelected ? ' is-selected' : ''}" data-reg-code="${escapeHtml(item.code)}">
               <div class="reg-card-top">
                 <div class="reg-code-group">
+                  <label class="reg-card-check" title="Pilih pendaftar ini">
+                    <input
+                      type="checkbox"
+                      class="reg-check-input"
+                      data-reg-select="${escapeHtml(item.code)}"
+                      aria-label="Pilih pendaftar ${escapeHtml(item.nickname)} (${escapeHtml(item.code)})"
+                      ${isSelected ? 'checked' : ''}
+                    />
+                  </label>
                   <span class="reg-code-badge">${escapeHtml(item.code)}</span>
                   <span class="reg-status-pill is-${pillKey}">${pillLabel}</span>
                 </div>
@@ -690,7 +1624,7 @@ const { initialItems } = Astro.props;
               <div class="reg-meta-grid">
                 <div class="reg-meta-cell">
                   <span class="reg-meta-label">Nickname &amp; ID MLBB</span>
-                  <span class="reg-meta-val">${escapeHtml(item.nickname)}${item.mlbbId ? ` <span style="opacity:0.7;font-weight:600">(${escapeHtml(item.mlbbId)})</span>` : ''}</span>
+                  <span class="reg-meta-val">${escapeHtml(item.nickname)}${item.mlbbId ? ` <span class="reg-mlbb-id">(${escapeHtml(item.mlbbId)})</span>` : ''}</span>
                 </div>
                 <div class="reg-meta-cell">
                   <span class="reg-meta-label">Tier Saat Ini</span>
@@ -710,12 +1644,17 @@ const { initialItems } = Astro.props;
 
               <div class="reg-card-actions">
                 <div class="reg-btn-group">
-                  <button type="button" class="reg-act-btn is-primary" data-reg-copy-cmd="${escapeHtml(item.code)}">
+                  ${
+                    item.status === 'menunggu' && !expired
+                      ? `<button type="button" class="reg-act-btn is-approve" data-reg-open-approve="${escapeHtml(item.code)}">Approve Discord</button>`
+                      : ''
+                  }
+                  <button type="button" class="reg-act-btn${item.status === 'menunggu' && !expired ? '' : ' is-primary'}" data-reg-copy-cmd="${escapeHtml(item.code)}">
                     Salin /terima
                   </button>
                   ${
                     item.status !== 'terverifikasi'
-                      ? `<button type="button" class="reg-act-btn" data-reg-set-status="${escapeHtml(item.code)}" data-status="terverifikasi">Tandai Terverifikasi</button>`
+                      ? `<button type="button" class="reg-act-btn" data-reg-set-status="${escapeHtml(item.code)}" data-status="terverifikasi">Tandai Manual</button>`
                       : `<button type="button" class="reg-act-btn" data-reg-set-status="${escapeHtml(item.code)}" data-status="menunggu">Kembalikan Menunggu</button>`
                   }
                   ${
@@ -783,9 +1722,472 @@ const { initialItems } = Astro.props;
       void fetchLatest(false);
     });
 
+    // ==================== BULK SELECTION WIRING ====================
+    const setBulkControlsDisabled = (disabled: boolean) => {
+      bulkStatusBtns.forEach((b) => {
+        b.disabled = disabled;
+      });
+      if (bulkDeleteBtn) bulkDeleteBtn.disabled = disabled;
+      if (bulkClearBtn) bulkClearBtn.disabled = disabled;
+    };
+
+    selectAllInput?.addEventListener('change', () => {
+      const filtered = getFilteredItems();
+      resetBulkDeleteArm();
+      if (selectAllInput.checked) {
+        filtered.forEach((it) => selectedCodes.add(it.code));
+      } else {
+        filtered.forEach((it) => selectedCodes.delete(it.code));
+      }
+      lastCheckedCode = null;
+      renderList();
+    });
+
+    bulkClearBtn?.addEventListener('click', () => {
+      selectedCodes.clear();
+      lastCheckedCode = null;
+      resetBulkDeleteArm();
+      renderList();
+    });
+
+    bulkStatusBtns.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (isBulkRunning || selectedCodes.size === 0) return;
+        const nextStatus = btn.dataset.regBulkStatus as RegistrationStatus | undefined;
+        if (!nextStatus) return;
+
+        resetBulkDeleteArm();
+        const codes = Array.from(selectedCodes);
+        const origLabel = btn.textContent || '';
+        isBulkRunning = true;
+        setBulkControlsDisabled(true);
+        btn.textContent = 'Menyimpan…';
+
+        try {
+          const res = await fetch('/api/admin/registrations', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ codes, status: nextStatus }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            entries?: RegistrationEntry[];
+            count?: number;
+            error?: string;
+          };
+          if (!res.ok || !data.ok || !Array.isArray(data.entries)) {
+            toast(data.error || 'Gagal memperbarui status secara massal.', true);
+            return;
+          }
+          const byCode = new Map(data.entries.map((e) => [e.code, e]));
+          items = items.map((it) => byCode.get(it.code) ?? it);
+          selectedCodes.clear();
+          lastCheckedCode = null;
+          renderList();
+          const labelMap: Record<RegistrationStatus, string> = {
+            menunggu: 'Menunggu',
+            terverifikasi: 'Terverifikasi',
+            ditolak: 'Ditolak',
+          };
+          toast(`${data.count ?? data.entries.length} pendaftar diubah menjadi ${labelMap[nextStatus]}.`);
+        } catch {
+          toast('Koneksi bermasalah saat memperbarui status massal.', true);
+        } finally {
+          isBulkRunning = false;
+          setBulkControlsDisabled(false);
+          btn.textContent = origLabel;
+        }
+      });
+    });
+
+    bulkDeleteBtn?.addEventListener('click', async () => {
+      if (isBulkRunning || selectedCodes.size === 0) return;
+      const count = selectedCodes.size;
+
+      if (!armedBulkDelete) {
+        armedBulkDelete = true;
+        bulkDeleteBtn.classList.add('is-armed');
+        bulkDeleteBtn.textContent = `Yakin Hapus (${count})?`;
+        bulkDeleteTimer = window.setTimeout(() => {
+          resetBulkDeleteArm();
+        }, 4500);
+        return;
+      }
+
+      const codes = Array.from(selectedCodes);
+      resetBulkDeleteArm();
+      isBulkRunning = true;
+      setBulkControlsDisabled(true);
+      bulkDeleteBtn.textContent = 'Menghapus…';
+
+      try {
+        const res = await fetch('/api/admin/registrations', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ codes }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          deletedCodes?: string[];
+          count?: number;
+          error?: string;
+        };
+        if (!res.ok || !data.ok) {
+          toast(data.error || 'Gagal menghapus pendaftar secara massal.', true);
+          return;
+        }
+        const removed = new Set(data.deletedCodes || codes);
+        items = items.filter((it) => !removed.has(it.code));
+        selectedCodes.clear();
+        lastCheckedCode = null;
+        armedDeleteCode = null;
+        renderList();
+        toast(`${data.count ?? removed.size} data pendaftar berhasil dihapus.`);
+      } catch {
+        toast('Koneksi bermasalah saat menghapus data massal.', true);
+      } finally {
+        isBulkRunning = false;
+        setBulkControlsDisabled(false);
+        resetBulkDeleteArm();
+      }
+    });
+
+    listEl?.addEventListener('click', (e) => {
+      const check = (e.target as HTMLElement | null)?.closest<HTMLInputElement>(
+        'input[data-reg-select]'
+      );
+      if (!check) return;
+      const code = check.dataset.regSelect;
+      if (!code) return;
+
+      resetBulkDeleteArm();
+      const willSelect = check.checked;
+
+      if (e.shiftKey && lastCheckedCode && lastCheckedCode !== code) {
+        const filtered = getFilteredItems();
+        const startIdx = filtered.findIndex((it) => it.code === lastCheckedCode);
+        const endIdx = filtered.findIndex((it) => it.code === code);
+        if (startIdx !== -1 && endIdx !== -1) {
+          const [from, to] = startIdx < endIdx ? [startIdx, endIdx] : [endIdx, startIdx];
+          for (let i = from; i <= to; i++) {
+            if (willSelect) selectedCodes.add(filtered[i].code);
+            else selectedCodes.delete(filtered[i].code);
+          }
+        }
+      } else {
+        if (willSelect) selectedCodes.add(code);
+        else selectedCodes.delete(code);
+      }
+
+      lastCheckedCode = code;
+      renderList();
+    });
+
+    const setApproveError = (msg: string) => {
+      if (!approveErrorEl) return;
+      if (!msg) {
+        approveErrorEl.textContent = '';
+        approveErrorEl.hidden = true;
+      } else {
+        approveErrorEl.textContent = msg;
+        approveErrorEl.hidden = false;
+      }
+    };
+
+    const syncApproveSelectionUi = () => {
+      const currentId = (approveUserIdInput?.value || '').replace(/[<@!>\s]/g, '');
+      verifListEl?.querySelectorAll<HTMLButtonElement>('[data-verif-uid]').forEach((btn) => {
+        btn.classList.toggle('is-selected', btn.dataset.verifUid === currentId && currentId.length > 0);
+      });
+      if (approveSelectedTag) {
+        if (currentId && selectedDiscordUsername) {
+          approveSelectedTag.textContent = `✓ Akun dipilih: @${selectedDiscordUsername} (${currentId})`;
+          approveSelectedTag.hidden = false;
+        } else {
+          approveSelectedTag.hidden = true;
+        }
+      }
+    };
+
+    const renderVerificationSubmissions = (
+      submissions: VerificationSubmission[],
+      noteMessage?: string
+    ) => {
+      if (!verifListEl) return;
+      verifListEl.replaceChildren();
+
+      if (noteMessage) {
+        const box = document.createElement('div');
+        box.className = 'reg-verif-empty';
+        box.textContent = noteMessage;
+        verifListEl.append(box);
+        return;
+      }
+
+      if (submissions.length === 0) {
+        const box = document.createElement('div');
+        box.className = 'reg-verif-empty';
+        box.textContent =
+          'Belum ada kiriman member di channel #verifikasi. Kamu tetap bisa menempel Discord User ID secara manual di kolom bawah.';
+        verifListEl.append(box);
+        return;
+      }
+
+      const targetCode = approvingEntry?.code || '';
+      const sorted = [...submissions].sort((a, b) => {
+        const aMatch = targetCode && a.matchedCodes.includes(targetCode) ? 1 : 0;
+        const bMatch = targetCode && b.matchedCodes.includes(targetCode) ? 1 : 0;
+        if (aMatch !== bMatch) return bMatch - aMatch;
+        return Date.parse(b.timestamp) - Date.parse(a.timestamp);
+      });
+
+      // Auto-select jika ada kiriman yang cocok kode dan input masih kosong
+      const exactMatch = sorted.find((s) => targetCode && s.matchedCodes.includes(targetCode));
+      if (exactMatch && approveUserIdInput && !approveUserIdInput.value.trim()) {
+        approveUserIdInput.value = exactMatch.userId;
+        selectedDiscordUsername = exactMatch.username;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const sub of sorted) {
+        const isCodeMatch = Boolean(targetCode && sub.matchedCodes.includes(targetCode));
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `reg-verif-item${isCodeMatch ? ' is-code-match' : ''}`;
+        btn.dataset.verifUid = sub.userId;
+
+        const avatar = document.createElement('img');
+        avatar.className = 'reg-verif-avatar';
+        avatar.src = sub.avatarUrl;
+        avatar.alt = '';
+        avatar.width = 36;
+        avatar.height = 36;
+        avatar.loading = 'lazy';
+
+        const copy = document.createElement('div');
+        copy.className = 'reg-verif-copy';
+
+        const top = document.createElement('div');
+        top.className = 'reg-verif-top';
+        const nameEl = document.createElement('strong');
+        nameEl.className = 'reg-verif-name';
+        nameEl.textContent = sub.displayName;
+        const userEl = document.createElement('span');
+        userEl.className = 'reg-verif-user';
+        userEl.textContent = `@${sub.username} · ${formatDate(sub.timestamp)}`;
+        top.append(nameEl, userEl);
+
+        if (isCodeMatch) {
+          const badge = document.createElement('span');
+          badge.className = 'reg-verif-match-pill';
+          badge.textContent = '✓ Cocok Kode';
+          top.append(badge);
+        }
+
+        const msgEl = document.createElement('span');
+        msgEl.className = 'reg-verif-msg';
+        msgEl.textContent =
+          sub.content || (sub.attachments.length > 0 ? '[Melampirkan gambar kartu member]' : '(Tanpa teks)');
+
+        copy.append(top, msgEl);
+        btn.append(avatar, copy);
+
+        const firstImg = sub.attachments[0];
+        if (firstImg && /^https:\/\//i.test(firstImg.url)) {
+          const thumb = document.createElement('img');
+          thumb.className = 'reg-verif-thumb';
+          thumb.src = firstImg.url;
+          thumb.alt = firstImg.filename || 'Lampiran kartu member';
+          thumb.loading = 'lazy';
+          btn.append(thumb);
+        }
+
+        btn.addEventListener('click', () => {
+          if (approveUserIdInput) approveUserIdInput.value = sub.userId;
+          selectedDiscordUsername = sub.username;
+          setApproveError('');
+          syncApproveSelectionUi();
+        });
+
+        frag.append(btn);
+      }
+
+      verifListEl.append(frag);
+      syncApproveSelectionUi();
+    };
+
+    const loadDiscordVerifications = async () => {
+      if (verifStatusEl) verifStatusEl.textContent = 'Memuat kiriman terbaru dari Discord…';
+      if (verifReloadBtn) verifReloadBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/admin/discord-verifications', { cache: 'no-store' });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          configured?: boolean;
+          reason?: string;
+          warning?: string;
+          channelName?: string | null;
+          submissions?: VerificationSubmission[];
+          error?: string;
+        };
+
+        if (!res.ok || !data.ok) {
+          if (verifStatusEl) verifStatusEl.textContent = 'Gagal membaca #verifikasi';
+          renderVerificationSubmissions([], data.error || 'Tidak dapat terhubung ke Discord API.');
+          return;
+        }
+
+        if (!data.configured) {
+          if (verifStatusEl) verifStatusEl.textContent = 'Mode lokal (Bot Discord tidak terhubung di mesin ini)';
+          renderVerificationSubmissions(
+            [],
+            data.reason || 'DISCORD_BOT_TOKEN belum diatur. Fitur ini aktif otomatis di server produksi (Vercel).'
+          );
+          return;
+        }
+
+        if (data.warning) {
+          if (verifStatusEl) verifStatusEl.textContent = 'Peringatan akses channel';
+          renderVerificationSubmissions([], data.warning);
+          return;
+        }
+
+        cachedSubmissions = Array.isArray(data.submissions) ? data.submissions : [];
+        if (verifStatusEl) {
+          verifStatusEl.textContent = `Menampilkan ${cachedSubmissions.length} kiriman terbaru dari #${data.channelName || 'verifikasi'}`;
+        }
+        renderVerificationSubmissions(cachedSubmissions);
+      } catch {
+        if (verifStatusEl) verifStatusEl.textContent = 'Koneksi bermasalah';
+        renderVerificationSubmissions([], 'Gagal menghubungi endpoint verifikasi Discord.');
+      } finally {
+        if (verifReloadBtn) verifReloadBtn.disabled = false;
+      }
+    };
+
+    const openApproveModal = (entry: RegistrationEntry, trigger?: HTMLElement | null) => {
+      if (!approveDialog) return;
+      lastApproveTrigger = trigger ?? (document.activeElement as HTMLElement | null);
+      approvingEntry = entry;
+      selectedDiscordUsername = '';
+      if (approveUserIdInput) approveUserIdInput.value = '';
+      if (approveAnnounceCheck) approveAnnounceCheck.checked = true;
+      setApproveError('');
+
+      if (approveSummaryEl) {
+        approveSummaryEl.replaceChildren();
+        const codeBadge = document.createElement('span');
+        codeBadge.className = 'reg-code-badge';
+        codeBadge.textContent = entry.code;
+
+        const info = document.createElement('span');
+        info.innerHTML = `<strong>${escapeHtml(entry.nickname)}</strong>${
+          entry.mlbbId ? ` (${escapeHtml(entry.mlbbId)})` : ''
+        } · ${escapeHtml(entry.tier)} · Role: <strong>${escapeHtml(entry.roles.join(', '))}</strong>`;
+
+        approveSummaryEl.append(codeBadge, info);
+      }
+
+      syncApproveSelectionUi();
+      if (!approveDialog.open) approveDialog.showModal();
+      requestAnimationFrame(() => {
+        approveUserIdInput?.focus({ preventScroll: true });
+      });
+      void loadDiscordVerifications();
+    };
+
+    approveCloseBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        approveDialog?.close();
+      })
+    );
+
+    approveDialog?.addEventListener('click', (e) => {
+      if (e.target === approveDialog) approveDialog.close();
+    });
+
+    approveDialog?.addEventListener('close', () => {
+      if (lastApproveTrigger && document.contains(lastApproveTrigger)) {
+        lastApproveTrigger.focus();
+      }
+      lastApproveTrigger = null;
+    });
+
+    verifReloadBtn?.addEventListener('click', () => {
+      void loadDiscordVerifications();
+    });
+
+    approveUserIdInput?.addEventListener('input', () => {
+      selectedDiscordUsername = '';
+      setApproveError('');
+      syncApproveSelectionUi();
+    });
+
+    approveSubmitBtn?.addEventListener('click', async () => {
+      if (!approvingEntry || isApproving) return;
+      const rawUid = (approveUserIdInput?.value || '').replace(/[<@!>\s]/g, '');
+      if (!/^\d{16,22}$/.test(rawUid)) {
+        setApproveError(
+          'Masukkan Discord User ID yang valid (16–22 digit) atau klik salah satu kiriman di #verifikasi.'
+        );
+        approveUserIdInput?.focus();
+        return;
+      }
+
+      isApproving = true;
+      setApproveError('');
+      approveSubmitBtn.disabled = true;
+      if (approveSubmitLabel) approveSubmitLabel.textContent = 'Memasang Role Discord…';
+
+      try {
+        const res = await fetch('/api/admin/registrations/approve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code: approvingEntry.code,
+            discordUserId: rawUid,
+            discordUsername: selectedDiscordUsername || undefined,
+            announceInChannel: approveAnnounceCheck ? approveAnnounceCheck.checked : true,
+          }),
+        });
+
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          entry?: RegistrationEntry;
+          assignedRoles?: string[];
+          error?: string;
+        };
+
+        if (!res.ok || !data.ok || !data.entry) {
+          setApproveError(data.error || 'Gagal menyetujui pendaftar di Discord.');
+          return;
+        }
+
+        items = items.map((it) => (it.code === data.entry!.code ? data.entry! : it));
+        renderList();
+        approveDialog?.close();
+        const roleTxt = data.assignedRoles?.length ? ` (${data.assignedRoles.join(', ')})` : '';
+        toast(`${data.entry.nickname} disetujui & diberi role Discord${roleTxt}.`);
+      } catch {
+        setApproveError('Koneksi bermasalah saat menghubungi bot Discord.');
+      } finally {
+        isApproving = false;
+        approveSubmitBtn.disabled = false;
+        if (approveSubmitLabel) approveSubmitLabel.textContent = 'Approve & Beri Role Member';
+      }
+    });
+
     listEl?.addEventListener('click', async (e) => {
       const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('button');
       if (!target) return;
+
+      const approveCode = target.dataset.regOpenApprove;
+      if (approveCode) {
+        const found = items.find((it) => it.code === approveCode);
+        if (found) openApproveModal(found, target);
+        return;
+      }
 
       const copyCode = target.dataset.regCopyCmd;
       if (copyCode) {

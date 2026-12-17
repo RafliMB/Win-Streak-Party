@@ -16,6 +16,8 @@ interface FeedbackRequestBody {
   message?: unknown;
   name?: unknown;
   pageUrl?: unknown;
+  elementContext?: unknown;
+  screenshotDataUrl?: unknown;
   website?: unknown;
 }
 
@@ -78,6 +80,22 @@ const formatStars = (rating: number | null): string => {
   return `${'★'.repeat(rating)}${'☆'.repeat(5 - rating)} (${rating}/5)`;
 };
 
+const parseScreenshotDataUrl = (
+  dataUrl: string
+): { mime: string; ext: string; buffer: Buffer } | null => {
+  const match = dataUrl.match(/^data:(image\/(jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if (!match) return null;
+  const mime = match[1] === 'image/jpg' ? 'image/jpeg' : match[1];
+  const ext = match[2] === 'png' ? 'png' : match[2] === 'webp' ? 'webp' : 'jpg';
+  try {
+    const buffer = Buffer.from(match[3], 'base64');
+    if (buffer.length === 0) return null;
+    return { mime, ext, buffer };
+  } catch {
+    return null;
+  }
+};
+
 async function sendDiscordFeedbackNotification(entry: FeedbackEntry): Promise<boolean> {
   const webhookUrl = readEnv('DISCORD_FEEDBACK_WEBHOOK_URL') || readEnv('DISCORD_WEBHOOK_URL');
   if (!webhookUrl || !isAllowedWebhook(webhookUrl)) {
@@ -88,39 +106,80 @@ async function sendDiscordFeedbackNotification(entry: FeedbackEntry): Promise<bo
   const fullPageUrl = `https://${communityInfo.domain}${entry.pageUrl}`;
   const adminInboxUrl = `https://${communityInfo.domain}/admin#feedback`;
 
+  const fields: { name: string; value: string; inline?: boolean }[] = [
+    { name: 'Kategori', value: catMeta.label, inline: true },
+    { name: 'Rating', value: formatStars(entry.rating), inline: true },
+    { name: 'Pengirim', value: entry.name || 'Anonim', inline: true },
+    {
+      name: 'Halaman Asal',
+      value: `[${entry.pageUrl}](${fullPageUrl})`,
+      inline: true,
+    },
+    {
+      name: 'Kelola di Admin',
+      value: `[Buka Inbox Feedback](${adminInboxUrl})`,
+      inline: true,
+    },
+  ];
+
+  if (entry.elementContext) {
+    const lines = [
+      `**${entry.elementContext.label}**`,
+      entry.elementContext.selector ? `\`${entry.elementContext.selector.slice(0, 150)}\`` : '',
+      entry.elementContext.textPreview ? `> "${entry.elementContext.textPreview.slice(0, 110)}"` : '',
+      entry.elementContext.viewport ? `Layar: ${entry.elementContext.viewport}` : '',
+    ].filter(Boolean);
+    fields.push({
+      name: 'Elemen Terpilih',
+      value: lines.join('\n').slice(0, 1000),
+      inline: false,
+    });
+  }
+
+  const parsedShot = entry.screenshotDataUrl
+    ? parseScreenshotDataUrl(entry.screenshotDataUrl)
+    : null;
+  const attachmentName = parsedShot ? `feedback-screenshot.${parsedShot.ext}` : null;
+
+  const embed: Record<string, unknown> = {
+    title: `[${catMeta.label}] Feedback Baru Masuk`,
+    description: entry.message.slice(0, 2000),
+    color: catMeta.discordColor,
+    fields,
+    footer: {
+      text: `${communityInfo.domain} • ID ${entry.id}`,
+    },
+    timestamp: entry.createdAt,
+  };
+
+  if (attachmentName) {
+    embed.image = { url: `attachment://${attachmentName}` };
+  }
+
   const discordPayload = {
     username: `${communityInfo.name} — Feedback`,
     avatar_url: `https://${communityInfo.domain}/images/brand/wsp-logo-mark.png`,
     allowed_mentions: { parse: [] },
-    embeds: [
-      {
-        title: `[${catMeta.label}] Feedback Baru Masuk`,
-        description: entry.message.slice(0, 2000),
-        color: catMeta.discordColor,
-        fields: [
-          { name: 'Kategori', value: catMeta.label, inline: true },
-          { name: 'Rating', value: formatStars(entry.rating), inline: true },
-          { name: 'Pengirim', value: entry.name || 'Anonim', inline: true },
-          {
-            name: 'Halaman Asal',
-            value: `[${entry.pageUrl}](${fullPageUrl})`,
-            inline: true,
-          },
-          {
-            name: 'Kelola di Admin',
-            value: `[Buka Inbox Feedback](${adminInboxUrl})`,
-            inline: true,
-          },
-        ],
-        footer: {
-          text: `${communityInfo.domain} • ID ${entry.id}`,
-        },
-        timestamp: entry.createdAt,
-      },
-    ],
+    embeds: [embed],
   };
 
   try {
+    if (parsedShot && attachmentName) {
+      const form = new FormData();
+      form.append('payload_json', JSON.stringify(discordPayload));
+      form.append(
+        'files[0]',
+        new Blob([new Uint8Array(parsedShot.buffer)], { type: parsedShot.mime }),
+        attachmentName
+      );
+      const res = await fetch(webhookUrl, {
+        method: 'POST',
+        body: form,
+        signal: AbortSignal.timeout(8000),
+      });
+      return res.ok;
+    }
+
     const res = await fetch(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

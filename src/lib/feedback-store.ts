@@ -7,6 +7,13 @@ import type { StorageBackend } from './hero-overrides';
 export type FeedbackCategory = 'saran' | 'bug' | 'koreksi-hero' | 'lainnya';
 export type FeedbackStatus = 'baru' | 'dibaca' | 'selesai';
 
+export interface FeedbackElementContext {
+  label: string;
+  selector: string;
+  textPreview?: string;
+  viewport?: string;
+}
+
 export interface FeedbackEntry {
   id: string;
   category: FeedbackCategory;
@@ -14,6 +21,8 @@ export interface FeedbackEntry {
   message: string;
   name: string;
   pageUrl: string;
+  elementContext?: FeedbackElementContext | null;
+  screenshotDataUrl?: string | null;
   status: FeedbackStatus;
   createdAt: string;
   updatedAt?: string;
@@ -159,7 +168,33 @@ export interface ValidatedFeedbackInput {
   message: string;
   name: string;
   pageUrl: string;
+  elementContext: FeedbackElementContext | null;
+  screenshotDataUrl: string | null;
 }
+
+const MAX_SCREENSHOT_DATA_URL_LEN = 320_000;
+const SCREENSHOT_DATA_URL_RE = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+const cleanSingleLine = (val: unknown, maxLen: number): string => {
+  if (typeof val !== 'string') return '';
+  return val.replace(/[\r\n\t\0]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen);
+};
+
+const normalizeElementContext = (raw: unknown): FeedbackElementContext | null => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const label = cleanSingleLine(obj.label, 140);
+  const selector = cleanSingleLine(obj.selector, 220);
+  const textPreview = cleanSingleLine(obj.textPreview, 140);
+  const viewport = cleanSingleLine(obj.viewport, 48);
+  if (!label && !selector) return null;
+  return {
+    label: label || selector.slice(0, 140),
+    selector,
+    ...(textPreview ? { textPreview } : {}),
+    ...(viewport ? { viewport } : {}),
+  };
+};
 
 export const validateFeedbackInput = (
   input: unknown
@@ -203,6 +238,25 @@ export const validateFeedbackInput = (
   }
 
   const pageUrl = normalizePageUrl(raw.pageUrl);
+  const elementContext = normalizeElementContext(raw.elementContext);
+
+  let screenshotDataUrl: string | null = null;
+  if (typeof raw.screenshotDataUrl === 'string' && raw.screenshotDataUrl.trim().length > 0) {
+    const candidate = raw.screenshotDataUrl.trim();
+    if (candidate.length > MAX_SCREENSHOT_DATA_URL_LEN) {
+      return {
+        ok: false,
+        error: 'Ukuran screenshot terlalu besar (maks. ~240 KB). Coba unggah ulang gambar yang lebih kecil.',
+      };
+    }
+    if (!SCREENSHOT_DATA_URL_RE.test(candidate)) {
+      return {
+        ok: false,
+        error: 'Format screenshot tidak didukung. Gunakan gambar JPG, PNG, atau WebP.',
+      };
+    }
+    screenshotDataUrl = candidate;
+  }
 
   return {
     ok: true,
@@ -212,6 +266,8 @@ export const validateFeedbackInput = (
       message,
       name,
       pageUrl,
+      elementContext,
+      screenshotDataUrl,
     },
   };
 };
@@ -311,6 +367,8 @@ export async function createFeedback(
     message: input.message,
     name: input.name,
     pageUrl: input.pageUrl,
+    ...(input.elementContext ? { elementContext: input.elementContext } : {}),
+    ...(input.screenshotDataUrl ? { screenshotDataUrl: input.screenshotDataUrl } : {}),
     status: 'baru',
     createdAt: new Date().toISOString(),
   };

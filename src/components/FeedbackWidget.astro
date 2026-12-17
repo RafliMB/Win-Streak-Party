@@ -152,6 +152,77 @@ import { FEEDBACK_CATEGORIES } from '../lib/feedback-store';
           ></textarea>
         </div>
 
+        <div class="fb-field fb-visual-field" data-fb-dropzone>
+          <div class="fb-label-row">
+            <span class="fb-label">
+              Konteks Visual <span class="fb-opt">(opsional)</span>
+            </span>
+            <span class="fb-visual-hint">Atau paste (Ctrl+V) gambar</span>
+          </div>
+
+          <div class="fb-attach-grid">
+            <button type="button" class="fb-tool-btn" data-fb-pick-element>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="7" />
+                <line x1="12" y1="2" x2="12" y2="5" />
+                <line x1="12" y1="19" x2="12" y2="22" />
+                <line x1="2" y1="12" x2="5" y2="12" />
+                <line x1="19" y1="12" x2="22" y2="12" />
+                <circle cx="12" cy="12" r="2" />
+              </svg>
+              <span data-fb-pick-label>Pilih Elemen</span>
+            </button>
+
+            <button type="button" class="fb-tool-btn" data-fb-upload-trigger>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <circle cx="9" cy="10" r="1.8" />
+                <path d="m21 15-4.5-4.5a1.5 1.5 0 0 0-2.1 0L6 19" />
+              </svg>
+              <span data-fb-upload-label>Lampirkan Screenshot</span>
+            </button>
+          </div>
+
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            class="fb-file-hidden"
+            data-fb-file-input
+            tabindex="-1"
+          />
+
+          <div class="fb-element-preview" data-fb-element-preview hidden>
+            <div class="fb-element-preview-body">
+              <div class="fb-element-preview-top">
+                <span class="fb-element-tag">ELEMEN TERPILIH</span>
+                <span class="fb-element-vp" data-fb-element-vp></span>
+              </div>
+              <strong class="fb-element-label" data-fb-element-label></strong>
+              <code class="fb-element-sel" data-fb-element-sel></code>
+            </div>
+            <button type="button" class="fb-preview-rm" data-fb-remove-element aria-label="Hapus elemen terpilih" title="Hapus elemen terpilih">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="fb-shot-preview" data-fb-shot-preview hidden>
+            <img class="fb-shot-thumb" alt="Pratinjau screenshot feedback" data-fb-shot-img />
+            <div class="fb-shot-info">
+              <strong class="fb-shot-title">Screenshot terlampir</strong>
+              <span class="fb-shot-meta" data-fb-shot-meta>Siap dikirim</span>
+            </div>
+            <button type="button" class="fb-preview-rm" data-fb-remove-shot aria-label="Hapus screenshot" title="Hapus screenshot">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
         <div class="fb-field">
           <label for="fb-name-input" class="fb-label">
             Nama / Nickname <span class="fb-opt">(opsional)</span>
@@ -202,6 +273,16 @@ import { FEEDBACK_CATEGORIES } from '../lib/feedback-store';
       </div>
     </div>
   </dialog>
+
+  <div class="fb-picker-highlight" data-fb-picker-highlight hidden aria-hidden="true"></div>
+  <div class="fb-picker-hud" data-fb-picker-hud role="status" aria-live="polite" hidden>
+    <span class="fb-picker-dot" aria-hidden="true"></span>
+    <div class="fb-picker-copy">
+      <strong class="fb-picker-title">Klik elemen di halaman yang dimaksud</strong>
+      <span class="fb-picker-hover" data-fb-picker-hover>Arahkan kursor atau ketuk bagian tampilan…</span>
+    </div>
+    <button type="button" class="fb-picker-cancel" data-fb-picker-cancel>Batal</button>
+  </div>
 </div>
 
 <style>
@@ -411,6 +492,7 @@ import { FEEDBACK_CATEGORIES } from '../lib/feedback-store';
     display: grid;
     gap: 1rem;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .fb-body[hidden],
@@ -656,6 +738,295 @@ import { FEEDBACK_CATEGORIES } from '../lib/feedback-store';
     background-color: var(--color-surface);
   }
 
+  /* ==================== VISUAL CONTEXT & SCREENSHOT ==================== */
+  .fb-visual-field {
+    padding: 0.72rem 0.78rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px dashed var(--color-border-strong);
+    background-color: var(--color-canvas);
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .fb-visual-field.is-dragover {
+    border-color: var(--gold-flood);
+    background-color: var(--color-surface-tint);
+  }
+
+  .fb-visual-hint {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+  }
+
+  .fb-attach-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .fb-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    padding: 0.48rem 0.68rem;
+    border-radius: var(--radius-xs);
+    border: 1.5px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    color: var(--color-heading);
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms var(--ease-out);
+  }
+
+  .fb-tool-btn svg {
+    flex-shrink: 0;
+    color: var(--gold-hover);
+  }
+
+  :global(:root[data-theme='dark']) .fb-tool-btn svg {
+    color: var(--gold-flood);
+  }
+
+  .fb-tool-btn:active {
+    transform: scale(0.97);
+  }
+
+  .fb-tool-btn.is-attached {
+    border-color: var(--gold-flood);
+    background-color: rgba(251, 176, 59, 0.12);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fb-tool-btn:hover {
+      border-color: var(--color-heading);
+      background-color: var(--color-surface-muted);
+    }
+  }
+
+  .fb-file-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .fb-element-preview,
+  .fb-shot-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface);
+    min-width: 0;
+  }
+
+  .fb-element-preview[hidden],
+  .fb-shot-preview[hidden] {
+    display: none;
+  }
+
+  .fb-element-preview-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    gap: 0.16rem;
+  }
+
+  .fb-element-preview-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .fb-element-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.08rem 0.38rem;
+    border-radius: 3px;
+    background-color: var(--gold-flood);
+    color: var(--pine-deep);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+  }
+
+  .fb-element-vp {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--color-ink-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fb-element-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-heading);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fb-element-sel {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.7rem;
+    color: var(--color-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fb-shot-thumb {
+    width: 64px;
+    height: 46px;
+    border-radius: 4px;
+    object-fit: cover;
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-band-deep);
+    flex-shrink: 0;
+  }
+
+  .fb-shot-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    gap: 0.12rem;
+  }
+
+  .fb-shot-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  .fb-shot-meta {
+    font-size: 0.72rem;
+    color: var(--color-ink-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fb-preview-rm {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--color-error-border);
+    background-color: transparent;
+    color: var(--color-error);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 130ms ease, color 130ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fb-preview-rm:hover {
+      background-color: var(--color-error);
+      color: #ffffff;
+    }
+  }
+
+  /* ==================== INTERACTIVE ELEMENT PICKER OVERLAY ==================== */
+  :global(:root[data-fb-picking='true']) {
+    cursor: crosshair !important;
+  }
+
+  :global(:root[data-fb-picking='true'] *) {
+    cursor: crosshair !important;
+  }
+
+  .fb-picker-highlight {
+    position: fixed;
+    z-index: 2147483645;
+    pointer-events: none;
+    border: 2.5px solid var(--gold-flood);
+    background-color: rgba(251, 176, 59, 0.16);
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px rgba(15, 31, 26, 0.72);
+    transition: top 70ms ease-out, left 70ms ease-out, width 70ms ease-out, height 70ms ease-out;
+  }
+
+  .fb-picker-highlight[hidden],
+  .fb-picker-hud[hidden] {
+    display: none;
+  }
+
+  .fb-picker-hud {
+    position: fixed;
+    top: max(0.75rem, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2147483646;
+    width: min(560px, calc(100vw - 1.5rem));
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--pine-deep);
+    color: var(--color-ink-on-dark);
+    border: 2px solid var(--gold-flood);
+    box-shadow: 0 18px 44px -10px rgba(4, 10, 8, 0.75);
+  }
+
+  .fb-picker-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--gold-flood);
+    flex-shrink: 0;
+    box-shadow: 0 0 0 4px rgba(251, 176, 59, 0.25);
+  }
+
+  .fb-picker-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .fb-picker-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--color-ink-on-dark);
+    line-height: 1.25;
+  }
+
+  .fb-picker-hover {
+    font-size: 0.72rem;
+    color: var(--gold-flood);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fb-picker-cancel {
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 0.25rem 0.78rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-border-dark-strong);
+    background-color: var(--color-surface-dark-subtle);
+    color: var(--color-ink-on-dark);
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer !important;
+  }
+
+  .fb-picker-cancel:hover {
+    border-color: var(--gold-flood);
+    color: var(--gold-flood);
+  }
+
   .fb-error {
     padding: 0.65rem 0.8rem;
     border-radius: var(--radius-xs);
@@ -746,6 +1117,22 @@ import { FEEDBACK_CATEGORIES } from '../lib/feedback-store';
     width: 100%;
   }
 
+  @media (max-width: 640px) {
+    .fb-textarea,
+    .fb-input {
+      font-size: 16px;
+    }
+
+    .fb-preview-rm {
+      width: 40px;
+      height: 40px;
+    }
+
+    .fb-picker-cancel {
+      min-height: 40px;
+    }
+  }
+
   @media (max-width: 480px) {
     .fb-dialog {
       width: calc(100vw - 1rem);
@@ -768,6 +1155,14 @@ import { FEEDBACK_CATEGORIES } from '../lib/feedback-store';
     .fb-actions .btn {
       width: 100%;
     }
+
+    .fb-attach-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fb-visual-hint {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -776,9 +1171,16 @@ import { FEEDBACK_CATEGORIES } from '../lib/feedback-store';
       animation: none;
     }
 
+    .fb-picker-highlight,
+    .fb-tool-btn,
+    .fb-visual-field {
+      transition: none !important;
+    }
+
     .fb-fab:hover,
     .fb-fab:active,
     .fb-cat-btn:active,
+    .fb-tool-btn:active,
     .fb-star-btn:active,
     .fb-star-btn:hover svg {
       transform: none;
@@ -822,11 +1224,348 @@ import { FEEDBACK_CATEGORIES } from '../lib/feedback-store';
     const resetBtn = root.querySelector<HTMLButtonElement>('[data-fb-reset]');
     const closeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-fb-close]'));
 
+    // Visual Context & Screenshot elements
+    const dropzoneEl = root.querySelector<HTMLElement>('[data-fb-dropzone]');
+    const pickElBtn = root.querySelector<HTMLButtonElement>('[data-fb-pick-element]');
+    const pickLabelEl = root.querySelector<HTMLElement>('[data-fb-pick-label]');
+    const uploadTriggerBtn = root.querySelector<HTMLButtonElement>('[data-fb-upload-trigger]');
+    const uploadLabelEl = root.querySelector<HTMLElement>('[data-fb-upload-label]');
+    const fileInput = root.querySelector<HTMLInputElement>('[data-fb-file-input]');
+    const elementPreviewEl = root.querySelector<HTMLElement>('[data-fb-element-preview]');
+    const elementVpEl = root.querySelector<HTMLElement>('[data-fb-element-vp]');
+    const elementLabelEl = root.querySelector<HTMLElement>('[data-fb-element-label]');
+    const elementSelEl = root.querySelector<HTMLElement>('[data-fb-element-sel]');
+    const removeElementBtn = root.querySelector<HTMLButtonElement>('[data-fb-remove-element]');
+    const shotPreviewEl = root.querySelector<HTMLElement>('[data-fb-shot-preview]');
+    const shotImgEl = root.querySelector<HTMLImageElement>('[data-fb-shot-img]');
+    const shotMetaEl = root.querySelector<HTMLElement>('[data-fb-shot-meta]');
+    const removeShotBtn = root.querySelector<HTMLButtonElement>('[data-fb-remove-shot]');
+    const pickerHighlightEl = root.querySelector<HTMLElement>('[data-fb-picker-highlight]');
+    const pickerHudEl = root.querySelector<HTMLElement>('[data-fb-picker-hud]');
+    const pickerHoverEl = root.querySelector<HTMLElement>('[data-fb-picker-hover]');
+    const pickerCancelBtn = root.querySelector<HTMLButtonElement>('[data-fb-picker-cancel]');
+
+    interface SelectedElementContext {
+      label: string;
+      selector: string;
+      textPreview?: string;
+      viewport: string;
+    }
+
     let selectedCategory = 'saran';
     let selectedRating = 0;
     let hoverRating = 0;
     let isSubmitting = false;
+    let isPickingElement = false;
+    let selectedElementContext: SelectedElementContext | null = null;
+    let screenshotDataUrl: string | null = null;
+    let screenshotSizeKb = 0;
     let lastTrigger: HTMLElement | null = null;
+
+    const getViewportSummary = (): string => {
+      const w = Math.round(window.innerWidth);
+      const h = Math.round(window.innerHeight);
+      const formFactor = w <= 640 ? 'Mobile' : w <= 1024 ? 'Tablet' : 'Desktop';
+      return `${w}×${h} (${formFactor})`;
+    };
+
+    const isSafeClassName = (cls: string): boolean =>
+      cls.length > 0 &&
+      cls.length <= 36 &&
+      !cls.startsWith('astro-') &&
+      !/^is-/.test(cls) &&
+      /^[a-zA-Z_-][a-zA-Z0-9_-]*$/.test(cls);
+
+    const buildCssSelector = (el: HTMLElement): string => {
+      const parts: string[] = [];
+      let cur: HTMLElement | null = el;
+      let depth = 0;
+      while (cur && cur !== document.body && cur !== document.documentElement && depth < 4) {
+        const tag = cur.tagName.toLowerCase();
+        if (cur.id && /^[a-zA-Z][\w-]{0,40}$/.test(cur.id)) {
+          parts.unshift(`${tag}#${cur.id}`);
+          break;
+        }
+        const classes = Array.from(cur.classList).filter(isSafeClassName).slice(0, 2);
+        const seg = classes.length > 0 ? `${tag}.${classes.join('.')}` : tag;
+        parts.unshift(seg);
+        if (tag === 'main' || tag === 'header' || tag === 'footer' || tag === 'section') break;
+        cur = cur.parentElement;
+        depth++;
+      }
+      return parts.join(' > ').slice(0, 220) || el.tagName.toLowerCase();
+    };
+
+    const describeElement = (el: HTMLElement): SelectedElementContext => {
+      const tag = el.tagName.toLowerCase();
+      const role = el.getAttribute('role') || '';
+      const kindMap: Record<string, string> = {
+        button: 'Tombol',
+        a: 'Tautan',
+        input: 'Kolom input',
+        textarea: 'Area teks',
+        select: 'Dropdown',
+        img: 'Gambar',
+        h1: 'Judul',
+        h2: 'Judul',
+        h3: 'Subjudul',
+        h4: 'Subjudul',
+        nav: 'Navigasi',
+        header: 'Header',
+        footer: 'Footer',
+        form: 'Formulir',
+        table: 'Tabel',
+        section: 'Bagian',
+        article: 'Kartu',
+      };
+      const kind =
+        kindMap[tag] ||
+        (role === 'button' ? 'Tombol' : role === 'tab' ? 'Tab' : 'Elemen');
+
+      const rawText = (
+        el.getAttribute('aria-label') ||
+        (el as HTMLInputElement).placeholder ||
+        (el as HTMLImageElement).alt ||
+        el.innerText ||
+        el.textContent ||
+        ''
+      )
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const shortName = rawText.slice(0, 48);
+      const sectionAncestor = el.closest<HTMLElement>('section[id], header, footer, main, article');
+      let sectionHint = '';
+      if (sectionAncestor && sectionAncestor !== el) {
+        if (sectionAncestor.id) {
+          sectionHint = `#${sectionAncestor.id}`;
+        } else {
+          const heading = sectionAncestor.querySelector('h1, h2, h3');
+          const hText = heading?.textContent?.replace(/\s+/g, ' ').trim().slice(0, 32) || '';
+          sectionHint = hText || sectionAncestor.tagName.toLowerCase();
+        }
+      }
+
+      const mainPart = shortName ? `${kind} "${shortName}${rawText.length > 48 ? '…' : ''}"` : kind;
+      const label = (sectionHint ? `${sectionHint} · ${mainPart}` : mainPart).slice(0, 140);
+
+      return {
+        label,
+        selector: buildCssSelector(el),
+        textPreview: rawText ? rawText.slice(0, 120) : undefined,
+        viewport: getViewportSummary(),
+      };
+    };
+
+    const syncVisualPreviews = () => {
+      if (selectedElementContext && elementPreviewEl) {
+        elementPreviewEl.hidden = false;
+        if (elementLabelEl) elementLabelEl.textContent = selectedElementContext.label;
+        if (elementSelEl) elementSelEl.textContent = selectedElementContext.selector;
+        if (elementVpEl) elementVpEl.textContent = selectedElementContext.viewport;
+        pickElBtn?.classList.add('is-attached');
+        if (pickLabelEl) pickLabelEl.textContent = 'Ubah Elemen';
+      } else {
+        if (elementPreviewEl) elementPreviewEl.hidden = true;
+        pickElBtn?.classList.remove('is-attached');
+        if (pickLabelEl) pickLabelEl.textContent = 'Pilih Elemen';
+      }
+
+      if (screenshotDataUrl && shotPreviewEl && shotImgEl) {
+        shotPreviewEl.hidden = false;
+        shotImgEl.src = screenshotDataUrl;
+        if (shotMetaEl) {
+          shotMetaEl.textContent =
+            screenshotSizeKb > 0 ? `~${screenshotSizeKb} KB · Terkompresi otomatis` : 'Siap dikirim';
+        }
+        uploadTriggerBtn?.classList.add('is-attached');
+        if (uploadLabelEl) uploadLabelEl.textContent = 'Ganti Screenshot';
+      } else {
+        if (shotPreviewEl) shotPreviewEl.hidden = true;
+        if (shotImgEl) shotImgEl.removeAttribute('src');
+        uploadTriggerBtn?.classList.remove('is-attached');
+        if (uploadLabelEl) uploadLabelEl.textContent = 'Lampirkan Screenshot';
+      }
+    };
+
+    const compressImageFile = (file: Blob): Promise<{ dataUrl: string; sizeKb: number }> =>
+      new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          try {
+            const maxSteps = [
+              { maxDim: 1280, quality: 0.8 },
+              { maxDim: 1120, quality: 0.7 },
+              { maxDim: 960, quality: 0.6 },
+              { maxDim: 800, quality: 0.5 },
+            ];
+            let bestUrl = '';
+            for (const step of maxSteps) {
+              const scale = Math.min(1, step.maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+              const targetW = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+              const targetH = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = targetW;
+              canvas.height = targetH;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) throw new Error('Canvas tidak tersedia');
+              ctx.fillStyle = '#0f1f1a';
+              ctx.fillRect(0, 0, targetW, targetH);
+              ctx.drawImage(img, 0, 0, targetW, targetH);
+              const candidate = canvas.toDataURL('image/jpeg', step.quality);
+              bestUrl = candidate;
+              if (candidate.length <= 290_000) break;
+            }
+            if (!bestUrl || bestUrl.length > 315_000) {
+              reject(new Error('Ukuran gambar masih terlalu besar. Coba crop area lebih kecil.'));
+              return;
+            }
+            const approxBytes = Math.round((bestUrl.length * 3) / 4);
+            resolve({ dataUrl: bestUrl, sizeKb: Math.max(1, Math.round(approxBytes / 1024)) });
+          } catch (err) {
+            reject(err instanceof Error ? err : new Error('Gagal memproses gambar.'));
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('File bukan gambar yang valid. Gunakan JPG, PNG, atau WebP.'));
+        };
+        img.src = objectUrl;
+      });
+
+    const attachImageBlob = async (blob: Blob) => {
+      clearError();
+      if (!blob.type.startsWith('image/')) {
+        showError('Hanya file gambar (PNG, JPG, atau WebP) yang dapat dilampirkan.');
+        return;
+      }
+      if (blob.size > 12 * 1024 * 1024) {
+        showError('Ukuran file gambar terlalu besar (maks. 12 MB).');
+        return;
+      }
+      if (uploadLabelEl) uploadLabelEl.textContent = 'Memproses…';
+      try {
+        const result = await compressImageFile(blob);
+        screenshotDataUrl = result.dataUrl;
+        screenshotSizeKb = result.sizeKb;
+        syncVisualPreviews();
+      } catch (err) {
+        showError(err instanceof Error ? err.message : 'Gagal memproses screenshot.');
+        syncVisualPreviews();
+      }
+    };
+
+    const positionHighlight = (el: HTMLElement | null) => {
+      if (!pickerHighlightEl) return;
+      if (!el) {
+        pickerHighlightEl.hidden = true;
+        return;
+      }
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) {
+        pickerHighlightEl.hidden = true;
+        return;
+      }
+      pickerHighlightEl.hidden = false;
+      pickerHighlightEl.style.top = `${Math.max(0, rect.top)}px`;
+      pickerHighlightEl.style.left = `${Math.max(0, rect.left)}px`;
+      pickerHighlightEl.style.width = `${Math.min(window.innerWidth, rect.width)}px`;
+      pickerHighlightEl.style.height = `${Math.min(window.innerHeight, rect.height)}px`;
+    };
+
+    let currentHoveredEl: HTMLElement | null = null;
+
+    const handlePickerMove = (e: PointerEvent) => {
+      if (!isPickingElement) return;
+      const target = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+      if (!target || root.contains(target) || target === document.documentElement || target === document.body) {
+        currentHoveredEl = null;
+        positionHighlight(null);
+        return;
+      }
+      if (target !== currentHoveredEl) {
+        currentHoveredEl = target;
+        positionHighlight(target);
+        if (pickerHoverEl) {
+          pickerHoverEl.textContent = describeElement(target).label;
+        }
+      }
+    };
+
+    const handlePickerScroll = () => {
+      if (isPickingElement && currentHoveredEl) {
+        positionHighlight(currentHoveredEl);
+      }
+    };
+
+    const handlePickerKeydown = (e: KeyboardEvent) => {
+      if (!isPickingElement) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        stopElementPicker(true);
+      }
+    };
+
+    const handlePickerClick = (e: MouseEvent) => {
+      if (!isPickingElement) return;
+      const rawTarget = e.target as HTMLElement | null;
+      if (rawTarget && pickerHudEl?.contains(rawTarget)) {
+        return;
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      const chosen =
+        rawTarget && !root.contains(rawTarget) && rawTarget !== document.documentElement && rawTarget !== document.body
+          ? rawTarget
+          : currentHoveredEl;
+
+      if (chosen) {
+        selectedElementContext = describeElement(chosen);
+      }
+      stopElementPicker(true);
+    };
+
+    const stopElementPicker = (reopenModal: boolean) => {
+      if (!isPickingElement) return;
+      isPickingElement = false;
+      currentHoveredEl = null;
+      delete document.documentElement.dataset.fbPicking;
+      if (pickerHighlightEl) pickerHighlightEl.hidden = true;
+      if (pickerHudEl) pickerHudEl.hidden = true;
+      window.removeEventListener('pointermove', handlePickerMove, true);
+      window.removeEventListener('click', handlePickerClick, true);
+      window.removeEventListener('keydown', handlePickerKeydown, true);
+      window.removeEventListener('scroll', handlePickerScroll, true);
+
+      syncVisualPreviews();
+      if (reopenModal && dialog && !dialog.open) {
+        dialog.showModal();
+        requestAnimationFrame(() => {
+          messageInput?.focus({ preventScroll: true });
+        });
+      }
+    };
+
+    const startElementPicker = () => {
+      if (isPickingElement) return;
+      isPickingElement = true;
+      if (dialog?.open) {
+        dialog.close();
+      }
+      document.documentElement.dataset.fbPicking = 'true';
+      if (pickerHoverEl) {
+        pickerHoverEl.textContent = 'Arahkan kursor atau ketuk bagian tampilan…';
+      }
+      if (pickerHudEl) pickerHudEl.hidden = false;
+      window.addEventListener('pointermove', handlePickerMove, true);
+      window.addEventListener('click', handlePickerClick, true);
+      window.addEventListener('keydown', handlePickerKeydown, true);
+      window.addEventListener('scroll', handlePickerScroll, true);
+    };
 
     const getCurrentPageUrl = () => {
       const path = window.location.pathname || '/';
@@ -886,12 +1625,17 @@ import { FEEDBACK_CATEGORIES } from '../lib/feedback-store';
       form?.reset();
       selectedRating = 0;
       hoverRating = 0;
+      selectedElementContext = null;
+      screenshotDataUrl = null;
+      screenshotSizeKb = 0;
+      if (fileInput) fileInput.value = '';
       const defaultCat =
         preferredCategory ||
         (window.location.pathname.startsWith('/hero') ? 'koreksi-hero' : 'saran');
       setCategory(defaultCat);
       syncStars();
       syncCounter();
+      syncVisualPreviews();
       clearError();
       if (form) form.hidden = false;
       if (successEl) successEl.hidden = true;
@@ -985,9 +1729,78 @@ import { FEEDBACK_CATEGORIES } from '../lib/feedback-store';
     });
 
     dialog?.addEventListener('close', () => {
+      if (isPickingElement) return;
       if (lastTrigger && document.contains(lastTrigger)) {
         lastTrigger.focus();
         lastTrigger = null;
+      }
+    });
+
+    pickElBtn?.addEventListener('click', () => {
+      startElementPicker();
+    });
+
+    pickerCancelBtn?.addEventListener('click', () => {
+      stopElementPicker(true);
+    });
+
+    removeElementBtn?.addEventListener('click', () => {
+      selectedElementContext = null;
+      syncVisualPreviews();
+    });
+
+    uploadTriggerBtn?.addEventListener('click', () => {
+      fileInput?.click();
+    });
+
+    fileInput?.addEventListener('change', () => {
+      const file = fileInput.files?.[0];
+      if (file) {
+        void attachImageBlob(file);
+      }
+      fileInput.value = '';
+    });
+
+    removeShotBtn?.addEventListener('click', () => {
+      screenshotDataUrl = null;
+      screenshotSizeKb = 0;
+      if (fileInput) fileInput.value = '';
+      syncVisualPreviews();
+    });
+
+    // Support Ctrl+V paste gambar langsung saat modal feedback terbuka
+    document.addEventListener('paste', (e) => {
+      if (!dialog?.open || !form || form.hidden) return;
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith('image/')) {
+          const blob = item.getAsFile();
+          if (blob) {
+            e.preventDefault();
+            void attachImageBlob(blob);
+            return;
+          }
+        }
+      }
+    });
+
+    // Support drag & drop screenshot ke kotak konteks visual
+    dropzoneEl?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzoneEl.classList.add('is-dragover');
+    });
+
+    dropzoneEl?.addEventListener('dragleave', () => {
+      dropzoneEl.classList.remove('is-dragover');
+    });
+
+    dropzoneEl?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzoneEl.classList.remove('is-dragover');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) {
+        void attachImageBlob(file);
       }
     });
 
@@ -1027,6 +1840,8 @@ import { FEEDBACK_CATEGORIES } from '../lib/feedback-store';
             message: msg,
             name,
             pageUrl,
+            elementContext: selectedElementContext,
+            screenshotDataUrl,
             website: websiteTrap,
           }),
         });
@@ -1047,6 +1862,8 @@ import { FEEDBACK_CATEGORIES } from '../lib/feedback-store';
             CATEGORY_LABELS[selectedCategory] || selectedCategory,
             selectedRating > 0 ? `${'★'.repeat(selectedRating)} (${selectedRating}/5)` : 'Tanpa rating',
             pageUrl,
+            ...(selectedElementContext ? ['Elemen ditandai'] : []),
+            ...(screenshotDataUrl ? ['Dengan screenshot'] : []),
           ];
           for (const text of chips) {
             const chip = document.createElement('span');

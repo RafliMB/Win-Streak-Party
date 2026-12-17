@@ -14,7 +14,7 @@ import RoleIcon from './RoleIcon.astro';
   <div class="wrap join-grid">
     <div class="join-channels">
       <div class="join-intro">
-        <h2 id="join-title" class="join-heading">DAFTAR &amp; GABUNG DISCORD WSP</h2>
+        <h2 id="join-title" class="join-heading">DAFTAR &amp; GABUNG KOMUNITAS WSP</h2>
         <p class="join-lead">
           Isi formulir singkat di samping untuk mendapatkan Kartu Member PNG, kode verifikasi unik, dan tautan masuk server Discord Win Streak Party.
         </p>
@@ -120,7 +120,7 @@ import RoleIcon from './RoleIcon.astro';
               type="text"
               inputmode="numeric"
               class="field-input"
-              placeholder="Contoh: 1234…"
+              placeholder="1234"
               autocomplete="off"
               spellcheck="false"
               maxlength="6"
@@ -258,10 +258,10 @@ import RoleIcon from './RoleIcon.astro';
 
         <div class="form-footer">
           <button type="submit" class="btn btn-primary submit-btn" data-submit-btn>
-            Daftar &amp; dapatkan kartu + kode Discord
+            Daftar Sekarang
           </button>
           <p class="form-hint">
-            Kode verifikasi unik berlaku 7 hari (sekali pakai) untuk mendapatkan role <strong>Member</strong> di server Discord WSP.
+            Kode verifikasi hanya berlaku 7 hari.
           </p>
         </div>
       </form>
@@ -435,8 +435,10 @@ import RoleIcon from './RoleIcon.astro';
     background-color: var(--color-canvas);
     border: 1.5px solid var(--color-rule);
     border-radius: var(--radius-md);
-    padding: clamp(1.4rem, 3vw, 2.25rem);
+    padding: clamp(1.15rem, 3vw, 2.25rem);
     min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
   }
 
   .form-heading {
@@ -454,7 +456,9 @@ import RoleIcon from './RoleIcon.astro';
 
   .member-form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.15rem;
+    min-width: 0;
   }
 
   .member-form[hidden] {
@@ -463,6 +467,7 @@ import RoleIcon from './RoleIcon.astro';
 
   .field-group {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.4rem;
     min-width: 0;
   }
@@ -470,14 +475,18 @@ import RoleIcon from './RoleIcon.astro';
   .mlbb-id-row {
     display: grid;
     grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
-    gap: 1rem 0.85rem;
+    gap: 0.85rem;
     align-items: start;
+    min-width: 0;
   }
 
   .field-set {
     border: 0;
     padding: 0;
     margin: 0;
+    min-width: 0;
+    min-inline-size: 0;
+    width: 100%;
   }
 
   .field-label {
@@ -493,8 +502,11 @@ import RoleIcon from './RoleIcon.astro';
 
   .field-input {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     min-height: 46px;
-    padding: 0.68rem 0.9rem;
+    padding: 0.68rem 0.85rem;
     border-radius: var(--radius-sm);
     border: 1.5px solid var(--color-border-strong);
     background-color: var(--color-surface);
@@ -584,6 +596,7 @@ import RoleIcon from './RoleIcon.astro';
     box-shadow: 0 16px 34px -10px rgba(10, 20, 16, 0.28);
     max-height: 300px;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .tier-menu[hidden] {
@@ -607,9 +620,13 @@ import RoleIcon from './RoleIcon.astro';
       color var(--dur-fast) var(--ease-out);
   }
 
-  .tier-option:hover,
+  .tier-option:hover {
+    background-color: var(--color-surface-muted);
+  }
+
   .tier-option:focus-visible {
     background-color: var(--color-surface-muted);
+    box-shadow: inset 0 0 0 2px var(--gold-flood);
   }
 
   .tier-option[aria-selected='true'] {
@@ -644,8 +661,9 @@ import RoleIcon from './RoleIcon.astro';
     display: inline-flex;
     align-items: center;
     gap: 0.42rem;
+    min-width: 0;
     min-height: 42px;
-    padding: 0.4rem 0.7rem;
+    padding: 0.4rem 0.65rem;
     border-radius: var(--radius-xs);
     border: 1.5px solid var(--color-border-strong);
     background-color: var(--color-surface);
@@ -654,6 +672,7 @@ import RoleIcon from './RoleIcon.astro';
     color: var(--color-ink);
     cursor: pointer;
     white-space: nowrap;
+    overflow: hidden;
     transition:
       border-color var(--dur-fast) var(--ease-out),
       background-color var(--dur-fast) var(--ease-out),
@@ -935,8 +954,21 @@ import RoleIcon from './RoleIcon.astro';
   }
 
   @media (max-width: 640px) {
+    .mlbb-id-row {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.8fr);
+      gap: 0.65rem;
+    }
+
     .game-checks {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .game-check {
+      min-height: 44px;
+      padding: 0.42rem 0.55rem;
+      gap: 0.36rem;
+      font-size: 0.8rem;
     }
 
     .success-split {
@@ -945,6 +977,12 @@ import RoleIcon from './RoleIcon.astro';
 
     .member-card-canvas {
       max-width: 280px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .mlbb-id-row {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -1679,10 +1717,54 @@ import RoleIcon from './RoleIcon.astro';
 
     let isDirty = false;
 
+    const nickInputEl = form.querySelector<HTMLInputElement>('#member-name');
+    const mlbbIdInputEl = form.querySelector<HTMLInputElement>('#member-mlbb-id');
+    const mlbbServerInputEl = form.querySelector<HTMLInputElement>('#member-mlbb-server');
+
+    nickInputEl?.addEventListener('blur', () => {
+      const val = nickInputEl.value.trim();
+      if (!val) return;
+      if (val.length < 2) {
+        setFieldError('member-name', 'err-name', 'Nickname minimal 2 karakter.');
+      } else {
+        setFieldError('member-name', 'err-name', '');
+      }
+    });
+
+    mlbbIdInputEl?.addEventListener('blur', () => {
+      const raw = mlbbIdInputEl.value.trim();
+      if (!raw) return;
+      const digits = raw.replace(/\D/g, '');
+      if (digits.length < 4 || digits.length > 15) {
+        setFieldError(
+          'member-mlbb-id',
+          'err-mlbb-id',
+          'ID MLBB harus berupa 4–15 digit angka (contoh: 12345678).'
+        );
+      } else {
+        setFieldError('member-mlbb-id', 'err-mlbb-id', '');
+      }
+    });
+
+    mlbbServerInputEl?.addEventListener('blur', () => {
+      const raw = mlbbServerInputEl.value.trim();
+      if (!raw) return;
+      const digits = raw.replace(/\D/g, '');
+      if (digits.length < 3 || digits.length > 6) {
+        setFieldError(
+          'member-mlbb-server',
+          'err-mlbb-server',
+          'Server harus 3–6 digit angka (contoh: 1234).'
+        );
+      } else {
+        setFieldError('member-mlbb-server', 'err-mlbb-server', '');
+      }
+    });
+
     form.addEventListener('input', () => {
-      const nick = (form.querySelector<HTMLInputElement>('#member-name')?.value || '').trim();
-      const idVal = (form.querySelector<HTMLInputElement>('#member-mlbb-id')?.value || '').trim();
-      const srvVal = (form.querySelector<HTMLInputElement>('#member-mlbb-server')?.value || '').trim();
+      const nick = (nickInputEl?.value || '').trim();
+      const idVal = (mlbbIdInputEl?.value || '').trim();
+      const srvVal = (mlbbServerInputEl?.value || '').trim();
       isDirty = Boolean(nick || idVal || srvVal);
     });
 
