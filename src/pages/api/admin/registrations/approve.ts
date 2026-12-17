@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { isAdminRequestAuthenticated } from '../../../../lib/admin-auth';
 import {
   approveRegistrationViaBot,
-  findDiscordVerifyChannelId,
+  findDiscordWelcomeChannelId,
   readDiscordEnv,
 } from '../../../../lib/discord-bot';
 import {
@@ -114,10 +114,10 @@ export const POST: APIRoute = async ({ request }) => {
 
   let announceChannelId: string | null = null;
   if (announceInChannel) {
-    const channelRes = await findDiscordVerifyChannelId({
+    const channelRes = await findDiscordWelcomeChannelId({
       guildId,
       botToken,
-      channelIdOverride: readDiscordEnv('DISCORD_VERIFY_CHANNEL_ID') || undefined,
+      channelIdOverride: readDiscordEnv('DISCORD_WELCOME_CHANNEL_ID') || undefined,
     }).catch(() => null);
     if (channelRes && channelRes.ok) {
       announceChannelId = channelRes.channelId;

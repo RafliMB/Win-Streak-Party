@@ -321,6 +321,54 @@ export async function findDiscordVerifyChannelId(params: {
   return { ok: true, channelId: exact.id, channelName: exact.name };
 }
 
+export async function findDiscordWelcomeChannelId(params: {
+  guildId: string;
+  botToken: string;
+  channelIdOverride?: string;
+}): Promise<
+  | { ok: true; channelId: string; channelName: string }
+  | { ok: false; status: number; error: string }
+> {
+  const { guildId, botToken, channelIdOverride } = params;
+  if (channelIdOverride && /^\d{16,22}$/.test(channelIdOverride.trim())) {
+    return { ok: true, channelId: channelIdOverride.trim(), channelName: 'selamat-datang' };
+  }
+
+  const res = await fetch(`${DISCORD_API_BASE}/guilds/${guildId}/channels`, {
+    headers: {
+      Authorization: `Bot ${botToken}`,
+      'User-Agent': DISCORD_USER_AGENT,
+    },
+    signal: AbortSignal.timeout(7000),
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    return {
+      ok: false,
+      status: res.status,
+      error: `Gagal mengambil daftar channel Discord (${res.status}): ${text.slice(0, 140)}`,
+    };
+  }
+
+  const channels = (await res.json()) as DiscordGuildChannel[];
+  const textChannels = channels.filter((c) => c.type === 0);
+  const exact =
+    textChannels.find((c) => c.name.toLowerCase() === 'selamat-datang') ??
+    textChannels.find((c) => c.name.toLowerCase().includes('selamat-datang')) ??
+    textChannels.find((c) => c.name.toLowerCase().includes('welcome'));
+
+  if (!exact) {
+    return {
+      ok: false,
+      status: 404,
+      error: 'Channel #selamat-datang tidak ditemukan di server Discord.',
+    };
+  }
+
+  return { ok: true, channelId: exact.id, channelName: exact.name };
+}
+
 export async function fetchDiscordVerificationMessages(params: {
   channelId: string;
   botToken: string;

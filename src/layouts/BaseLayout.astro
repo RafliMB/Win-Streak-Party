@@ -17,8 +17,8 @@ interface Props {
 
 const {
   title = 'Win Streak Party — Portal Komunitas Mobile Legends',
-  description = 'Portal rutin member aktif Win Streak Party: pengumuman event Road to Rank Immortal (S43), jadwal mabar mingguan, daftar 133 hero MLBB, dan simulasi draft pick 5v5.',
-  ogImage = '/og-wsp.png',
+  description = 'Portal komunitas Mobile Legends Win Streak Party: pendaftaran member, pengumuman event Road to Rank Immortal (S43), ensiklopedia 133 hero MLBB, dan simulasi draft pick 5v5.',
+  ogImage = '/og-wsp.png?v=2',
   ogImageAlt = 'Win Streak Party — Komunitas Mobile Legends Indonesia',
   ogType = 'website',
   publishedTime,
@@ -30,7 +30,7 @@ const {
 const siteBase = Astro.site ?? 'https://winstreakparty.my.id';
 const canonicalUrl = new URL(Astro.url.pathname, siteBase);
 const ogImageUrl = new URL(ogImage, siteBase);
-const isDefaultOg = ogImage === '/og-wsp.png';
+const isDefaultOg = ogImage.startsWith('/og-wsp.png');
 const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
